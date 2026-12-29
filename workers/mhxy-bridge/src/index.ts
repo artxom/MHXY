@@ -42,6 +42,21 @@ function resolveAllowedOrigin(request: Request, env: WorkerEnv): string | null {
   if (configured.includes(origin)) {
     return origin;
   }
+  // Support wildcard subdomain entries such as `https://*.ggezdota.com`
+  for (const pattern of configured) {
+    if (pattern.includes('://*.')) {
+      const [scheme, hostSuffix] = pattern.split('://*.');
+      if (
+        scheme &&
+        hostSuffix &&
+        origin.startsWith(`${scheme}://`) &&
+        origin.endsWith(`.${hostSuffix}`) &&
+        origin.length > scheme.length + 3 + hostSuffix.length + 1
+      ) {
+        return origin;
+      }
+    }
+  }
   // Allow same-origin or preview localhost ports cleanly
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
     return origin;

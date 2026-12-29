@@ -10,7 +10,7 @@ LIVE_SNAPSHOT_PATH = "snapshot.json"
 INVENTORY_BRANCH = "inventory-data"
 INVENTORY_PATH = "inventory.json"
 TEMPLATES_DIR = "custom_templates"
-ALLOWED_ORIGINS = "https://artxom.github.io,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173"
+ALLOWED_ORIGINS = "https://artxom.github.io,https://ggezdota.com,https://*.ggezdota.com,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173"
 
 # 绑定自有域名（强烈推荐，国内 Windows / iPhone 免代理直连）：
 # 取消下方注释并替换为你在 Cloudflare 托管的域名，或在 Cloudflare Dashboard -> Workers -> Triggers 中添加 Custom Domain

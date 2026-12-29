@@ -27,14 +27,19 @@ describe('Cloudflare Worker mhxy-bridge', () => {
     vi.restoreAllMocks();
   });
 
-  it('serves public /api/health with CORS headers', async () => {
-    const req = new Request('https://mhxy-api.example.com/api/health', {
-      headers: { Origin: 'https://artxom.github.io' },
+  it('serves public /api/health with CORS headers including wildcard custom subdomains', async () => {
+    const req = new Request('https://api.ggezdota.com/api/health', {
+      headers: { Origin: 'https://mhxy.ggezdota.com' },
     });
-    const resp = await worker.fetch(req, createEnv());
+    const resp = await worker.fetch(
+      req,
+      createEnv({
+        ALLOWED_ORIGINS: 'https://artxom.github.io,https://ggezdota.com,https://*.ggezdota.com',
+      }),
+    );
     expect(resp.status).toBe(200);
     expect(resp.headers.get('Access-Control-Allow-Origin')).toBe(
-      'https://artxom.github.io',
+      'https://mhxy.ggezdota.com',
     );
     const body = (await resp.json()) as Record<string, unknown>;
     expect(body.ok).toBe(true);
