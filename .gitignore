@@ -36,3 +36,8 @@ tools/stall-monitor/state/
 tools/stall-monitor/logs/
 tools/stall-monitor/tests/fixtures/
 tools/stall-monitor/**/__pycache__/
+
+# Cloudflare Worker local dev state & secrets
+workers/**/.wrangler/
+workers/**/.dev.vars
+workers/**/node_modules/

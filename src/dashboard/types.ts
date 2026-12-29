@@ -98,7 +98,7 @@ export interface SnapshotCoords {
   path: string;
 }
 
-export type SnapshotFetchChannel = 'github_api' | 'github_raw';
+export type SnapshotFetchChannel = 'bridge_worker' | 'github_api' | 'github_raw';
 
 export interface SnapshotFetchResult {
   snapshot: PublicSnapshot;
@@ -106,4 +106,5 @@ export interface SnapshotFetchResult {
   notModified: boolean;
   fetchedAt: string;
   coords: SnapshotCoords;
+  vlmConfigured?: boolean;
 }

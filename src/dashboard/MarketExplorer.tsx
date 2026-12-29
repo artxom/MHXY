@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, ChevronRight, Info, Search, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronRight,
+  Info,
+  Search,
+  X,
+} from 'lucide-react';
 import { getSquadSlotMeta } from '@/assets/squad-backdrops';
 import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import {
@@ -17,8 +25,108 @@ import {
   type SelectedItemDetail,
 } from './formatters';
 
-type MarketStatusFilter = 'all' | 'vacant' | 'owned' | 'full_p1' | 'crowded';
-type MarketSortKey = 'default' | 'vacancy' | 'price_desc' | 'price_asc' | 'pages_asc';
+export type MarketStatusFilter = 'all' | 'vacant' | 'owned' | 'full_p1' | 'crowded';
+export type MarketSortKey =
+  | 'default'
+  | 'vacancy'
+  | 'price_asc'
+  | 'price_desc'
+  | 'pages_desc'
+  | 'pages_asc';
+
+/** Effective total page count for sorting (falls back to pagination_text "a/b" when page_total is missing). */
+export function resolveEffectivePageTotal(item: PublicScanItem): number | null {
+  if (typeof item.page_total === 'number' && Number.isFinite(item.page_total) && item.page_total >= 0) {
+    return item.page_total;
+  }
+  const m = /(\d+)\s*\/\s*(\d+)/.exec(item.pagination_text || '');
+  if (m) {
+    const parsed = Number(m[2]);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+/** Effective price for sorting (uses min_price, falling back to min of prices[] or max_price). */
+export function resolveEffectivePrice(item: PublicScanItem): number | null {
+  if (typeof item.min_price === 'number' && Number.isFinite(item.min_price) && item.min_price > 0) {
+    return item.min_price;
+  }
+  if (Array.isArray(item.prices) && item.prices.length > 0) {
+    const valid = item.prices.filter((p) => typeof p === 'number' && Number.isFinite(p) && p > 0);
+    if (valid.length > 0) return Math.min(...valid);
+  }
+  if (typeof item.max_price === 'number' && Number.isFinite(item.max_price) && item.max_price > 0) {
+    return item.max_price;
+  }
+  return null;
+}
+
+/** Pure comparator for MarketExplorer rows (exported for unit testing). */
+export function sortMarketItems(
+  items: PublicScanItem[],
+  sortKey: MarketSortKey,
+): PublicScanItem[] {
+  if (sortKey === 'default') return items;
+
+  return [...items].sort((a, b) => {
+    const aPrice = resolveEffectivePrice(a);
+    const bPrice = resolveEffectivePrice(b);
+    const aPages = resolveEffectivePageTotal(a);
+    const bPages = resolveEffectivePageTotal(b);
+
+    if (sortKey === 'vacancy') {
+      const vDiff = Number(b.is_vacant) - Number(a.is_vacant);
+      if (vDiff !== 0) return vDiff;
+      if (b.empty_slots !== a.empty_slots) return b.empty_slots - a.empty_slots;
+      return (aPages ?? 999) - (bPages ?? 999);
+    }
+
+    if (sortKey === 'price_asc') {
+      // 最不值钱优先（无报价放末尾；同价时页数多、更难卖的排前面）
+      const ap = aPrice ?? Number.MAX_SAFE_INTEGER;
+      const bp = bPrice ?? Number.MAX_SAFE_INTEGER;
+      if (ap !== bp) return ap - bp;
+      const pageDiff = (bPages ?? -1) - (aPages ?? -1);
+      if (pageDiff !== 0) return pageDiff;
+      return b.occupied_slots - a.occupied_slots;
+    }
+
+    if (sortKey === 'price_desc') {
+      // 最值钱优先（无报价放末尾；同价时页数少、更好卖的排前面）
+      const ap = aPrice ?? -1;
+      const bp = bPrice ?? -1;
+      if (ap !== bp) return bp - ap;
+      const pageDiff = (aPages ?? 999) - (bPages ?? 999);
+      if (pageDiff !== 0) return pageDiff;
+      return a.occupied_slots - b.occupied_slots;
+    }
+
+    if (sortKey === 'pages_desc') {
+      // 页数最多·最不好卖优先（无页数放末尾；同页数时占用满、价格低排前面）
+      const ap = aPages ?? -1;
+      const bp = bPages ?? -1;
+      if (ap !== bp) return bp - ap;
+      if (b.occupied_slots !== a.occupied_slots) {
+        return b.occupied_slots - a.occupied_slots;
+      }
+      return (aPrice ?? Number.MAX_SAFE_INTEGER) - (bPrice ?? Number.MAX_SAFE_INTEGER);
+    }
+
+    if (sortKey === 'pages_asc') {
+      // 页数最少·最好卖优先（无页数放末尾；同页数时空位多排前面）
+      const ap = aPages ?? Number.MAX_SAFE_INTEGER;
+      const bp = bPages ?? Number.MAX_SAFE_INTEGER;
+      if (ap !== bp) return ap - bp;
+      if (a.occupied_slots !== b.occupied_slots) {
+        return a.occupied_slots - b.occupied_slots;
+      }
+      return (bPrice ?? -1) - (aPrice ?? -1);
+    }
+
+    return 0;
+  });
+}
 
 interface MarketExplorerProps {
   allResults: PublicScanItem[];
@@ -46,38 +154,41 @@ export function MarketExplorer({
       if (q && !item.item_name.toLowerCase().includes(q)) return false;
 
       const key = `${cat}::${compactItemNameKey(item.item_name)}`;
+      const pages = resolveEffectivePageTotal(item);
       if (status === 'vacant') return item.is_vacant;
       if (status === 'owned') return (holdersByItem.get(key)?.length ?? 0) > 0;
-      if (status === 'full_p1') return !item.is_vacant && item.page_total === 1;
-      if (status === 'crowded') return (item.page_total ?? 0) > 1;
+      if (status === 'full_p1') return !item.is_vacant && pages === 1;
+      if (status === 'crowded') return (pages ?? 0) > 1;
       return true;
     });
 
-    if (sortKey === 'default') return list;
-
-    return [...list].sort((a, b) => {
-      if (sortKey === 'vacancy') {
-        const vDiff = Number(b.is_vacant) - Number(a.is_vacant);
-        if (vDiff !== 0) return vDiff;
-        return b.empty_slots - a.empty_slots;
-      }
-      if (sortKey === 'price_desc') {
-        return (b.min_price ?? -1) - (a.min_price ?? -1);
-      }
-      if (sortKey === 'price_asc') {
-        const ap = a.min_price ?? Number.MAX_SAFE_INTEGER;
-        const bp = b.min_price ?? Number.MAX_SAFE_INTEGER;
-        return ap - bp;
-      }
-      if (sortKey === 'pages_asc') {
-        const ap = a.page_total ?? 999;
-        const bp = b.page_total ?? 999;
-        if (ap !== bp) return ap - bp;
-        return a.occupied_slots - b.occupied_slots;
-      }
-      return 0;
-    });
+    return sortMarketItems(list, sortKey);
   }, [allResults, category, status, sortKey, query, holdersByItem]);
+
+  const togglePriceSort = () => {
+    setSortKey((prev) =>
+      prev === 'price_asc' ? 'price_desc' : 'price_asc',
+    );
+  };
+
+  const togglePagesSort = () => {
+    setSortKey((prev) =>
+      prev === 'pages_desc' ? 'pages_asc' : 'pages_desc',
+    );
+  };
+
+  const sortSummaryLabel =
+    sortKey === 'price_asc'
+      ? '按价格从低到高（最不值钱优先）'
+      : sortKey === 'price_desc'
+        ? '按价格从高到低（最值钱优先）'
+        : sortKey === 'pages_desc'
+          ? '按页数从多到少（最不好卖优先）'
+          : sortKey === 'pages_asc'
+            ? '按页数从少到多（最好卖优先）'
+            : sortKey === 'vacancy'
+              ? '按首页空位优先'
+              : null;
 
   return (
     <section className="space-y-4" aria-label="全部品类行情">
@@ -164,13 +275,107 @@ export function MarketExplorer({
                 className="apple-select h-9 pl-7 pr-3 text-[12.5px] font-medium"
               >
                 <option value="default">默认顺序</option>
+                <option value="price_asc">价格最低（最不值钱）</option>
+                <option value="price_desc">价格最高（最值钱）</option>
+                <option value="pages_desc">页数最多（最不好卖）</option>
+                <option value="pages_asc">页数最少（最好卖）</option>
                 <option value="vacancy">空位优先</option>
-                <option value="price_desc">高价优先</option>
-                <option value="price_asc">低价优先</option>
-                <option value="pages_asc">页数最少</option>
               </select>
             </div>
           </div>
+        </div>
+
+        {/* One-Tap Quick Sort Pills (Mobile & Desktop friendly for spotting cheapest / hardest-to-sell items) */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto apple-no-scrollbar py-0.5">
+            <span className="text-[11.5px] font-medium text-[var(--apple-label-tertiary)] shrink-0 pr-0.5">
+              快速排序
+            </span>
+            <button
+              type="button"
+              onClick={togglePriceSort}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold shrink-0 transition-all ${
+                sortKey === 'price_asc' || sortKey === 'price_desc'
+                  ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white shadow-sm'
+                  : 'bg-[var(--apple-card)] text-[var(--apple-label-secondary)] border border-[var(--apple-card-border)] hover:text-[var(--apple-label)]'
+              }`}
+            >
+              <span>
+                {sortKey === 'price_desc'
+                  ? '价格从高到低'
+                  : sortKey === 'price_asc'
+                    ? '价格从低到高'
+                    : '按价格'}
+              </span>
+              {sortKey === 'price_asc' ? (
+                <ArrowUp className="h-3 w-3" />
+              ) : sortKey === 'price_desc' ? (
+                <ArrowDown className="h-3 w-3" />
+              ) : (
+                <ArrowUpDown className="h-3 w-3 opacity-60" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={togglePagesSort}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold shrink-0 transition-all ${
+                sortKey === 'pages_desc' || sortKey === 'pages_asc'
+                  ? 'bg-[#FF9500] dark:bg-[#FF9F0A] text-white dark:text-[#1c1000] shadow-sm'
+                  : 'bg-[var(--apple-card)] text-[var(--apple-label-secondary)] border border-[var(--apple-card-border)] hover:text-[var(--apple-label)]'
+              }`}
+            >
+              <span>
+                {sortKey === 'pages_asc'
+                  ? '页数从少到多'
+                  : sortKey === 'pages_desc'
+                    ? '页数从多到少'
+                    : '按页数'}
+              </span>
+              {sortKey === 'pages_desc' ? (
+                <ArrowDown className="h-3 w-3" />
+              ) : sortKey === 'pages_asc' ? (
+                <ArrowUp className="h-3 w-3" />
+              ) : (
+                <ArrowUpDown className="h-3 w-3 opacity-60" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setSortKey((prev) => (prev === 'vacancy' ? 'default' : 'vacancy'))
+              }
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold shrink-0 transition-all ${
+                sortKey === 'vacancy'
+                  ? 'bg-[#34C759] dark:bg-[#30D158] text-white dark:text-[#04210C] shadow-sm'
+                  : 'bg-[var(--apple-card)] text-[var(--apple-label-secondary)] border border-[var(--apple-card-border)] hover:text-[var(--apple-label)]'
+              }`}
+            >
+              空位优先
+            </button>
+
+            {sortKey !== 'default' && (
+              <button
+                type="button"
+                onClick={() => setSortKey('default')}
+                className="inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-[var(--apple-label-tertiary)] hover:text-[var(--apple-label)] shrink-0"
+              >
+                <X className="h-3 w-3" />
+                重置
+              </button>
+            )}
+          </div>
+
+          {sortSummaryLabel && (
+            <span className="text-[11.5px] text-[var(--apple-label-secondary)]">
+              {sortSummaryLabel} · 共{' '}
+              <span className="apple-tabular font-semibold text-[var(--apple-label)]">
+                {filteredRows.length}
+              </span>{' '}
+              项
+            </span>
+          )}
         </div>
       </div>
 
@@ -195,8 +400,48 @@ export function MarketExplorer({
                     <th className="py-3 pl-5 pr-3">物品</th>
                     <th className="py-3 px-3">分类</th>
                     <th className="py-3 px-3">摊位状态</th>
-                    <th className="py-3 px-3">首页占用 / 页码</th>
-                    <th className="py-3 px-3 text-right">当前价格区间</th>
+                    <th className="py-3 px-3">
+                      <button
+                        type="button"
+                        onClick={togglePagesSort}
+                        className={`inline-flex items-center gap-1 transition-colors hover:text-[var(--apple-label)] ${
+                          sortKey === 'pages_desc' || sortKey === 'pages_asc'
+                            ? 'text-[#FF9500] dark:text-[#FF9F0A]'
+                            : ''
+                        }`}
+                        title="点击切换按总页数升序 / 降序排列"
+                      >
+                        <span>首页占用 / 页数</span>
+                        {sortKey === 'pages_desc' ? (
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        ) : sortKey === 'pages_asc' ? (
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowUpDown className="h-3 w-3 opacity-55" />
+                        )}
+                      </button>
+                    </th>
+                    <th className="py-3 px-3 text-right">
+                      <button
+                        type="button"
+                        onClick={togglePriceSort}
+                        className={`inline-flex items-center justify-end gap-1 ml-auto transition-colors hover:text-[var(--apple-label)] ${
+                          sortKey === 'price_asc' || sortKey === 'price_desc'
+                            ? 'text-[#007AFF] dark:text-[#0A84FF]'
+                            : ''
+                        }`}
+                        title="点击切换按价格升序 / 降序排列"
+                      >
+                        <span>当前价格区间</span>
+                        {sortKey === 'price_asc' ? (
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        ) : sortKey === 'price_desc' ? (
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowUpDown className="h-3 w-3 opacity-55" />
+                        )}
+                      </button>
+                    </th>
                     <th className="py-3 pl-3 pr-5">五开持仓</th>
                   </tr>
                 </thead>
@@ -206,6 +451,8 @@ export function MarketExplorer({
                     const key = `${cat}::${compactItemNameKey(item.item_name)}`;
                     const holders = holdersByItem.get(key) ?? [];
                     const isSellable = item.is_vacant && holders.length > 0;
+                    const pageTotal = resolveEffectivePageTotal(item);
+                    const isHeavilyCrowded = (pageTotal ?? 0) >= 5;
 
                     return (
                       <tr
@@ -260,9 +507,15 @@ export function MarketExplorer({
                             <span className="apple-tabular inline-flex items-center rounded-full bg-[#34C759]/[0.14] dark:bg-[#30D158]/[0.18] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#1D8A3E] dark:text-[#30D158]">
                               空 {item.empty_slots} 位
                             </span>
-                          ) : (item.page_total ?? 0) > 1 ? (
-                            <span className="inline-flex items-center rounded-full bg-[#007AFF]/10 dark:bg-[#0A84FF]/[0.16] px-2.5 py-0.5 text-[11.5px] font-medium text-[#0066D6] dark:text-[#5AC8FA]">
-                              多页拥挤
+                          ) : (pageTotal ?? 0) > 1 ? (
+                            <span
+                              className={`apple-tabular inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
+                                isHeavilyCrowded
+                                  ? 'bg-[#FF9500]/[0.14] dark:bg-[#FF9F0A]/[0.18] text-[#C26A00] dark:text-[#FFB340] font-semibold'
+                                  : 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/[0.16] text-[#0066D6] dark:text-[#5AC8FA]'
+                              }`}
+                            >
+                              共 {pageTotal} 页
                             </span>
                           ) : (
                             <span className="inline-flex items-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--apple-label-secondary)]">
@@ -281,7 +534,13 @@ export function MarketExplorer({
                             <span className="text-[var(--apple-label-secondary)]">
                               {item.occupied_slots}/8
                             </span>
-                            <span className="text-[var(--apple-label-tertiary)]">
+                            <span
+                              className={
+                                isHeavilyCrowded
+                                  ? 'font-semibold text-[#C26A00] dark:text-[#FFB340]'
+                                  : 'text-[var(--apple-label-tertiary)]'
+                              }
+                            >
                               {item.pagination_text || '—'}
                             </span>
                           </div>
@@ -332,6 +591,8 @@ export function MarketExplorer({
               const key = `${cat}::${compactItemNameKey(item.item_name)}`;
               const holders = holdersByItem.get(key) ?? [];
               const isSellable = item.is_vacant && holders.length > 0;
+              const pageTotal = resolveEffectivePageTotal(item);
+              const isHeavilyCrowded = (pageTotal ?? 0) >= 5;
 
               return (
                 <button
@@ -373,7 +634,16 @@ export function MarketExplorer({
                         vacant={item.is_vacant}
                       />
                       <span className="text-[var(--apple-label-secondary)]">
-                        {item.occupied_slots}/8 · {item.pagination_text || '—'}
+                        {item.occupied_slots}/8
+                      </span>
+                      <span
+                        className={
+                          isHeavilyCrowded
+                            ? 'rounded-full bg-[#FF9500]/[0.14] dark:bg-[#FF9F0A]/[0.2] px-1.5 py-[0.5px] text-[10.5px] font-semibold text-[#C26A00] dark:text-[#FFB340]'
+                            : 'text-[var(--apple-label-secondary)]'
+                        }
+                      >
+                        {item.pagination_text || '—'}
                       </span>
                       {holders.length > 0 && (
                         <span className="rounded-full bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.18] px-1.5 py-[0.5px] text-[10px] font-semibold text-[#0066D6] dark:text-[#409CFF]">
@@ -392,10 +662,16 @@ export function MarketExplorer({
                         className={`apple-tabular text-[11px] font-medium ${
                           item.is_vacant
                             ? 'text-[#1D8A3E] dark:text-[#30D158]'
-                            : 'text-[var(--apple-label-tertiary)]'
+                            : isHeavilyCrowded
+                              ? 'text-[#C26A00] dark:text-[#FFB340]'
+                              : 'text-[var(--apple-label-tertiary)]'
                         }`}
                       >
-                        {item.is_vacant ? `空 ${item.empty_slots} 位` : '已满'}
+                        {item.is_vacant
+                          ? `空 ${item.empty_slots} 位`
+                          : (pageTotal ?? 0) > 1
+                            ? `共 ${pageTotal} 页`
+                            : '已满'}
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-[var(--apple-label-tertiary)] shrink-0" />

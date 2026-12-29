@@ -20,9 +20,11 @@ from stall_monitor.config import GitHubSyncConfig, MonitorConfig, NotificationsC
 from stall_monitor.github_sync import (
     build_public_snapshot,
     load_github_sync_state,
+    migrate_inventory_to_cloud,
+    pull_cloud_inventory,
     sync_to_github,
 )
-from stall_monitor.inventory import InventoryStore
+from stall_monitor.inventory import CustomTemplateStore, InventoryStore
 from stall_monitor.notifier import build_notifier
 
 
@@ -321,6 +323,88 @@ class TestGitHubSync(unittest.TestCase):
             with patch("urllib.request.urlopen", side_effect=_fake_open):
                 notifier3.send("空位提醒", "自定义链接")
             self.assertEqual(captured_payloads[0].get("url"), "https://custom.example.com/mhxy")
+
+    def test_migrate_and_pull_cloud_inventory_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bare_repo = root / "remote.git"
+            subprocess.run(["git", "init", "--bare", str(bare_repo)], check=True, capture_output=True)
+
+            cfg = _seed_sample_state(root / "mac_app")
+            cfg.github_sync.remote_url = str(bare_repo)
+            cfg.github_sync.inventory_branch = "inventory-data"
+
+            # Seed one local custom template PNG
+            fake_png = root / "sample.png"
+            fake_png.write_bytes(b"\x89PNG\r\n\x1a\nFAKE_TEMPLATE_BYTES")
+            CustomTemplateStore(cfg.custom_templates_dir).learn_template("法宝", "风袋·精华", fake_png)
+
+            # Pull before branch exists -> must report not_initialized and preserve local inventory!
+            pre_pull = pull_cloud_inventory(cfg)
+            self.assertFalse(pre_pull.ok)
+            self.assertTrue(pre_pull.not_initialized)
+            self.assertEqual(InventoryStore(cfg.inventory_state_path).load()["accounts"]["2"]["items"]["法宝"]["飞剑·精华"], 3)
+
+            # Dry-run migration reports accurate counts
+            dry = migrate_inventory_to_cloud(cfg, dry_run=True)
+            self.assertTrue(dry.ok)
+            self.assertEqual(dry.inventory_total_items, 5)
+            self.assertEqual(dry.templates_migrated, 1)
+
+            # Real migration pushes inventory.json + custom_templates/manifest.json to inventory-data
+            mig = migrate_inventory_to_cloud(cfg, dry_run=False)
+            self.assertTrue(mig.ok, mig.error)
+            self.assertEqual(mig.inventory_total_items, 5)
+            self.assertEqual(mig.templates_migrated, 1)
+            self.assertTrue(mig.commit_sha)
+
+            # Pull into a fresh Mac state dir -> recovers all 5 items cleanly from git branch
+            cfg2 = MonitorConfig(
+                base_dir=root / "mac_app_2",
+                github_sync=GitHubSyncConfig(
+                    enabled=True,
+                    remote_url=str(bare_repo),
+                    inventory_branch="inventory-data",
+                ),
+            )
+            cfg2.ensure_runtime_dirs()
+            pull_res = pull_cloud_inventory(cfg2)
+            self.assertTrue(pull_res.ok, pull_res.error)
+            self.assertEqual(pull_res.channel, "git_branch")
+            self.assertEqual(pull_res.inventory_total_items, 5)
+            restored = InventoryStore(cfg2.inventory_state_path).load()
+            self.assertEqual(restored["accounts"]["2"]["items"]["法宝"]["飞剑·精华"], 3)
+            self.assertEqual(restored["accounts"]["2"]["items"]["低级兽诀"]["魔之心"], 2)
+
+            # Bridge Worker HTTP pull overrides local inventory cleanly
+            cfg2.github_sync.bridge_url = "https://mhxy-api.example.com"
+            worker_payload = {
+                "ok": True,
+                "initialized": True,
+                "inventory": {
+                    "version": 1,
+                    "updated_at": "2026-12-29T12:00:00Z",
+                    "accounts": {
+                        "1": {
+                            "items": {
+                                "低级兽诀": {"偷袭": 4},
+                                "低级内丹": {},
+                                "法宝": {},
+                            }
+                        }
+                    },
+                },
+            }
+            with patch(
+                "urllib.request.urlopen",
+                return_value=_FakeHTTPResponse(200, worker_payload),
+            ):
+                worker_pull = pull_cloud_inventory(cfg2)
+            self.assertTrue(worker_pull.ok, worker_pull.error)
+            self.assertEqual(worker_pull.channel, "bridge_worker")
+            self.assertEqual(worker_pull.inventory_total_items, 4)
+            updated_local = InventoryStore(cfg2.inventory_state_path).load()
+            self.assertEqual(updated_local["accounts"]["1"]["items"]["低级兽诀"]["偷袭"], 4)
 
 
 if __name__ == "__main__":

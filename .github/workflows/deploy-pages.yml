@@ -8,6 +8,7 @@ on:
       - 'src/dashboard/**'
       - 'src/assets/squad-backdrops/**'
       - 'src/assets/item-icons/**'
+      - 'src/components/stall-monitor/CatalogItemPicker.tsx'
       - 'src/components/stall-monitor/ItemIcon.tsx'
       - 'src/components/stall-monitor/previewData.ts'
       - 'src/shared/types.ts'
@@ -48,6 +49,8 @@ jobs:
           npm ci --registry=https://registry.npmjs.org
 
       - name: Build GitHub Pages live dashboard
+        env:
+          VITE_MHXY_BRIDGE_URL: ${{ vars.MHXY_BRIDGE_URL }}
         run: npm run build:pages
 
       - name: Upload Pages artifact

@@ -18,7 +18,11 @@ from . import __version__
 from .catalog import resolve_target_items, total_canonical_items
 from .config import MonitorConfig, load_config
 from .detector import StallDetector
-from .github_sync import sync_to_github
+from .github_sync import (
+    migrate_inventory_to_cloud,
+    pull_cloud_inventory,
+    sync_to_github,
+)
 from .helper_client import HelperClient, ensure_helper_built
 from .inventory import CustomTemplateStore, InventoryStore, get_catalog_payload
 from .inventory_parser import InventoryScreenshotParser
@@ -534,6 +538,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--dry-run", action="store_true", help="仅构建并校检快照体积，不执行 git push")
     p_sync.add_argument("--json", action="store_true", help="以 JSON 格式输出同步结果")
 
+    # pull-inventory
+    p_pull = sub.add_parser("pull-inventory", help="从云端 inventory-data 分支或 Worker 拉取最新五开库存至本地缓存")
+    p_pull.add_argument("--config", dest="sub_config", default=None, help="配置文件路径")
+    p_pull.add_argument("--json", action="store_true", help="以 JSON 格式输出拉取结果")
+
+    # migrate-cloud-inventory
+    p_mig = sub.add_parser(
+        "migrate-cloud-inventory",
+        help="一次性将 Mac 本地五开库存与自定义图标模板迁移至云端 inventory-data 分支",
+    )
+    p_mig.add_argument("--config", dest="sub_config", default=None, help="配置文件路径")
+    p_mig.add_argument("--no-templates", action="store_true", help="仅迁移库存 JSON，不迁移自定义图标模板")
+    p_mig.add_argument("--dry-run", action="store_true", help="仅预览待迁移数量，不执行推送")
+    p_mig.add_argument("--json", action="store_true", help="以 JSON 格式输出迁移结果")
+
     # inventory
     p_inv = sub.add_parser("inventory", help="五开仓库库存管理、截图解析与自定义图标模板学习")
     p_inv.add_argument("--config", dest="sub_config", default=None, help="配置文件路径")
@@ -625,6 +644,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_launchd(args, config)
     if args.command == "sync-github":
         return _cmd_sync_github(args, config)
+    if args.command == "pull-inventory":
+        res = pull_cloud_inventory(config)
+        if args.json:
+            print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        else:
+            if res.ok:
+                print(
+                    f"云端库存拉取成功（通道: {res.channel}，分支: {res.branch}，共 {res.inventory_total_items} 件）"
+                )
+            else:
+                print(f"云端库存拉取未执行/失败: {res.error}")
+        return 0 if res.ok else 1
+    if args.command == "migrate-cloud-inventory":
+        res = migrate_inventory_to_cloud(
+            config,
+            include_templates=not bool(args.no_templates),
+            dry_run=bool(args.dry_run),
+        )
+        if args.json:
+            print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        else:
+            if res.ok:
+                prefix = "[演练] " if res.dry_run else ""
+                print(
+                    f"{prefix}迁移完成 → {res.branch} ({res.commit_sha or 'dry-run'}): "
+                    f"库存 {res.inventory_total_items} 件，自定义模板 {res.templates_migrated} 个"
+                )
+            else:
+                print(f"迁移失败: {res.error}", file=sys.stderr)
+        return 0 if res.ok else 1
     if args.command == "inventory":
         return _cmd_inventory(args, config)
 

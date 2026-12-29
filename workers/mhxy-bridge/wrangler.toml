@@ -1,0 +1,31 @@
+name = "mhxy-bridge"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+
+[vars]
+GITHUB_OWNER = "artxom"
+GITHUB_REPO = "MHXY"
+LIVE_DATA_BRANCH = "live-data"
+LIVE_SNAPSHOT_PATH = "snapshot.json"
+INVENTORY_BRANCH = "inventory-data"
+INVENTORY_PATH = "inventory.json"
+TEMPLATES_DIR = "custom_templates"
+ALLOWED_ORIGINS = "https://artxom.github.io,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173"
+
+# 绑定自有域名（强烈推荐，国内 Windows / iPhone 免代理直连）：
+# 取消下方注释并替换为你在 Cloudflare 托管的域名，或在 Cloudflare Dashboard -> Workers -> Triggers 中添加 Custom Domain
+# routes = [
+#   { pattern = "mhxy-api.yourdomain.com", custom_domain = true }
+# ]
+
+# 必需密钥（通过 `npx wrangler secret put <NAME>` 设置，绝不要明文写入此文件）：
+#   GITHUB_TOKEN     - 仅限 artxom/MHXY 仓库 Contents: Read and write 的 Fine-grained PAT
+#   WRITE_PASSCODE   - 自设简短口令（如 6~16 位），用于保护库存写入、自定义模板上传与 AI 补认
+#
+# 可选视觉大模型密钥（用于模糊截图 / 低级兽诀小字按需一键 AI 补认）：
+#   VLM_BASE_URL     - OpenAI 兼容接口地址，例如：
+#                      通义千问: https://dashscope.aliyuncs.com/compatible-mode/v1
+#                      Gemini:   https://generativelanguage.googleapis.com/v1beta/openai
+#                      OpenAI:   https://api.openai.com/v1
+#   VLM_API_KEY      - 对应模型的 API Key
+#   VLM_MODEL        - 例如 qwen-vl-max / qwen2.5-vl-72b-instruct / gemini-2.5-flash / gpt-4o-mini

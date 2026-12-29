@@ -3,6 +3,7 @@ import type {
   SnapshotCoords,
   SnapshotFetchResult,
 } from './types';
+import { fetchBridgeBootstrap, normalizeBridgeBaseUrl } from './bridgeClient';
 
 const DEFAULT_COORDS: SnapshotCoords = {
   owner: 'artxom',
@@ -83,12 +84,32 @@ function validateSnapshot(raw: unknown): PublicSnapshot {
 
 export async function fetchLiveSnapshot(
   coordsInput?: SnapshotCoords,
-  options?: { bypassEtag?: boolean },
+  options?: { bypassEtag?: boolean; bridgeUrl?: string },
 ): Promise<SnapshotFetchResult> {
   const coords = coordsInput ?? resolveSnapshotCoords();
   const fetchedAt = new Date().toISOString();
 
-  // 1. Primary: GitHub Contents API with raw media type -> immediate freshness (no 5-min raw CDN lag)
+  // 0. Preferred when configured: Cloudflare Worker Bridge (merges cloud inventory + avoids GitHub 60/hr limit)
+  const bridgeBase = normalizeBridgeBaseUrl(options?.bridgeUrl);
+  if (bridgeBase) {
+    try {
+      const res = await fetchBridgeBootstrap(bridgeBase);
+      const data = validateSnapshot(res.snapshot);
+      cachedSnapshot = data;
+      return {
+        snapshot: data,
+        channel: 'bridge_worker',
+        notModified: false,
+        fetchedAt: res.fetchedAt || fetchedAt,
+        coords,
+        vlmConfigured: res.vlmConfigured,
+      };
+    } catch {
+      // Fall through cleanly to public GitHub read-only channels
+    }
+  }
+
+  // 1. Primary fallback: GitHub Contents API with raw media type -> immediate freshness (no 5-min raw CDN lag)
   const apiUrl = buildApiSnapshotUrl(coords);
   const apiHeaders: Record<string, string> = {
     Accept: 'application/vnd.github.raw+json',

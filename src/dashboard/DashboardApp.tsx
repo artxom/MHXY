@@ -1,37 +1,57 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  CheckCircle2,
   ExternalLink,
   Github,
   Loader2,
+  Lock,
   Moon,
   Radar,
   RefreshCw,
   Sun,
+  Unlock,
+  Upload,
 } from 'lucide-react';
 import {
   compactItemNameKey,
   normalizeCategoryKey,
 } from '@/components/stall-monitor/previewData';
-import type { SquadSlotNumber } from '@shared/types';
+import type {
+  InventoryApplyMode,
+  InventoryItemPatch,
+  SquadSlotNumber,
+  StallCategoryName,
+} from '@shared/types';
 import {
-  buildRawSnapshotUrl,
-  buildRepoUrl,
-  fetchLiveSnapshot,
-  resolveSnapshotCoords,
-} from './snapshotClient';
+  BridgeUnauthorizedError,
+  applyUpdatedInventoryToSnapshot,
+  fetchCloudTemplates,
+  mutateCloudInventory,
+  readStoredBridgeUrl,
+  readStoredPasscode,
+  saveStoredBridgeUrl,
+  saveStoredPasscode,
+  verifyBridgePasscode,
+  type CloudInventoryMutation,
+} from './bridgeClient';
+import { BridgeSettingsSheet } from './BridgeSettingsSheet';
 import { createDemoSnapshot } from './demoSnapshot';
 import {
   formatRelativeTime,
   type HolderSummary,
   type SelectedItemDetail,
 } from './formatters';
-import { WalletHeroCard } from './WalletHeroCard';
-import { SellableMatchesCard } from './SellableMatchesCard';
-import { VacanciesList } from './VacanciesList';
-import { WalletPassDeck } from './WalletPassDeck';
-import { MarketExplorer } from './MarketExplorer';
 import { ItemDetailSheet } from './ItemDetailSheet';
+import { MarketExplorer } from './MarketExplorer';
+import type { CloudCustomTemplateRef } from './parser/templateMatcher';
+import { SellableMatchesCard } from './SellableMatchesCard';
+import {
+  buildRawSnapshotUrl,
+  buildRepoUrl,
+  fetchLiveSnapshot,
+  resolveSnapshotCoords,
+} from './snapshotClient';
 import type {
   PublicInventoryAccount,
   PublicScanItem,
@@ -39,8 +59,19 @@ import type {
   PublicSnapshot,
   SnapshotFetchChannel,
 } from './types';
+import { VacanciesList } from './VacanciesList';
+import { WalletHeroCard } from './WalletHeroCard';
+import { WalletPassDeck } from './WalletPassDeck';
+import { WebUploadSheet } from './WebUploadSheet';
 
 type DashboardTab = 'vacancies' | 'inventory' | 'market';
+
+interface ToastBanner {
+  id: number;
+  tone: 'success' | 'info' | 'error';
+  title: string;
+  detail?: string;
+}
 
 const THEME_KEY = 'mhxy_pages_theme';
 const AUTO_REFRESH_MS = 60_000;
@@ -81,6 +112,22 @@ export function DashboardApp() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  // Cloudflare Worker Bridge & passcode unlock state
+  const [bridgeUrl, setBridgeUrl] = useState<string>(() => readStoredBridgeUrl());
+  const [passcode, setPasscode] = useState<string>(() => readStoredPasscode());
+  const [unlocked, setUnlocked] = useState<boolean>(false);
+  const [vlmConfigured, setVlmConfigured] = useState<boolean>(false);
+  const [cloudTemplates, setCloudTemplates] = useState<CloudCustomTemplateRef[]>([]);
+
+  // Sheets & modals
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsReason, setSettingsReason] = useState<string | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadInitialSlot, setUploadInitialSlot] = useState<SquadSlotNumber>(1);
+  const [uploadInitialFiles, setUploadInitialFiles] = useState<File[] | undefined>(undefined);
+  const [busyActionKey, setBusyActionKey] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastBanner | null>(null);
+
   // Navigation & interactive state
   const [activeTab, setActiveTab] = useState<DashboardTab>('vacancies');
   const [vacOnlySellable, setVacOnlySellable] = useState(false);
@@ -89,6 +136,29 @@ export function DashboardApp() {
 
   const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
   const hasLoadedRef = useRef<boolean>(readInitialDemoFlag());
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback(
+    (tone: ToastBanner['tone'], title: string, detail?: string) => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({ id: Date.now(), tone, title, detail });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 3600);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -108,6 +178,39 @@ export function DashboardApp() {
     const t = window.setInterval(() => setNowMs(Date.now()), 15_000);
     return () => window.clearInterval(t);
   }, []);
+
+  // Silently re-verify saved passcode & preload cloud custom templates when bridgeUrl is present
+  useEffect(() => {
+    if (!bridgeUrl || demoMode) return;
+    let cancelled = false;
+
+    void fetchCloudTemplates(bridgeUrl)
+      .then((list) => {
+        if (!cancelled) setCloudTemplates(list);
+      })
+      .catch(() => {
+        // non-fatal
+      });
+
+    if (passcode) {
+      void verifyBridgePasscode(bridgeUrl, passcode)
+        .then((res) => {
+          if (!cancelled) {
+            setUnlocked(true);
+            setVlmConfigured(res.vlmConfigured);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setUnlocked(false);
+          }
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [bridgeUrl, passcode, demoMode]);
 
   const loadSnapshot = useCallback(
     async (opts?: { manual?: boolean }) => {
@@ -129,10 +232,14 @@ export function DashboardApp() {
       try {
         const res = await fetchLiveSnapshot(coords, {
           bypassEtag: Boolean(opts?.manual),
+          bridgeUrl,
         });
         hasLoadedRef.current = true;
         setSnapshot(res.snapshot);
         setChannel(res.channel);
+        if (typeof res.vlmConfigured === 'boolean') {
+          setVlmConfigured(res.vlmConfigured);
+        }
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
@@ -142,7 +249,7 @@ export function DashboardApp() {
         setNowMs(Date.now());
       }
     },
-    [coords, demoMode],
+    [bridgeUrl, coords, demoMode],
   );
 
   useEffect(() => {
@@ -158,6 +265,29 @@ export function DashboardApp() {
     }, AUTO_REFRESH_MS);
     return () => window.clearInterval(timer);
   }, [autoRefresh, demoMode, loadSnapshot]);
+
+  // Global Windows Ctrl+V image paste -> opens upload sheet directly and starts parsing!
+  useEffect(() => {
+    if (uploadOpen) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const cb = e.clipboardData;
+      if (!cb) return;
+      const files: File[] = [];
+      for (const item of Array.from(cb.items ?? [])) {
+        if (item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length === 0) return;
+      e.preventDefault();
+      setUploadInitialSlot(selectedSlot === 'all' ? 1 : selectedSlot);
+      setUploadInitialFiles(files);
+      setUploadOpen(true);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [selectedSlot, uploadOpen]);
 
   // O(1) lookup maps cross-referencing market, vacancies & 5-account inventory
   const {
@@ -215,6 +345,181 @@ export function DashboardApp() {
     };
   }, [snapshot]);
 
+  // Keep open ItemDetailSheet synced with live holder counts after -1 deducts
+  const liveSelectedItem = useMemo<SelectedItemDetail | null>(() => {
+    if (!selectedItem) return null;
+    const key = `${selectedItem.category}::${compactItemNameKey(selectedItem.itemName)}`;
+    return {
+      ...selectedItem,
+      market: marketLookup.get(key) ?? selectedItem.market,
+      holders: holdersByItem.get(key) ?? [],
+    };
+  }, [holdersByItem, marketLookup, selectedItem]);
+
+  const requestUnlock = useCallback((reason: string) => {
+    setSettingsReason(reason);
+    setSettingsOpen(true);
+  }, []);
+
+  const handleUnauthorized = useCallback(() => {
+    setUnlocked(false);
+    setPasscode('');
+    saveStoredPasscode('');
+  }, []);
+
+  // Unified cloud mutation executor (handles auth gate, demo mode, live snapshot recompute, and errors)
+  const executeInventoryMutation = useCallback(
+    async (
+      mutation: CloudInventoryMutation,
+      busyKey: string,
+      successTitle: string,
+      successDetail?: string,
+    ): Promise<boolean> => {
+      if (demoMode) {
+        showToast('info', '演示模式不会写入云端', '点击右上角「切回实时」后再编辑库存');
+        return false;
+      }
+      if (!unlocked || !bridgeUrl || !passcode) {
+        requestUnlock('修改云端五开库存需先输入一次编辑口令解锁');
+        return false;
+      }
+
+      setBusyActionKey(busyKey);
+      try {
+        const res = await mutateCloudInventory(bridgeUrl, passcode, mutation);
+        setSnapshot((prev) =>
+          prev ? applyUpdatedInventoryToSnapshot(prev, res.inventory) : prev,
+        );
+        showToast('success', successTitle, successDetail);
+        return true;
+      } catch (err) {
+        if (err instanceof BridgeUnauthorizedError) {
+          handleUnauthorized();
+          requestUnlock('编辑口令已失效，请重新输入');
+        } else {
+          showToast(
+            'error',
+            '云端库存保存失败',
+            err instanceof Error ? err.message : String(err),
+          );
+        }
+        return false;
+      } finally {
+        setBusyActionKey(null);
+      }
+    },
+    [
+      bridgeUrl,
+      demoMode,
+      handleUnauthorized,
+      passcode,
+      requestUnlock,
+      showToast,
+      unlocked,
+    ],
+  );
+
+  const handleQuickDeduct = useCallback(
+    (slot: SquadSlotNumber, category: StallCategoryName, itemName: string) => {
+      const key = `${slot}|${category}|${itemName}`;
+      void executeInventoryMutation(
+        { op: 'adjust', slot, category, itemName, delta: -1 },
+        key,
+        `已扣减：${itemName} -1`,
+        '云端库存已更新，Mac 下轮扫描将自动同步',
+      );
+    },
+    [executeInventoryMutation],
+  );
+
+  const handleAdjustItem = useCallback(
+    async (
+      slot: SquadSlotNumber,
+      category: StallCategoryName,
+      itemName: string,
+      delta: number,
+    ) => {
+      const key = `${slot}|${category}|${itemName}`;
+      await executeInventoryMutation(
+        { op: 'adjust', slot, category, itemName, delta },
+        key,
+        `库存已更新：${itemName} ${delta > 0 ? `+${delta}` : delta}`,
+      );
+    },
+    [executeInventoryMutation],
+  );
+
+  const handleDeleteItem = useCallback(
+    async (
+      slot: SquadSlotNumber,
+      category: StallCategoryName,
+      itemName: string,
+    ) => {
+      const key = `${slot}|${category}|${itemName}`;
+      await executeInventoryMutation(
+        { op: 'adjust', slot, category, itemName, quantity: 0 },
+        key,
+        `已移除库存：${itemName}`,
+      );
+    },
+    [executeInventoryMutation],
+  );
+
+  const handleManualAddItem = useCallback(
+    async (
+      slot: SquadSlotNumber,
+      category: StallCategoryName,
+      itemName: string,
+      quantity: number,
+    ) => {
+      const key = `add|${slot}|${category}|${itemName}`;
+      await executeInventoryMutation(
+        {
+          op: 'apply',
+          slot,
+          mode: 'merge',
+          items: [{ category, itemName, quantity }],
+        },
+        key,
+        `已录入：${itemName} ×${quantity}`,
+      );
+    },
+    [executeInventoryMutation],
+  );
+
+  const handleClearSlot = useCallback(
+    async (slot: SquadSlotNumber, category?: StallCategoryName) => {
+      const key = `clear|${slot}|${category ?? 'all'}`;
+      await executeInventoryMutation(
+        { op: 'clear', slot, category },
+        key,
+        category ? `已清空 ${slot} 号「${category}」库存` : `已清空 ${slot} 号全部库存`,
+      );
+    },
+    [executeInventoryMutation],
+  );
+
+  const handleCommitBatchUpload = useCallback(
+    async (
+      slot: SquadSlotNumber,
+      mode: InventoryApplyMode,
+      category: StallCategoryName | undefined,
+      items: InventoryItemPatch[],
+    ) => {
+      const total = items.reduce((s, it) => s + it.quantity, 0);
+      const ok = await executeInventoryMutation(
+        { op: 'apply', slot, mode, category, items },
+        `commit|${slot}`,
+        `已同步 ${total} 件库存至 ${slot} 号`,
+        'Mac 下轮摆摊巡检前会自动拉取该最新库存',
+      );
+      if (!ok) {
+        throw new Error('写入未完成');
+      }
+    },
+    [executeInventoryMutation],
+  );
+
   const vacancies = snapshot?.scan.vacancies ?? [];
   const allResults = snapshot?.scan.all_results ?? [];
   const sellableMatches = snapshot?.sellable_matches ?? [];
@@ -255,6 +560,15 @@ export function DashboardApp() {
     scrollToTabs();
   }, [scrollToTabs]);
 
+  const handleOpenUpload = useCallback(
+    (slot?: SquadSlotNumber) => {
+      setUploadInitialSlot(slot ?? (selectedSlot === 'all' ? 1 : selectedSlot));
+      setUploadInitialFiles(undefined);
+      setUploadOpen(true);
+    },
+    [selectedSlot],
+  );
+
   const exitDemoMode = useCallback(() => {
     hasLoadedRef.current = false;
     setDemoMode(false);
@@ -287,8 +601,8 @@ export function DashboardApp() {
     },
     {
       id: 'market',
-      label: '全部行情',
-      mobileLabel: '全部行情',
+      label: '已扫品类',
+      mobileLabel: '已扫品类',
       count: allResults.length,
     },
   ];
@@ -350,7 +664,7 @@ export function DashboardApp() {
             </div>
           </div>
 
-          {/* Right: Auto-Refresh Pill, Refresh Button, Theme Toggle */}
+          {/* Right: Upload CTA, Lock/Unlock Pill, Auto-Refresh, Refresh, Theme */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {demoMode && (
               <button
@@ -364,10 +678,43 @@ export function DashboardApp() {
 
             <button
               type="button"
+              onClick={() => handleOpenUpload()}
+              aria-label="上传仓库截图"
+              title="上传仓库截图（支持 Windows Ctrl+V / iPhone 相册多选）"
+              className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full bg-[#34C759]/[0.14] dark:bg-[#30D158]/[0.18] text-[12px] font-semibold text-[#1D8A3E] dark:text-[#30D158] transition-opacity hover:opacity-85"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span className="hidden xs:inline sm:inline">传图</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsReason(null);
+                setSettingsOpen(true);
+              }}
+              aria-label={unlocked ? '已解锁编辑权限' : '解锁编辑权限'}
+              title={unlocked ? '已解锁云端编辑（点击管理或锁定）' : '点击输入编辑口令'}
+              className={`inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-full text-[11.5px] font-semibold transition-all ${
+                unlocked
+                  ? 'bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.18] text-[#0066D6] dark:text-[#409CFF]'
+                  : 'bg-black/[0.055] dark:bg-white/[0.1] text-[var(--apple-label-secondary)] hover:text-[var(--apple-label)]'
+              }`}
+            >
+              {unlocked ? (
+                <Unlock className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden md:inline">{unlocked ? '已解锁' : '解锁'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setAutoRefresh((prev) => !prev)}
               aria-pressed={autoRefresh}
               title={autoRefresh ? '每 60 秒自动刷新已开启' : '自动刷新已暂停'}
-              className={`hidden sm:inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-[12px] font-medium transition-all ${
+              className={`hidden lg:inline-flex items-center gap-1.5 h-8 rounded-full px-3 text-[12px] font-medium transition-all ${
                 autoRefresh && !demoMode
                   ? 'bg-[#34C759]/[0.12] dark:bg-[#30D158]/[0.16] text-[#1D8A3E] dark:text-[#30D158]'
                   : 'bg-black/[0.05] dark:bg-white/[0.08] text-[var(--apple-label-secondary)]'
@@ -381,7 +728,6 @@ export function DashboardApp() {
                 }`}
               />
               <span className="apple-tabular">60s</span>
-              <span>自动</span>
             </button>
 
             <button
@@ -415,6 +761,39 @@ export function DashboardApp() {
           </div>
         </div>
       </header>
+
+      {/* Floating Apple Toast Notification */}
+      {toast && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-[420px] pointer-events-none">
+          <div
+            className={`apple-sheet-panel pointer-events-auto rounded-[18px] px-4 py-3 shadow-xl border backdrop-blur-xl flex items-start gap-2.5 text-[13px] ${
+              toast.tone === 'success'
+                ? 'bg-[#1c1c1e]/95 text-white border-[#30D158]/40'
+                : toast.tone === 'error'
+                  ? 'bg-[#2c1215]/95 text-white border-[#FF453A]/50'
+                  : 'bg-[#1c1c1e]/95 text-white border-white/15'
+            }`}
+          >
+            {toast.tone === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 text-[#30D158] shrink-0 mt-0.5" />
+            ) : (
+              <AlertTriangle
+                className={`h-4 w-4 shrink-0 mt-0.5 ${
+                  toast.tone === 'error' ? 'text-[#FF453A]' : 'text-[#0A84FF]'
+                }`}
+              />
+            )}
+            <div className="min-w-0">
+              <div className="font-semibold">{toast.title}</div>
+              {toast.detail && (
+                <div className="text-[11.5px] text-white/70 mt-0.5 break-words">
+                  {toast.detail}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Container */}
       <main className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-6">
@@ -473,6 +852,9 @@ export function DashboardApp() {
               vacantCount={snapshot.scan.vacant_count}
               totalInventoryItems={snapshot.inventory.total_items}
               marketLookup={marketLookup}
+              unlocked={unlocked}
+              busyActionKey={busyActionKey}
+              onQuickDeduct={handleQuickDeduct}
               onSelectItem={setSelectedItem}
               onJumpSlot={handleJumpSlot}
               onJumpVacancies={() => handleJumpVacancies(false)}
@@ -545,6 +927,13 @@ export function DashboardApp() {
                   onSelectSlot={setSelectedSlot}
                   marketLookup={marketLookup}
                   onSelectItem={setSelectedItem}
+                  unlocked={unlocked}
+                  busyActionKey={busyActionKey}
+                  onOpenUpload={(slot) => handleOpenUpload(slot)}
+                  onAdjustItem={handleAdjustItem}
+                  onDeleteItem={handleDeleteItem}
+                  onManualAddItem={handleManualAddItem}
+                  onClearSlot={handleClearSlot}
                 />
               )}
 
@@ -568,7 +957,11 @@ export function DashboardApp() {
             </span>
             {channel && (
               <span className="rounded-full bg-black/[0.05] dark:bg-white/[0.07] px-2 py-0.5 text-[10.5px] font-medium text-[var(--apple-label-secondary)]">
-                {channel === 'github_api' ? 'GitHub API 实时通道' : 'Raw CDN 备用通道'}
+                {channel === 'bridge_worker'
+                  ? 'Cloudflare Worker 实时桥梁'
+                  : channel === 'github_api'
+                    ? 'GitHub API 实时通道'
+                    : 'Raw CDN 备用通道'}
               </span>
             )}
           </div>
@@ -598,9 +991,62 @@ export function DashboardApp() {
 
       {/* Apple Pay-Style Interactive Item Detail Sheet */}
       <ItemDetailSheet
-        detail={selectedItem}
+        detail={liveSelectedItem}
+        busyActionKey={busyActionKey}
+        onQuickDeduct={handleQuickDeduct}
         onClose={() => setSelectedItem(null)}
         onJumpSlot={handleJumpSlot}
+      />
+
+      {/* Bridge Settings & Passcode Unlock Sheet */}
+      <BridgeSettingsSheet
+        open={settingsOpen}
+        bridgeUrl={bridgeUrl}
+        unlocked={unlocked}
+        vlmConfigured={vlmConfigured}
+        reasonHint={settingsReason}
+        onClose={() => setSettingsOpen(false)}
+        onUnlocked={(nextUrl, nextPasscode, hasVlm) => {
+          const savedUrl = saveStoredBridgeUrl(nextUrl);
+          saveStoredPasscode(nextPasscode);
+          setBridgeUrl(savedUrl);
+          setPasscode(nextPasscode);
+          setUnlocked(true);
+          setVlmConfigured(hasVlm);
+          showToast('success', '已解锁云端编辑权限', '本设备后续操作免重复输入口令');
+        }}
+        onSaveBridgeUrlOnly={(nextUrl, hasVlm) => {
+          const savedUrl = saveStoredBridgeUrl(nextUrl);
+          setBridgeUrl(savedUrl);
+          setVlmConfigured(hasVlm);
+        }}
+        onLock={() => {
+          handleUnauthorized();
+          showToast('info', '已退出编辑锁定', '当前恢复为只读浏览模式');
+        }}
+      />
+
+      {/* Batch Multi-Image Warehouse Screenshot Upload & Review Sheet */}
+      <WebUploadSheet
+        open={uploadOpen}
+        initialSlot={uploadInitialSlot}
+        initialFiles={uploadInitialFiles}
+        bridgeUrl={bridgeUrl}
+        passcode={passcode}
+        unlocked={unlocked}
+        vlmConfigured={vlmConfigured}
+        customTemplates={cloudTemplates}
+        onClose={() => {
+          setUploadOpen(false);
+          setUploadInitialFiles(undefined);
+        }}
+        onRequestUnlock={requestUnlock}
+        onUnauthorized={handleUnauthorized}
+        onTemplateLearned={(ref) => {
+          setCloudTemplates((prev) => [...prev, ref]);
+        }}
+        onCommit={handleCommitBatchUpload}
+        onToast={showToast}
       />
     </div>
   );

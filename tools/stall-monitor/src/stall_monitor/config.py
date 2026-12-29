@@ -136,6 +136,10 @@ class GitHubSyncConfig:
     remote_url: str = ""
     branch: str = "live-data"
     snapshot_path: str = "snapshot.json"
+    inventory_branch: str = "inventory-data"
+    inventory_path: str = "inventory.json"
+    bridge_url: str = ""
+    pull_inventory_before_scan: bool = True
     dashboard_url: str = ""
     auto_sync_after_scan: bool = True
     auto_sync_on_inventory_change: bool = True
@@ -320,6 +324,18 @@ def _build_github_sync_config(raw: dict[str, Any] | None) -> GitHubSyncConfig:
         snap_val = str(raw["snapshot_path"]).strip()
         if snap_val:
             cfg.snapshot_path = snap_val
+    if "inventory_branch" in raw and raw["inventory_branch"] is not None:
+        inv_branch = str(raw["inventory_branch"]).strip()
+        if inv_branch:
+            cfg.inventory_branch = inv_branch
+    if "inventory_path" in raw and raw["inventory_path"] is not None:
+        inv_path = str(raw["inventory_path"]).strip()
+        if inv_path:
+            cfg.inventory_path = inv_path
+    if "bridge_url" in raw and raw["bridge_url"] is not None:
+        cfg.bridge_url = str(raw["bridge_url"]).strip().rstrip("/")
+    if "pull_inventory_before_scan" in raw and raw["pull_inventory_before_scan"] is not None:
+        cfg.pull_inventory_before_scan = bool(raw["pull_inventory_before_scan"])
     if "dashboard_url" in raw and raw["dashboard_url"] is not None:
         cfg.dashboard_url = str(raw["dashboard_url"]).strip()
     if "auto_sync_after_scan" in raw and raw["auto_sync_after_scan"] is not None:

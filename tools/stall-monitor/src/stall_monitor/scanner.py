@@ -48,7 +48,7 @@ from .geometry import (
     SafetyViolationError,
     WindowBounds,
 )
-from .github_sync import sync_to_github
+from .github_sync import pull_cloud_inventory, sync_to_github
 from .helper_client import HelperClient, ensure_helper_built
 from .inventory import InventoryStore, SellableMatch, match_vacancies_with_inventory
 from .notifier import (
@@ -1214,7 +1214,28 @@ class StallScanner:
                 all_results.extend(cat_res)
                 all_skipped.extend(cat_skipped)
 
-            # 6. Diff against previous scan, cross-match with 5-account inventory, format report, persist state, and notify
+            # 6. Pull authoritative cloud inventory (if configured), then diff, cross-match, persist, and notify
+            if (
+                not no_sync
+                and self.config.github_sync.enabled
+                and self.config.github_sync.pull_inventory_before_scan
+            ):
+                try:
+                    pull_res = pull_cloud_inventory(self.config)
+                    if pull_res.ok:
+                        logger.info(
+                            "Cloud inventory refreshed before matching (%s, %d items)",
+                            pull_res.channel,
+                            pull_res.inventory_total_items,
+                        )
+                    elif not pull_res.not_initialized:
+                        logger.warning(
+                            "Cloud inventory pull failed (using cached local inventory): %s",
+                            pull_res.error,
+                        )
+                except Exception as exc:
+                    logger.warning("Cloud inventory pull raised error (using local fallback): %s", exc)
+
             previous_vacant_keys = load_previous_vacant_keys(self.config.latest_state_path)
             inventory_state = InventoryStore(self.config.inventory_state_path).load()
             vacant_hits = [r for r in all_results if r.is_vacant]

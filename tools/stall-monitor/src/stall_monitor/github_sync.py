@@ -19,6 +19,8 @@ import shutil
 import subprocess
 import tempfile
 from typing import Any, Callable, Iterator, Mapping, Sequence
+import urllib.error
+import urllib.request
 
 try:
     import fcntl
@@ -27,7 +29,13 @@ except ImportError:  # pragma: no cover - Windows fallback
 
 from .catalog import CATEGORY_ORDER, get_category_display_name, normalize_category_key
 from .config import MonitorConfig
-from .inventory import InventoryStore, normalize_canonical_item
+from .inventory import (
+    CustomTemplateStore,
+    InventoryStore,
+    count_total_items,
+    normalize_canonical_item,
+    normalize_inventory_dict,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -643,3 +651,438 @@ def sync_to_github(
             save_github_sync_state(config.github_sync_state_path, res)
             logger.warning("GitHub sync failed: %s", exc)
             return res
+
+
+# ---------------------------------------------------------------------------
+# Cloud Inventory Pull & One-Time Mac -> Cloud Migration (`inventory-data`)
+# ---------------------------------------------------------------------------
+
+_CLOUD_CATEGORY_SLUG: dict[str, str] = {
+    "低级兽诀": "shoujue",
+    "低级内丹": "neidan",
+    "法宝": "fabao",
+}
+
+
+@dataclass
+class CloudInventoryPullResult:
+    ok: bool
+    pulled_at: str
+    channel: str  # "bridge_worker" | "git_branch" | "none"
+    branch: str
+    inventory_total_items: int = 0
+    updated_at: str | None = None
+    not_initialized: bool = False
+    error: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "pulled_at": self.pulled_at,
+            "channel": self.channel,
+            "branch": self.branch,
+            "inventory_total_items": self.inventory_total_items,
+            "updated_at": self.updated_at,
+            "not_initialized": self.not_initialized,
+            "error": self.error,
+        }
+
+
+@dataclass
+class CloudMigrationResult:
+    ok: bool
+    migrated_at: str
+    remote_url: str
+    branch: str
+    inventory_total_items: int = 0
+    templates_migrated: int = 0
+    commit_sha: str = ""
+    dry_run: bool = False
+    error: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "migrated_at": self.migrated_at,
+            "remote_url": self.remote_url,
+            "branch": self.branch,
+            "inventory_total_items": self.inventory_total_items,
+            "templates_migrated": self.templates_migrated,
+            "commit_sha": self.commit_sha,
+            "dry_run": self.dry_run,
+            "error": self.error,
+        }
+
+
+def _fetch_inventory_via_bridge(bridge_url: str, timeout: int) -> tuple[dict[str, Any] | None, bool, str]:
+    """Fetch authoritative cloud inventory from Cloudflare Worker `GET /api/inventory`."""
+    url = f"{bridge_url.rstrip('/')}/api/inventory"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "MHXY-StallMonitor/1.0",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=min(timeout, 15)) as resp:
+            if getattr(resp, "status", 200) != 200:
+                return None, False, f"Worker HTTP {getattr(resp, 'status', '?')}"
+            raw_text = resp.read().decode("utf-8")
+            parsed = json.loads(raw_text)
+            if not isinstance(parsed, Mapping) or not parsed.get("ok"):
+                return None, False, str(parsed.get("error") or "Worker 返回非 ok 状态")
+            if parsed.get("initialized") is False:
+                return None, True, ""
+            inv = parsed.get("inventory")
+            if isinstance(inv, Mapping):
+                return dict(inv), False, ""
+            return None, False, "Worker 响应缺少 inventory 字段"
+    except (urllib.error.URLError, OSError, json.JSONDecodeError, ValueError) as exc:
+        return None, False, str(exc)
+
+
+def pull_cloud_inventory(
+    config: MonitorConfig,
+    *,
+    now: datetime | None = None,
+    run_git: GitRunner | None = None,
+) -> CloudInventoryPullResult:
+    """Pull authoritative 5-account cloud inventory and update local `state/inventory.json`.
+
+    Never overwrites local inventory if the cloud branch has not been initialized yet.
+    """
+    gh = config.github_sync
+    pulled_at = _now_iso(now)
+    branch = (gh.inventory_branch or "inventory-data").strip()
+    inv_relpath = _validate_snapshot_relpath(gh.inventory_path or "inventory.json")
+    timeout = max(5, int(gh.timeout_seconds or 30))
+    bridge_url = (gh.bridge_url or "").strip().rstrip("/")
+    remote_url = (gh.remote_url or "").strip()
+
+    bridge_err = ""
+    if bridge_url:
+        inv_obj, not_init, err_msg = _fetch_inventory_via_bridge(bridge_url, timeout)
+        if inv_obj is not None:
+            saved = InventoryStore(config.inventory_state_path).save(inv_obj)
+            total = count_total_items(saved)
+            logger.info(
+                "Pulled cloud inventory via Worker bridge (%d items, updated_at=%s)",
+                total,
+                saved.get("updated_at"),
+            )
+            return CloudInventoryPullResult(
+                ok=True,
+                pulled_at=pulled_at,
+                channel="bridge_worker",
+                branch=branch,
+                inventory_total_items=total,
+                updated_at=saved.get("updated_at"),
+            )
+        if not_init:
+            return CloudInventoryPullResult(
+                ok=False,
+                pulled_at=pulled_at,
+                channel="bridge_worker",
+                branch=branch,
+                not_initialized=True,
+                error=f"云端库存分支 {branch} 尚未初始化（保持本地库存不变）",
+            )
+        bridge_err = err_msg
+
+    if not remote_url:
+        return CloudInventoryPullResult(
+            ok=False,
+            pulled_at=pulled_at,
+            channel="none",
+            branch=branch,
+            error=bridge_err or "未配置 github_sync.remote_url 或 bridge_url",
+        )
+
+    runner = run_git or _default_run_git
+    if run_git is None and shutil.which("git") is None:
+        return CloudInventoryPullResult(
+            ok=False,
+            pulled_at=pulled_at,
+            channel="none",
+            branch=branch,
+            error="未找到 git 命令",
+        )
+
+    env = _git_env()
+    try:
+        with tempfile.TemporaryDirectory(prefix="mhxy_invpull_") as tmp:
+            repo_dir = Path(tmp)
+            init_proc = runner(["init"], repo_dir, env, timeout)
+            if init_proc.returncode != 0:
+                raise RuntimeError((init_proc.stderr or init_proc.stdout or "git init failed").strip())
+
+            fetch_proc = runner(
+                ["fetch", "--depth", "1", remote_url, f"refs/heads/{branch}"],
+                repo_dir,
+                env,
+                timeout,
+            )
+            if fetch_proc.returncode != 0:
+                detail = (fetch_proc.stderr or fetch_proc.stdout or "").strip()
+                if "couldn't find remote ref" in detail.lower() or "does not match" in detail.lower():
+                    return CloudInventoryPullResult(
+                        ok=False,
+                        pulled_at=pulled_at,
+                        channel="git_branch",
+                        branch=branch,
+                        not_initialized=True,
+                        error=f"远端尚未创建云端库存分支 {branch}（保持本地库存不变）",
+                    )
+                raise RuntimeError(f"git fetch {branch} failed: {detail}")
+
+            show_proc = runner(["show", f"FETCH_HEAD:{inv_relpath}"], repo_dir, env, timeout)
+            if show_proc.returncode != 0:
+                return CloudInventoryPullResult(
+                    ok=False,
+                    pulled_at=pulled_at,
+                    channel="git_branch",
+                    branch=branch,
+                    not_initialized=True,
+                    error=f"分支 {branch} 中未找到 {inv_relpath}",
+                )
+
+            raw_obj = json.loads(show_proc.stdout)
+            if not isinstance(raw_obj, Mapping):
+                raise ValueError("云端 inventory.json 根节点不是对象")
+
+            saved = InventoryStore(config.inventory_state_path).save(raw_obj)
+            total = count_total_items(saved)
+            logger.info(
+                "Pulled cloud inventory from git branch %s (%d items, updated_at=%s)",
+                branch,
+                total,
+                saved.get("updated_at"),
+            )
+            return CloudInventoryPullResult(
+                ok=True,
+                pulled_at=pulled_at,
+                channel="git_branch",
+                branch=branch,
+                inventory_total_items=total,
+                updated_at=saved.get("updated_at"),
+            )
+    except Exception as exc:
+        err_text = str(exc)
+        if bridge_err:
+            err_text = f"Worker 拉取失败({bridge_err}); Git 降级失败({err_text})"
+        return CloudInventoryPullResult(
+            ok=False,
+            pulled_at=pulled_at,
+            channel="git_branch",
+            branch=branch,
+            error=err_text,
+        )
+
+
+def migrate_inventory_to_cloud(
+    config: MonitorConfig,
+    *,
+    include_templates: bool = True,
+    dry_run: bool = False,
+    now: datetime | None = None,
+    run_git: GitRunner | None = None,
+) -> CloudMigrationResult:
+    """One-time migration of Mac's local `state/inventory.json` and `state/custom_templates/` to `inventory-data`."""
+    gh = config.github_sync
+    migrated_at = _now_iso(now)
+    remote_url = (gh.remote_url or "").strip()
+    branch = (gh.inventory_branch or "inventory-data").strip()
+    inv_relpath = _validate_snapshot_relpath(gh.inventory_path or "inventory.json")
+    timeout = max(5, int(gh.timeout_seconds or 30))
+
+    if branch.lower() in PROTECTED_FORCE_BRANCHES:
+        return CloudMigrationResult(
+            ok=False,
+            migrated_at=migrated_at,
+            remote_url=remote_url,
+            branch=branch,
+            dry_run=dry_run,
+            error=f"安全拦截：禁止向受保护主分支 '{branch}' 迁移云端库存",
+        )
+
+    public_inventory = _build_public_inventory_payload(config)
+    total_items = int(public_inventory.get("total_items", 0))
+
+    local_templates: list[dict[str, Any]] = []
+    if include_templates:
+        local_templates = CustomTemplateStore(config.custom_templates_dir).list_templates()
+
+    if dry_run:
+        return CloudMigrationResult(
+            ok=True,
+            migrated_at=migrated_at,
+            remote_url=remote_url,
+            branch=branch,
+            inventory_total_items=total_items,
+            templates_migrated=len(local_templates),
+            dry_run=True,
+        )
+
+    if not remote_url:
+        return CloudMigrationResult(
+            ok=False,
+            migrated_at=migrated_at,
+            remote_url=remote_url,
+            branch=branch,
+            error="未配置 github_sync.remote_url（Git 仓库推送地址）",
+        )
+
+    runner = run_git or _default_run_git
+    if run_git is None and shutil.which("git") is None:
+        return CloudMigrationResult(
+            ok=False,
+            migrated_at=migrated_at,
+            remote_url=remote_url,
+            branch=branch,
+            error="未找到 git 命令",
+        )
+
+    config.ensure_runtime_dirs()
+    lock_path = config.state_dir / ".github_sync.lock"
+    env = _git_env()
+
+    with _sync_lock(lock_path):
+        try:
+            with tempfile.TemporaryDirectory(prefix="mhxy_invmigrate_") as tmp:
+                repo_dir = Path(tmp)
+
+                def _must_git(git_args: Sequence[str], step: str) -> subprocess.CompletedProcess[str]:
+                    proc = runner(git_args, repo_dir, env, timeout)
+                    if proc.returncode != 0:
+                        detail = (proc.stderr or proc.stdout or "").strip()
+                        raise RuntimeError(f"git {step} failed (code={proc.returncode}): {detail}")
+                    return proc
+
+                init_proc = runner(["init", "-b", branch], repo_dir, env, timeout)
+                if init_proc.returncode != 0:
+                    _must_git(["init"], "init")
+                    _must_git(["checkout", "-b", branch], "checkout")
+
+                _must_git(["config", "user.name", "MHXY Stall Monitor"], "config user.name")
+                _must_git(
+                    ["config", "user.email", "stall-monitor@users.noreply.github.com"],
+                    "config user.email",
+                )
+
+                # Preserve branch history if `inventory-data` already exists remotely
+                fetch_proc = runner(
+                    ["fetch", "--depth", "1", remote_url, f"refs/heads/{branch}"],
+                    repo_dir,
+                    env,
+                    timeout,
+                )
+                if fetch_proc.returncode == 0:
+                    _must_git(["reset", "--hard", "FETCH_HEAD"], "reset")
+
+                readme_path = repo_dir / "README.md"
+                readme_path.write_text(
+                    "# MHXY Cloud Inventory Data Branch\n\n"
+                    "Authoritative 5-account inventory (`inventory.json`) and shared custom icon templates (`custom_templates/`) "
+                    "for GitHub Pages & macOS stall-monitor.\n",
+                    encoding="utf-8",
+                )
+
+                inv_file = repo_dir / inv_relpath
+                inv_file.parent.mkdir(parents=True, exist_ok=True)
+                inv_file.write_text(
+                    json.dumps(public_inventory, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+
+                # Load existing remote manifest if present so we don't drop web-learned templates
+                templates_root = repo_dir / "custom_templates"
+                templates_root.mkdir(parents=True, exist_ok=True)
+                manifest_file = templates_root / "manifest.json"
+                manifest_entries: list[dict[str, Any]] = []
+                if manifest_file.exists():
+                    try:
+                        existing_manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+                        if isinstance(existing_manifest, Mapping) and isinstance(
+                            existing_manifest.get("templates"), list
+                        ):
+                            manifest_entries = [
+                                dict(e)
+                                for e in existing_manifest["templates"]
+                                if isinstance(e, Mapping)
+                            ]
+                    except (OSError, json.JSONDecodeError):
+                        pass
+
+                migrated_tpl_count = 0
+                if include_templates and local_templates:
+                    for idx, tpl in enumerate(local_templates, start=1):
+                        src_p = Path(str(tpl["path"]))
+                        if not src_p.exists() or not src_p.is_file():
+                            continue
+                        cat_key = str(tpl["category"])
+                        item_name = str(tpl["item_name"])
+                        slug = _CLOUD_CATEGORY_SLUG.get(cat_key, "misc")
+                        ext = src_p.suffix.lower() or ".png"
+                        tpl_id = f"tpl_mac_{idx:03d}_{src_p.stat().st_size}"
+                        rel_file = f"{slug}/{tpl_id}{ext}"
+                        dst_p = templates_root / rel_file
+                        dst_p.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(src_p, dst_p)
+                        if not any(e.get("file") == rel_file for e in manifest_entries):
+                            manifest_entries.append(
+                                {
+                                    "id": tpl_id,
+                                    "category": cat_key,
+                                    "item_name": item_name,
+                                    "file": rel_file,
+                                    "created_at": migrated_at,
+                                }
+                            )
+                        migrated_tpl_count += 1
+
+                manifest_payload = {
+                    "version": 1,
+                    "updated_at": migrated_at,
+                    "templates": manifest_entries,
+                }
+                manifest_file.write_text(
+                    json.dumps(manifest_payload, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+
+                _must_git(["add", "."], "add")
+                status_proc = _must_git(["status", "--porcelain"], "status")
+                if status_proc.stdout.strip():
+                    _must_git(
+                        [
+                            "commit",
+                            "-m",
+                            f"chore(inventory-data): migrate Mac inventory ({total_items} items, {migrated_tpl_count} templates)",
+                        ],
+                        "commit",
+                    )
+
+                sha_proc = _must_git(["rev-parse", "--short", "HEAD"], "rev-parse")
+                commit_sha = sha_proc.stdout.strip()
+                _must_git(["push", remote_url, f"HEAD:refs/heads/{branch}"], "push")
+
+                return CloudMigrationResult(
+                    ok=True,
+                    migrated_at=migrated_at,
+                    remote_url=remote_url,
+                    branch=branch,
+                    inventory_total_items=total_items,
+                    templates_migrated=migrated_tpl_count,
+                    commit_sha=commit_sha,
+                )
+        except Exception as exc:
+            return CloudMigrationResult(
+                ok=False,
+                migrated_at=migrated_at,
+                remote_url=remote_url,
+                branch=branch,
+                inventory_total_items=total_items,
+                error=str(exc),
+            )

@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { ArrowUpRight, CheckCircle2, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Loader2, Minus, X } from 'lucide-react';
 import { getSquadSlotMeta } from '@/assets/squad-backdrops';
 import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import { formatCategoryDisplay } from '@/components/stall-monitor/previewData';
-import type { SquadSlotNumber } from '@shared/types';
+import type { SquadSlotNumber, StallCategoryName } from '@shared/types';
 import {
   formatPriceRange,
   isFabaoCategory,
@@ -12,12 +12,20 @@ import {
 
 interface ItemDetailSheetProps {
   detail: SelectedItemDetail | null;
+  busyActionKey?: string | null;
+  onQuickDeduct?: (
+    slot: SquadSlotNumber,
+    category: StallCategoryName,
+    itemName: string,
+  ) => void;
   onClose: () => void;
   onJumpSlot: (slot: SquadSlotNumber) => void;
 }
 
 export function ItemDetailSheet({
   detail,
+  busyActionKey = null,
+  onQuickDeduct,
   onClose,
   onJumpSlot,
 }: ItemDetailSheetProps) {
@@ -259,17 +267,21 @@ export function ItemDetailSheet({
               <div>
                 {holders.map((h) => {
                   const meta = getSquadSlotMeta(h.slot);
+                  const deductKey = `${h.slot}|${category}|${itemName}`;
+                  const isBusy = busyActionKey === deductKey;
                   return (
-                    <button
+                    <div
                       key={h.slot}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onJumpSlot(h.slot);
-                      }}
-                      className="apple-list-row apple-list-row-tight w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+                      className="apple-list-row apple-list-row-tight flex items-center justify-between gap-2 px-4 py-3"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onJumpSlot(h.slot);
+                        }}
+                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                      >
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: meta.accentColor }}
@@ -282,14 +294,31 @@ export function ItemDetailSheet({
                             {meta.roleLabel} · 点击前往该账号卡包
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
                         <span className="apple-tabular rounded-full bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.18] px-2.5 py-0.5 text-[12.5px] font-bold text-[#0066D6] dark:text-[#409CFF]">
                           ×{h.quantity}
                         </span>
+                        {onQuickDeduct && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onQuickDeduct(h.slot, category, itemName)}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#34C759]/[0.14] dark:bg-[#30D158]/20 px-2.5 py-1 text-[11.5px] font-bold text-[#1D8A3E] dark:text-[#30D158] hover:opacity-85 disabled:opacity-50"
+                          >
+                            {isBusy ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <>
+                                <Minus className="h-3 w-3" />
+                                已上架
+                              </>
+                            )}
+                          </button>
+                        )}
                         <ArrowUpRight className="h-3.5 w-3.5 text-[var(--apple-label-tertiary)]" />
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

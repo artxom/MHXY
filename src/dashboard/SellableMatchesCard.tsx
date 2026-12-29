@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronRight, Flame } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Flame, Loader2, Minus } from 'lucide-react';
 import { getSquadSlotMeta } from '@/assets/squad-backdrops';
 import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import {
@@ -6,7 +6,7 @@ import {
   formatCategoryDisplay,
   normalizeCategoryKey,
 } from '@/components/stall-monitor/previewData';
-import type { SquadSlotNumber } from '@shared/types';
+import type { SquadSlotNumber, StallCategoryName } from '@shared/types';
 import type { PublicScanItem, PublicSellableMatch } from './types';
 import {
   SlotDots,
@@ -20,6 +20,13 @@ interface SellableMatchesCardProps {
   vacantCount: number;
   totalInventoryItems: number;
   marketLookup: Map<string, PublicScanItem>;
+  unlocked?: boolean;
+  busyActionKey?: string | null;
+  onQuickDeduct?: (
+    slot: SquadSlotNumber,
+    category: StallCategoryName,
+    itemName: string,
+  ) => void;
   onSelectItem: (detail: SelectedItemDetail) => void;
   onJumpSlot: (slot: SquadSlotNumber) => void;
   onJumpVacancies: () => void;
@@ -32,6 +39,9 @@ export function SellableMatchesCard({
   vacantCount,
   totalInventoryItems,
   marketLookup,
+  unlocked = false,
+  busyActionKey = null,
+  onQuickDeduct,
   onSelectItem,
   onJumpSlot,
   onJumpVacancies,
@@ -205,31 +215,62 @@ export function SellableMatchesCard({
                   </span>
                 </div>
 
-                {/* Apple Wallet Mini Account Pass Pills */}
+                {/* Apple Wallet Mini Account Pass Pills + 1-Tap 已上架 -1 */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   {match.holders.map((h) => {
                     const meta = getSquadSlotMeta(h.slot);
+                    const deductKey = `${h.slot}|${cat}|${match.item_name}`;
+                    const isBusy = busyActionKey === deductKey;
                     return (
-                      <button
+                      <div
                         key={h.slot}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onJumpSlot(h.slot);
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-[var(--apple-label)] transition-colors hover:bg-black/[0.08] dark:hover:bg-white/[0.14]"
+                        className="inline-flex items-center rounded-full bg-black/[0.045] dark:bg-white/[0.08] overflow-hidden"
                       >
-                        <span
-                          className="h-2 w-2 rounded-full shrink-0"
-                          style={{ backgroundColor: meta.accentColor }}
-                        />
-                        <span>
-                          {meta.shortBadge} {h.character_name}
-                        </span>
-                        <span className="apple-tabular font-bold text-[#007AFF] dark:text-[#409CFF]">
-                          ×{h.quantity}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onJumpSlot(h.slot);
+                          }}
+                          className="inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 text-[11px] font-medium text-[var(--apple-label)] transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.1]"
+                        >
+                          <span
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: meta.accentColor }}
+                          />
+                          <span>
+                            {meta.shortBadge} {h.character_name}
+                          </span>
+                          <span className="apple-tabular font-bold text-[#007AFF] dark:text-[#409CFF]">
+                            ×{h.quantity}
+                          </span>
+                        </button>
+                        {onQuickDeduct && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onQuickDeduct(h.slot, cat, match.item_name);
+                            }}
+                            title={
+                              unlocked
+                                ? `已上架：扣减 ${meta.shortBadge} 库存 1 件`
+                                : '点击解锁并扣减库存 1 件'
+                            }
+                            className="inline-flex items-center gap-0.5 px-2 py-1 text-[10.5px] font-bold border-l border-[var(--apple-separator)] text-[#1D8A3E] dark:text-[#30D158] hover:bg-[#34C759]/[0.16] transition-colors disabled:opacity-50"
+                          >
+                            {isBusy ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <>
+                                <Minus className="h-2.5 w-2.5" />
+                                <span>已上架</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

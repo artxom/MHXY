@@ -1,12 +1,26 @@
-import { useMemo, useState } from 'react';
-import { Check, ChevronRight, Flame, Layers, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  ChevronRight,
+  Flame,
+  Layers,
+  Loader2,
+  Minus,
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import {
   SQUAD_INVENTORY_SLOTS,
   getSquadSlotMeta,
 } from '@/assets/squad-backdrops';
+import { CatalogItemPicker } from '@/components/stall-monitor/CatalogItemPicker';
 import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import {
   CATEGORY_OPTIONS,
+  FALLBACK_STALL_CATALOG,
   compactItemNameKey,
   formatCategoryDisplay,
   normalizeCategoryKey,
@@ -32,6 +46,30 @@ interface WalletPassDeckProps {
   onSelectSlot: (slot: 'all' | SquadSlotNumber) => void;
   marketLookup: Map<string, PublicScanItem>;
   onSelectItem: (detail: SelectedItemDetail) => void;
+  unlocked: boolean;
+  busyActionKey: string | null;
+  onOpenUpload: (slot: SquadSlotNumber) => void;
+  onAdjustItem: (
+    slot: SquadSlotNumber,
+    category: StallCategoryName,
+    itemName: string,
+    delta: number,
+  ) => Promise<void>;
+  onDeleteItem: (
+    slot: SquadSlotNumber,
+    category: StallCategoryName,
+    itemName: string,
+  ) => Promise<void>;
+  onManualAddItem: (
+    slot: SquadSlotNumber,
+    category: StallCategoryName,
+    itemName: string,
+    quantity: number,
+  ) => Promise<void>;
+  onClearSlot: (
+    slot: SquadSlotNumber,
+    category?: StallCategoryName,
+  ) => Promise<void>;
 }
 
 const PASS_GRADIENTS: Record<SquadSlotNumber, string> = {
@@ -50,10 +88,56 @@ export function WalletPassDeck({
   onSelectSlot,
   marketLookup,
   onSelectItem,
+  unlocked,
+  busyActionKey,
+  onOpenUpload,
+  onAdjustItem,
+  onDeleteItem,
+  onManualAddItem,
+  onClearSlot,
 }: WalletPassDeckProps) {
   const [category, setCategory] = useState<'all' | StallCategoryName>('all');
   const [onlyVacant, setOnlyVacant] = useState(false);
   const [query, setQuery] = useState('');
+
+  // Inline manual item entry drawer
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualSlot, setManualSlot] = useState<SquadSlotNumber>(1);
+  const [manualCat, setManualCat] = useState<StallCategoryName>('低级兽诀');
+  const [manualName, setManualName] = useState('');
+  const [manualQty, setManualQty] = useState(1);
+  const [submittingManual, setSubmittingManual] = useState(false);
+
+  // 2-step clear confirmation
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    setConfirmClear(false);
+    if (selectedSlot !== 'all') {
+      setManualSlot(selectedSlot);
+    }
+  }, [selectedSlot, category]);
+
+  const effectiveUploadSlot: SquadSlotNumber =
+    selectedSlot === 'all' ? 1 : selectedSlot;
+
+  const handleManualAdd = async () => {
+    if (!manualName.trim()) return;
+    const target = selectedSlot === 'all' ? manualSlot : selectedSlot;
+    setSubmittingManual(true);
+    try {
+      await onManualAddItem(
+        target,
+        manualCat,
+        manualName.trim(),
+        Math.max(1, Math.floor(manualQty || 1)),
+      );
+      setManualName('');
+      setManualQty(1);
+    } finally {
+      setSubmittingManual(false);
+    }
+  };
 
   // Count how many held items per slot currently match a first-page vacancy
   const vacantCountBySlot = useMemo(() => {
@@ -329,6 +413,168 @@ export function WalletPassDeck({
         })}
       </div>
 
+      {/* Action Bar: Upload Screenshot + Manual Add + Clear */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenUpload(effectiveUploadSlot)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm hover:opacity-90 active:opacity-80"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            上传仓库截图
+            {selectedSlot !== 'all' && (
+              <span className="opacity-85">
+                ({getSquadSlotMeta(selectedSlot).shortBadge})
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setManualOpen((p) => !p)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold transition-all ${
+              manualOpen
+                ? 'bg-[var(--apple-label)] text-[var(--apple-canvas)]'
+                : 'bg-[var(--apple-card)] text-[var(--apple-label)] border border-[var(--apple-card-border)] hover:opacity-85'
+            }`}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            手动录入
+          </button>
+        </div>
+
+        {selectedSlot !== 'all' && (activeAccount?.total_count ?? 0) > 0 && (
+          <div className="flex items-center gap-1.5 text-[12px]">
+            {confirmClear ? (
+              <>
+                <span className="font-semibold text-[#FF3B30] dark:text-[#FF6961]">
+                  确认清空
+                  {category !== 'all' ? `「${formatCategoryDisplay(category)}」` : '该号全部'}？
+                </span>
+                <button
+                  type="button"
+                  disabled={busyActionKey !== null}
+                  onClick={() => {
+                    void onClearSlot(
+                      selectedSlot,
+                      category === 'all' ? undefined : category,
+                    ).then(() => setConfirmClear(false));
+                  }}
+                  className="rounded-full bg-[#FF3B30] px-2.5 py-1 text-[11.5px] font-bold text-white"
+                >
+                  确认清空
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="rounded-full bg-black/[0.06] dark:bg-white/[0.1] px-2.5 py-1 text-[11.5px] font-medium text-[var(--apple-label-secondary)]"
+                >
+                  取消
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-[#FF3B30] dark:text-[#FF6961] hover:bg-[#FF3B30]/[0.08]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {category !== 'all'
+                  ? `清空${formatCategoryDisplay(category)}`
+                  : '清空当前号'}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Collapsible Manual Add Card */}
+      {manualOpen && (
+        <div className="apple-card p-4 space-y-3 relative z-20">
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="font-bold text-[var(--apple-label)]">
+              手动录入规范物品（102 项全量目录）
+            </span>
+            <button
+              type="button"
+              onClick={() => setManualOpen(false)}
+              className="text-[var(--apple-label-tertiary)] hover:text-[var(--apple-label)]"
+              aria-label="收起手动录入"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <CatalogItemPicker
+            catalog={FALLBACK_STALL_CATALOG}
+            category={manualCat}
+            value={manualName}
+            compact
+            onChange={(nextCat, nextName) => {
+              setManualCat(nextCat);
+              setManualName(nextName);
+            }}
+          />
+
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+            {selectedSlot === 'all' && (
+              <select
+                value={manualSlot}
+                onChange={(e) =>
+                  setManualSlot(Number(e.target.value) as SquadSlotNumber)
+                }
+                aria-label="选择录入账号"
+                className="apple-select h-9 px-3 text-[12.5px] font-medium"
+              >
+                {SQUAD_INVENTORY_SLOTS.map((s) => (
+                  <option key={s.slot} value={s.slot}>
+                    {s.shortBadge} · {s.characterName}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-[var(--apple-label-secondary)] font-medium">数量</span>
+              <input
+                type="number"
+                min={1}
+                max={999}
+                value={manualQty}
+                onChange={(e) =>
+                  setManualQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && manualName.trim()) {
+                    e.preventDefault();
+                    void handleManualAdd();
+                  }
+                }}
+                className="apple-search-field w-16 h-9 text-center apple-tabular text-[13px] font-semibold"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={!manualName.trim() || submittingManual}
+              onClick={() => void handleManualAdd()}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] px-4 h-9 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-45"
+            >
+              {submittingManual ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Plus className="h-3.5 w-3.5" />
+              )}
+              加入{' '}
+              {getSquadSlotMeta(
+                selectedSlot === 'all' ? manualSlot : selectedSlot,
+              ).shortBadge}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Filter Strip + SearchField */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto apple-no-scrollbar py-0.5">
@@ -433,98 +679,174 @@ export function WalletPassDeck({
           <p className="text-[12.5px] text-[var(--apple-label-secondary)]">
             {onlyVacant
               ? '该角色当前库存中暂无首页空位物品，可关闭「仅看当前有空位」查看全部持仓。'
-              : '切换上方其他角色卡片，或点击「全部五开汇总」查看全队库存。'}
+              : '点击上方「上传仓库截图」或「手动录入」即可同步五开库存。'}
           </p>
         </div>
       ) : (
         <div className="apple-card overflow-hidden">
           {inventoryRows.map((row) => {
             const isVacant = Boolean(row.market?.is_vacant);
+            const singleRowKey =
+              selectedSlot !== 'all'
+                ? `${selectedSlot}|${row.category}|${row.itemName}`
+                : '';
+            const rowBusy = Boolean(singleRowKey && busyActionKey === singleRowKey);
 
             return (
-              <button
+              <div
                 key={`${row.category}::${row.itemName}`}
-                type="button"
-                onClick={() =>
-                  onSelectItem({
-                    category: row.category,
-                    itemName: row.itemName,
-                    market: row.market,
-                    holders: row.holders,
-                  })
-                }
-                className="apple-list-row w-full text-left flex items-center gap-3.5 px-4 py-3.5 sm:px-5"
+                className="apple-list-row flex items-center gap-3 px-4 py-3.5 sm:px-5"
               >
-                <ItemIcon
-                  category={row.category}
-                  itemName={row.itemName}
-                  size="md"
-                  highlight={isVacant ? 'sellable' : 'none'}
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectItem({
+                      category: row.category,
+                      itemName: row.itemName,
+                      market: row.market,
+                      holders: row.holders,
+                    })
+                  }
+                  className="flex items-center gap-3.5 min-w-0 flex-1 text-left"
+                >
+                  <ItemIcon
+                    category={row.category}
+                    itemName={row.itemName}
+                    size="md"
+                    highlight={isVacant ? 'sellable' : 'none'}
+                  />
 
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[15px] font-semibold text-[var(--apple-label)] truncate">
-                      {row.itemName}
-                    </span>
-                    <span className="text-[11.5px] text-[var(--apple-label-tertiary)]">
-                      {formatCategoryDisplay(row.category)}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-                    {row.market ? (
-                      row.market.is_vacant ? (
-                        <span className="apple-tabular rounded-full bg-[#34C759]/[0.14] dark:bg-[#30D158]/[0.18] px-2 py-[1px] text-[11px] font-semibold text-[#1D8A3E] dark:text-[#30D158]">
-                          空 {row.market.empty_slots} 位 · {row.market.occupied_slots}/8
-                        </span>
-                      ) : (
-                        <span className="apple-tabular text-[var(--apple-label-secondary)]">
-                          {(row.market.page_total ?? 0) > 1 ? '多页拥挤' : '1/1 满页'} ·{' '}
-                          {row.market.pagination_text || '—'}
-                        </span>
-                      )
-                    ) : (
-                      <span className="text-[var(--apple-label-tertiary)]">
-                        本轮未采集行情
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[15px] font-semibold text-[var(--apple-label)] truncate">
+                        {row.itemName}
                       </span>
-                    )}
+                      <span className="text-[11.5px] text-[var(--apple-label-tertiary)]">
+                        {formatCategoryDisplay(row.category)}
+                      </span>
+                    </div>
 
-                    {/* Show mini holder pills when viewing combined 5-box summary */}
-                    {selectedSlot === 'all' &&
-                      row.holders.map((h) => {
-                        const meta = getSquadSlotMeta(h.slot);
-                        return (
-                          <span
-                            key={h.slot}
-                            className="inline-flex items-center gap-1 rounded-full bg-black/[0.045] dark:bg-white/[0.08] px-2 py-[1px] text-[10.5px] font-medium text-[var(--apple-label-secondary)] apple-tabular"
-                          >
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: meta.accentColor }}
-                            />
-                            {meta.shortBadge} ×{h.quantity}
+                    <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                      {row.market ? (
+                        row.market.is_vacant ? (
+                          <span className="apple-tabular rounded-full bg-[#34C759]/[0.14] dark:bg-[#30D158]/[0.18] px-2 py-[1px] text-[11px] font-semibold text-[#1D8A3E] dark:text-[#30D158]">
+                            空 {row.market.empty_slots} 位 · {row.market.occupied_slots}/8
                           </span>
-                        );
-                      })}
-                  </div>
-                </div>
+                        ) : (
+                          <span className="apple-tabular text-[var(--apple-label-secondary)]">
+                            {(row.market.page_total ?? 0) > 1 ? `共 ${row.market.page_total} 页` : '1/1 满页'} ·{' '}
+                            {row.market.pagination_text || '—'}
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-[var(--apple-label-tertiary)]">
+                          本轮未采集行情
+                        </span>
+                      )}
 
-                {/* Right-Aligned Quantity Pill + Live Market Price */}
-                <div className="flex items-center gap-2 shrink-0 pl-1">
-                  <div className="text-right space-y-0.5">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <span className="apple-tabular rounded-full bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.18] px-2.5 py-0.5 text-[12.5px] font-bold text-[#0066D6] dark:text-[#409CFF]">
-                        ×{row.totalQuantity}
-                      </span>
-                    </div>
-                    <div className="apple-tabular text-[12px] font-medium text-[var(--apple-label-secondary)]">
-                      {row.market ? formatPriceRange(row.market) : '—'}
+                      {/* Show mini holder pills when viewing combined 5-box summary */}
+                      {selectedSlot === 'all' &&
+                        row.holders.map((h) => {
+                          const meta = getSquadSlotMeta(h.slot);
+                          return (
+                            <span
+                              key={h.slot}
+                              className="inline-flex items-center gap-1 rounded-full bg-black/[0.045] dark:bg-white/[0.08] px-2 py-[1px] text-[10.5px] font-medium text-[var(--apple-label-secondary)] apple-tabular"
+                            >
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: meta.accentColor }}
+                              />
+                              {meta.shortBadge} ×{h.quantity}
+                            </span>
+                          );
+                        })}
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[var(--apple-label-tertiary)] shrink-0" />
+                </button>
+
+                {/* Right-Aligned Stepper (single slot) OR Quantity Pill (all slots) + Market Price */}
+                <div className="flex items-center gap-2 shrink-0 pl-1">
+                  {selectedSlot !== 'all' ? (
+                    <div className="flex items-center gap-1.5">
+                      <div className="text-right hidden sm:block pr-1">
+                        <div className="apple-tabular text-[12px] font-medium text-[var(--apple-label-secondary)]">
+                          {row.market ? formatPriceRange(row.market) : '—'}
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center rounded-full bg-black/[0.055] dark:bg-white/[0.1] p-0.5">
+                        <button
+                          type="button"
+                          disabled={rowBusy}
+                          onClick={() =>
+                            void onAdjustItem(selectedSlot, row.category, row.itemName, -1)
+                          }
+                          aria-label="减少 1"
+                          title={unlocked ? '库存 -1' : '解锁并修改库存'}
+                          className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-45"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-7 text-center apple-tabular text-[13px] font-bold text-[var(--apple-label)]">
+                          {rowBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" />
+                          ) : (
+                            row.totalQuantity
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={rowBusy}
+                          onClick={() =>
+                            void onAdjustItem(selectedSlot, row.category, row.itemName, 1)
+                          }
+                          aria-label="增加 1"
+                          title={unlocked ? '库存 +1' : '解锁并修改库存'}
+                          className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-black/[0.08] dark:hover:bg-white/[0.14] disabled:opacity-45"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={rowBusy}
+                        onClick={() =>
+                          void onDeleteItem(selectedSlot, row.category, row.itemName)
+                        }
+                        aria-label="删除该物品库存"
+                        className="h-7 w-7 rounded-full flex items-center justify-center text-[#FF3B30] dark:text-[#FF6961] hover:bg-[#FF3B30]/[0.12] disabled:opacity-45"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectItem({
+                          category: row.category,
+                          itemName: row.itemName,
+                          market: row.market,
+                          holders: row.holders,
+                        })
+                      }
+                      className="flex items-center gap-2"
+                    >
+                      <div className="text-right space-y-0.5">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <span className="apple-tabular rounded-full bg-[#007AFF]/[0.12] dark:bg-[#0A84FF]/[0.18] px-2.5 py-0.5 text-[12.5px] font-bold text-[#0066D6] dark:text-[#409CFF]">
+                            ×{row.totalQuantity}
+                          </span>
+                        </div>
+                        <div className="apple-tabular text-[12px] font-medium text-[var(--apple-label-secondary)]">
+                          {row.market ? formatPriceRange(row.market) : '—'}
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-[var(--apple-label-tertiary)] shrink-0" />
+                    </button>
+                  )}
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
