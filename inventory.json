@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T04:29:12.530Z",
-  "total_items": 183,
+  "updated_at": "2026-12-29T10:56:30.746Z",
+  "total_items": 182,
   "accounts": {
     "1": {
       "slot": 1,
@@ -90,14 +90,14 @@
       "character_name": "神天兵",
       "short_label": "3速普陀",
       "display_name": "三速（治疗）· 普陀山 神天兵",
-      "updated_at": "2026-12-29T04:29:00.947Z",
-      "total_count": 50,
+      "updated_at": "2026-12-29T10:56:30.746Z",
+      "total_count": 49,
       "distinct_item_count": 32,
       "items": {
         "低级兽诀": {
           "冥思": 1,
           "吸血": 1,
-          "反击": 2,
+          "反击": 1,
           "永恒": 2,
           "跃进": 1,
           "法术跃进": 1,
