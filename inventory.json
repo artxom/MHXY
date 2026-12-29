@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T10:56:33.370Z",
-  "total_items": 181,
+  "updated_at": "2026-12-29T10:57:43.308Z",
+  "total_items": 180,
   "accounts": {
     "1": {
       "slot": 1,
@@ -58,9 +58,9 @@
       "character_name": "喵千岁",
       "short_label": "2速地府",
       "display_name": "二速（辅助）· 地府 喵千岁",
-      "updated_at": "2026-12-28T23:14:27.800Z",
-      "total_count": 24,
-      "distinct_item_count": 13,
+      "updated_at": "2026-12-29T10:57:43.308Z",
+      "total_count": 23,
+      "distinct_item_count": 12,
       "items": {
         "低级兽诀": {},
         "低级内丹": {},
@@ -68,7 +68,6 @@
           "金甲仙衣·精华": 1,
           "碧玉葫芦·精华": 4,
           "九黎战鼓·精华": 2,
-          "安魂咒·精华": 1,
           "玄武甲·精华": 1,
           "无魂傀儡·精华": 2,
           "苍白纸人·精华": 1,
