@@ -22,6 +22,7 @@ import {
   SQUAD_INVENTORY_SLOTS,
   getSquadSlotMeta,
 } from '@/assets/squad-backdrops';
+import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import { formatDateTime } from '@/store/format';
 import { CatalogItemPicker } from './CatalogItemPicker';
 import {
@@ -237,30 +238,35 @@ export function SquadInventoryPanel({
     viewMode === 'single' ? activeAccount?.totalCount ?? 0 : inventory.totalItems;
 
   return (
-    <section className="stall-glass-card p-5 space-y-4">
-      {/* Header & View Mode Switch */}
+    <section
+      className={`hig-glass-card p-5 space-y-4 relative ${manualOpen ? 'z-20' : ''}`}
+    >
+      {/* Header & Authentic iOS Segmented Control */}
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="min-w-0">
-          <h2 className="text-base font-bold flex items-center gap-2">
-            <Package className="h-4 w-4 text-blue-500 shrink-0" />
-            <span>五开仓库库存管理</span>
+          <h2 className="hig-section-title flex items-center gap-2">
+            <Package className="h-4 w-4 text-[#007aff] dark:text-[#0a84ff] shrink-0" />
+            <span>五开仓库库存</span>
           </h2>
-          <p className="text-xs app-muted mt-0.5">
+          <p className="hig-caption mt-0.5">
             {viewMode === 'single' ? (
               <span className="inline-flex items-center gap-1.5 flex-wrap">
-                <span>当前查看：</span>
+                <span
+                  className="h-2 w-2 rounded-full inline-block shrink-0"
+                  style={{ backgroundColor: activeMeta.accentColor }}
+                />
                 <span
                   className="font-bold"
                   style={{ color: activeMeta.accentColor }}
                 >
                   {activeMeta.displayTitle}
                 </span>
-                <span>· {activeAccount?.totalCount ?? 0} 件</span>
+                <span className="hig-num">· {activeAccount?.totalCount ?? 0} 件</span>
               </span>
             ) : (
-              <span>
-                五开全部账号汇总 · 共{' '}
-                <strong className="font-mono" style={{ color: 'var(--app-text)' }}>
+              <span className="hig-num">
+                全部五开汇总 · 共{' '}
+                <strong style={{ color: 'var(--hig-text-primary)' }}>
                   {inventory.totalItems}
                 </strong>{' '}
                 件库存
@@ -269,21 +275,16 @@ export function SquadInventoryPanel({
           </p>
         </div>
 
-        {/* Segmented toggle: Current Account vs All 5 Summary */}
-        <div
-          className="inline-flex rounded-lg border p-0.5 text-xs shrink-0 stall-glass-panel"
-          style={{ borderColor: 'var(--app-border)' }}
-        >
+        {/* iOS Segmented Control */}
+        <div className="hig-segmented shrink-0">
           <button
             type="button"
             onClick={() => {
               setViewMode('single');
               setConfirmClearTarget(null);
             }}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-              viewMode === 'single'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'app-muted hover:text-current'
+            className={`hig-segmented-btn ${
+              viewMode === 'single' ? 'hig-segmented-btn-active' : ''
             }`}
           >
             {activeMeta.shortBadge}
@@ -294,35 +295,33 @@ export function SquadInventoryPanel({
               setViewMode('all');
               setConfirmClearTarget(null);
             }}
-            className={`px-2.5 py-1 rounded-md font-semibold inline-flex items-center gap-1 transition-colors ${
-              viewMode === 'all'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'app-muted hover:text-current'
+            className={`hig-segmented-btn inline-flex items-center gap-1 ${
+              viewMode === 'all' ? 'hig-segmented-btn-active' : ''
             }`}
           >
             <Users className="h-3 w-3" />
-            全部五开汇总
+            全部汇总
           </button>
         </div>
       </div>
 
-      {/* Quick Search + Category Filter + Manual Add Button */}
+      {/* iOS SearchField + Manual Add + Category Filter Pills */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[160px]">
-            <Search className="h-3.5 w-3.5 app-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-3.5 w-3.5 app-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜索库存物品名称…"
-              className="app-input w-full pl-8 pr-7 py-1.5 text-xs"
+              className="hig-input w-full pl-9 pr-8 py-1.5 text-xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 app-muted hover:text-current"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 app-muted hover:text-current"
                 aria-label="清空搜索"
               >
                 <X className="h-3.5 w-3.5" />
@@ -336,29 +335,25 @@ export function SquadInventoryPanel({
               setManualTargetSlot(activeSlot);
               setManualOpen((prev) => !prev);
             }}
-            className={
-              manualOpen
-                ? 'app-btn-primary py-1.5 px-2.5 text-xs shrink-0'
-                : 'app-btn-secondary py-1.5 px-2.5 text-xs shrink-0'
-            }
+            className={`hig-btn hig-btn-sm shrink-0 ${
+              manualOpen ? 'hig-btn-primary' : 'hig-btn-secondary'
+            }`}
           >
             <Plus className="h-3.5 w-3.5" />
-            手动录入物品
+            手动录入
           </button>
         </div>
 
-        {/* Category filter tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        {/* Category Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-2.5 py-1 rounded-md border font-medium transition-colors ${
-              categoryFilter === 'all'
-                ? 'border-blue-500 bg-blue-500/15 text-blue-600 dark:text-blue-300'
-                : 'stall-glass-panel app-muted hover:text-current'
+            className={`hig-filter-pill hig-num text-[11px] ${
+              categoryFilter === 'all' ? 'hig-filter-pill-active' : ''
             }`}
           >
-            全部分类 ({displayedTotal})
+            全部 ({displayedTotal})
           </button>
           {CANONICAL_CATEGORIES.map((cat) => {
             const cnt =
@@ -382,10 +377,8 @@ export function SquadInventoryPanel({
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-2.5 py-1 rounded-md border font-medium transition-colors ${
-                  active
-                    ? 'border-blue-500 bg-blue-500/15 text-blue-600 dark:text-blue-300'
-                    : 'stall-glass-panel app-muted hover:text-current'
+                className={`hig-filter-pill hig-num text-[11px] ${
+                  active ? 'hig-filter-pill-active' : ''
                 }`}
               >
                 {formatCategoryDisplay(cat)} ({cnt})
@@ -398,18 +391,18 @@ export function SquadInventoryPanel({
       {/* Collapsible Manual Item Entry Drawer */}
       {manualOpen && (
         <div
-          className="stall-glass-panel p-3.5 space-y-2.5 border"
-          style={{ borderColor: `${activeMeta.accentColor}66` }}
+          className="hig-well relative z-30 p-3.5 space-y-3"
+          style={{ borderColor: `${activeMeta.accentColor}55` }}
         >
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5 text-blue-500" />
+              <Layers className="h-3.5 w-3.5 text-[#007aff] dark:text-[#0a84ff]" />
               手动录入规范物品（102 项全量目录）
             </span>
             <button
               type="button"
               onClick={() => setManualOpen(false)}
-              className="app-muted hover:text-current"
+              className="app-muted hover:text-current p-0.5 rounded-full"
               aria-label="收起手动录入"
             >
               <X className="h-3.5 w-3.5" />
@@ -434,7 +427,7 @@ export function SquadInventoryPanel({
                 onChange={(e) =>
                   setManualTargetSlot(Number(e.target.value) as SquadSlotNumber)
                 }
-                className="app-input py-1.5 px-2 text-xs"
+                className="hig-input py-1.5 pl-2.5 pr-8 text-xs"
                 aria-label="选择录入目标账号"
               >
                 {SQUAD_INVENTORY_SLOTS.map((s) => (
@@ -446,7 +439,7 @@ export function SquadInventoryPanel({
             )}
 
             <div className="flex items-center gap-1.5">
-              <span className="app-muted">数量</span>
+              <span className="app-muted font-medium">数量</span>
               <input
                 type="number"
                 min={1}
@@ -461,7 +454,7 @@ export function SquadInventoryPanel({
                     void handleManualSubmit();
                   }
                 }}
-                className="app-input w-16 py-1.5 text-xs font-mono text-center tabular-nums"
+                className="hig-input w-16 py-1.5 text-xs font-mono text-center hig-num"
               />
             </div>
 
@@ -469,7 +462,7 @@ export function SquadInventoryPanel({
               type="button"
               disabled={!manualItemName.trim() || submittingManual}
               onClick={() => void handleManualSubmit()}
-              className="app-btn-primary py-1.5 px-3 text-xs ml-auto"
+              className="hig-btn hig-btn-primary hig-btn-sm ml-auto"
             >
               {submittingManual ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -489,16 +482,16 @@ export function SquadInventoryPanel({
       {viewMode === 'single' ? (
         <div className="space-y-3">
           {singleGrouped.every((g) => g.entries.length === 0) ? (
-            <div className="stall-glass-panel p-6 text-center space-y-2 text-xs">
-              <div className="font-semibold">
+            <div className="hig-well p-6 text-center space-y-1.5 text-xs">
+              <div className="font-bold">
                 {searchQuery
                   ? `「${activeMeta.shortBadge}」中未搜到含「${searchQuery}」的库存`
                   : `「${activeMeta.shortBadge} ${activeMeta.characterName}」暂无库存记录`}
               </div>
-              <p className="app-muted">
+              <p className="hig-caption">
                 {searchQuery
-                  ? '可清空搜索词或切换「全部五开汇总」查看其他账号。'
-                  : '直接按 ⌘V 粘贴该号的游戏仓库截图，或点击上方「手动录入物品」。'}
+                  ? '可清空搜索词或切换「全部汇总」查看其他账号。'
+                  : '直接按 ⌘V 粘贴该号的游戏仓库截图，或点击上方「手动录入」。'}
               </p>
             </div>
           ) : (
@@ -509,21 +502,11 @@ export function SquadInventoryPanel({
                 confirmClearTarget.category === group.category;
 
               return (
-                <div
-                  key={group.category}
-                  className="rounded-xl border overflow-hidden"
-                  style={{ borderColor: 'var(--app-border)' }}
-                >
-                  <div
-                    className="px-3 py-2 flex items-center justify-between gap-2 text-xs border-b"
-                    style={{
-                      backgroundColor: 'var(--app-panel)',
-                      borderColor: 'var(--app-border)',
-                    }}
-                  >
-                    <div className="font-semibold flex items-center gap-1.5">
+                <div key={group.category} className="hig-inset-group">
+                  <div className="hig-inset-header px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div className="font-semibold flex items-center gap-2">
                       <span>{group.displayName}</span>
-                      <span className="text-[11px] font-mono app-muted tabular-nums">
+                      <span className="text-[11px] app-muted hig-num">
                         {group.entries.length} 种 · {group.total} 件
                       </span>
                     </div>
@@ -536,14 +519,14 @@ export function SquadInventoryPanel({
                               type="button"
                               disabled={busyKey !== null}
                               onClick={() => void handleExecuteClear()}
-                              className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-500"
+                              className="px-2 py-0.5 rounded-full bg-[#ff3b30] text-white text-[10.5px] font-bold hover:opacity-90"
                             >
                               确认清空
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmClearTarget(null)}
-                              className="px-1.5 py-0.5 rounded app-panel text-[10px] app-muted"
+                              className="px-2 py-0.5 rounded-full hig-well text-[10.5px] app-muted"
                             >
                               取消
                             </button>
@@ -557,9 +540,9 @@ export function SquadInventoryPanel({
                                 category: group.category,
                               })
                             }
-                            className="text-[11px] app-muted hover:text-red-500 transition-colors"
+                            className="text-[11px] app-muted hover:text-[#ff3b30] dark:hover:text-[#ff453a] transition-colors font-medium"
                           >
-                            清空此分类
+                            清空
                           </button>
                         )}
                       </div>
@@ -567,14 +550,11 @@ export function SquadInventoryPanel({
                   </div>
 
                   {group.entries.length === 0 ? (
-                    <div className="px-3 py-3 text-center text-xs app-muted">
+                    <div className="px-3.5 py-3.5 text-center text-xs app-muted">
                       此分类暂无匹配物品
                     </div>
                   ) : (
-                    <div
-                      className="divide-y max-h-64 overflow-y-auto"
-                      style={{ borderColor: 'var(--app-border)' }}
-                    >
+                    <div className="max-h-72 overflow-y-auto">
                       {group.entries.map(([itemName, qty]) => {
                         const rowKey = `${activeSlot}|${group.category}|${itemName}`;
                         const busy = busyKey === rowKey;
@@ -583,56 +563,68 @@ export function SquadInventoryPanel({
                         return (
                           <div
                             key={rowKey}
-                            className={`px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
-                              vacant ? 'bg-emerald-500/[0.08]' : 'hover:bg-slate-500/5'
+                            className={`hig-inset-row px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-xs ${
+                              vacant ? 'hig-inset-row-sellable' : ''
                             }`}
                           >
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="font-semibold truncate">{itemName}</span>
-                              {vacant && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 shrink-0">
-                                  <Flame className="h-2.5 w-2.5 text-amber-500" />
-                                  空位可卖
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <ItemIcon
+                                category={group.category}
+                                itemName={itemName}
+                                size="sm"
+                                highlight={vacant ? 'sellable' : 'none'}
+                                className="shrink-0"
+                              />
+                              <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+                                <span className="font-semibold text-[13px] truncate">
+                                  {itemName}
                                 </span>
-                              )}
+                                {vacant && (
+                                  <span className="hig-pill hig-pill-green text-[10px] py-0 px-1.5 shrink-0">
+                                    <Flame className="h-2.5 w-2.5 text-[#ff9500] dark:text-[#ff9f0a]" />
+                                    空位可卖
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() =>
-                                  void runItemAction(rowKey, () =>
-                                    onAdjustItem(activeSlot, group.category, itemName, -1),
-                                  )
-                                }
-                                className="h-6 w-6 rounded border flex items-center justify-center hover:bg-slate-500/15 transition-colors disabled:opacity-50"
-                                style={{ borderColor: 'var(--app-border)' }}
-                                title="库存 -1"
-                              >
-                                <Minus className="h-3 w-3" />
-                              </button>
-                              <span className="w-7 text-center font-mono font-bold tabular-nums">
-                                {busy ? (
-                                  <Loader2 className="h-3 w-3 animate-spin mx-auto" />
-                                ) : (
-                                  qty
-                                )}
-                              </span>
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() =>
-                                  void runItemAction(rowKey, () =>
-                                    onAdjustItem(activeSlot, group.category, itemName, 1),
-                                  )
-                                }
-                                className="h-6 w-6 rounded border flex items-center justify-center hover:bg-slate-500/15 transition-colors disabled:opacity-50"
-                                style={{ borderColor: 'var(--app-border)' }}
-                                title="库存 +1"
-                              >
-                                <Plus className="h-3 w-3" />
-                              </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="hig-stepper">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void runItemAction(rowKey, () =>
+                                      onAdjustItem(activeSlot, group.category, itemName, -1),
+                                    )
+                                  }
+                                  className="hig-stepper-btn"
+                                  title="库存 -1"
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span className="w-7 text-center font-bold hig-num text-[12.5px]">
+                                  {busy ? (
+                                    <Loader2 className="h-3 w-3 animate-spin mx-auto" />
+                                  ) : (
+                                    qty
+                                  )}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void runItemAction(rowKey, () =>
+                                      onAdjustItem(activeSlot, group.category, itemName, 1),
+                                    )
+                                  }
+                                  className="hig-stepper-btn"
+                                  title="库存 +1"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
+
                               <button
                                 type="button"
                                 disabled={busy}
@@ -641,10 +633,10 @@ export function SquadInventoryPanel({
                                     onDeleteItem(activeSlot, group.category, itemName),
                                   )
                                 }
-                                className="h-6 w-6 rounded flex items-center justify-center text-red-500 hover:bg-red-500/15 transition-colors ml-0.5 disabled:opacity-50"
+                                className="h-7 w-7 rounded-lg flex items-center justify-center text-[#ff3b30] dark:text-[#ff453a] hover:bg-[#ff3b30]/[0.12] transition-colors disabled:opacity-50"
                                 title="删除此物品库存"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
@@ -660,9 +652,9 @@ export function SquadInventoryPanel({
           {/* Footer: Last Updated & Clear Current Account */}
           <div
             className="pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11px]"
-            style={{ borderColor: 'var(--app-border)' }}
+            style={{ borderColor: 'var(--hig-inset-divider)' }}
           >
-            <span className="app-muted">
+            <span className="app-muted hig-num">
               {activeAccount?.updatedAt
                 ? `最近更新：${formatDateTime(activeAccount.updatedAt)}`
                 : '该账号尚未录入截图'}
@@ -672,21 +664,21 @@ export function SquadInventoryPanel({
               <div className="flex items-center gap-1.5">
                 {confirmClearTarget?.scope === 'slot' ? (
                   <>
-                    <span className="text-red-500 font-semibold">
-                      确认清空 {activeMeta.shortBadge} 全部库存？
+                    <span className="text-[#ff3b30] dark:text-[#ff453a] font-semibold">
+                      确认清空 {activeMeta.shortBadge}？
                     </span>
                     <button
                       type="button"
                       disabled={busyKey !== null}
                       onClick={() => void handleExecuteClear()}
-                      className="px-2 py-0.5 rounded bg-red-600 text-white font-bold hover:bg-red-500"
+                      className="px-2.5 py-0.5 rounded-full bg-[#ff3b30] text-white font-bold hover:opacity-90"
                     >
                       确认清空
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmClearTarget(null)}
-                      className="px-2 py-0.5 rounded app-panel app-muted"
+                      className="px-2 py-0.5 rounded-full hig-well app-muted"
                     >
                       取消
                     </button>
@@ -695,7 +687,7 @@ export function SquadInventoryPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmClearTarget({ scope: 'slot' })}
-                    className="inline-flex items-center gap-1 text-red-500 hover:underline font-medium"
+                    className="inline-flex items-center gap-1 text-[#ff3b30] dark:text-[#ff453a] hover:underline font-medium"
                   >
                     <Trash2 className="h-3 w-3" />
                     清空当前账号
@@ -709,7 +701,7 @@ export function SquadInventoryPanel({
         /* All-5 Accounts Aggregated Summary Mode */
         <div className="space-y-3">
           {allGrouped.every((g) => g.rows.length === 0) ? (
-            <div className="stall-glass-panel p-6 text-center text-xs app-muted">
+            <div className="hig-well p-6 text-center text-xs app-muted">
               {searchQuery
                 ? `五开全部账号中未搜到含「${searchQuery}」的库存。`
                 : '五开全部账号目前均无库存记录。按 1–5 切号并 ⌘V 粘贴仓库截图即可快速录入。'}
@@ -718,119 +710,125 @@ export function SquadInventoryPanel({
             allGrouped.map((group) => {
               if (group.rows.length === 0 && categoryFilter === 'all') return null;
               return (
-                <div
-                  key={group.category}
-                  className="rounded-xl border overflow-hidden"
-                  style={{ borderColor: 'var(--app-border)' }}
-                >
-                  <div
-                    className="px-3 py-2 flex items-center justify-between text-xs font-semibold border-b"
-                    style={{
-                      backgroundColor: 'var(--app-panel)',
-                      borderColor: 'var(--app-border)',
-                    }}
-                  >
+                <div key={group.category} className="hig-inset-group">
+                  <div className="hig-inset-header px-3.5 py-2 flex items-center justify-between text-xs font-semibold">
                     <span>{group.displayName}</span>
-                    <span className="text-[11px] font-mono app-muted tabular-nums">
+                    <span className="text-[11px] app-muted hig-num">
                       {group.rows.length} 种 · 共 {group.total} 件
                     </span>
                   </div>
 
                   {group.rows.length === 0 ? (
-                    <div className="px-3 py-3 text-center text-xs app-muted">
+                    <div className="px-3.5 py-3.5 text-center text-xs app-muted">
                       此分类暂无匹配物品
                     </div>
                   ) : (
-                    <div
-                      className="divide-y max-h-72 overflow-y-auto"
-                      style={{ borderColor: 'var(--app-border)' }}
-                    >
+                    <div className="max-h-80 overflow-y-auto">
                       {group.rows.map((row) => {
                         const vacant = isItemVacant(group.category, row.itemName);
                         return (
                           <div
                             key={`${group.category}-${row.itemName}`}
-                            className={`px-3 py-2 space-y-1.5 text-xs ${
-                              vacant ? 'bg-emerald-500/[0.08]' : 'hover:bg-slate-500/5'
+                            className={`hig-inset-row px-3.5 py-2.5 flex items-start gap-2.5 text-xs ${
+                              vacant ? 'hig-inset-row-sellable' : ''
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-semibold truncate">{row.itemName}</span>
-                                {vacant && (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 shrink-0">
-                                    <Flame className="h-2.5 w-2.5 text-amber-500" />
-                                    空位可卖
-                                  </span>
-                                )}
-                              </div>
-                              <span className="font-mono font-bold tabular-nums app-secondary shrink-0">
-                                共 {row.total}
-                              </span>
-                            </div>
+                            <ItemIcon
+                              category={group.category}
+                              itemName={row.itemName}
+                              size="sm"
+                              highlight={vacant ? 'sellable' : 'none'}
+                              className="shrink-0 mt-0.5"
+                            />
 
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {row.holders.map((holder) => {
-                                const meta = getSquadSlotMeta(holder.slot);
-                                const chipKey = `${holder.slot}|${group.category}|${row.itemName}`;
-                                const busy = busyKey === chipKey;
-                                return (
-                                  <div
-                                    key={chipKey}
-                                    className={`inline-flex items-center rounded-md border text-[11px] overflow-hidden ${meta.accentBgClass} ${meta.accentBorderClass}`}
-                                  >
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        onSelectSlot(holder.slot);
-                                        setViewMode('single');
+                            <div className="flex-1 min-w-0 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-semibold text-[13px] truncate">
+                                    {row.itemName}
+                                  </span>
+                                  {vacant && (
+                                    <span className="hig-pill hig-pill-green text-[10px] py-0 px-1.5 shrink-0">
+                                      <Flame className="h-2.5 w-2.5 text-[#ff9500] dark:text-[#ff9f0a]" />
+                                      空位可卖
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="hig-pill hig-pill-neutral hig-num font-bold shrink-0">
+                                  共 {row.total}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {row.holders.map((holder) => {
+                                  const meta = getSquadSlotMeta(holder.slot);
+                                  const chipKey = `${holder.slot}|${group.category}|${row.itemName}`;
+                                  const busy = busyKey === chipKey;
+                                  return (
+                                    <div
+                                      key={chipKey}
+                                      className="inline-flex items-center rounded-full text-[11px] overflow-hidden"
+                                      style={{
+                                        backgroundColor: `${meta.accentColor}16`,
+                                        border: `0.5px solid ${meta.accentColor}48`,
                                       }}
-                                      className={`px-1.5 py-0.5 font-semibold hover:opacity-80 ${meta.accentTextClass}`}
-                                      title={`点击切至 ${meta.displayTitle}`}
                                     >
-                                      {meta.shortBadge} ×{holder.quantity}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={busy}
-                                      onClick={() =>
-                                        void runItemAction(chipKey, () =>
-                                          onAdjustItem(
-                                            holder.slot,
-                                            group.category,
-                                            row.itemName,
-                                            -1,
-                                          ),
-                                        )
-                                      }
-                                      className="px-1.5 py-0.5 border-l hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-                                      style={{ borderColor: `${meta.accentColor}40` }}
-                                      title={`${meta.shortBadge} 库存 -1`}
-                                    >
-                                      -1
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={busy}
-                                      onClick={() =>
-                                        void runItemAction(chipKey, () =>
-                                          onAdjustItem(
-                                            holder.slot,
-                                            group.category,
-                                            row.itemName,
-                                            1,
-                                          ),
-                                        )
-                                      }
-                                      className="px-1.5 py-0.5 border-l hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-                                      style={{ borderColor: `${meta.accentColor}40` }}
-                                      title={`${meta.shortBadge} 库存 +1`}
-                                    >
-                                      +1
-                                    </button>
-                                  </div>
-                                );
-                              })}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          onSelectSlot(holder.slot);
+                                          setViewMode('single');
+                                        }}
+                                        className={`pl-2 pr-1.5 py-0.5 font-semibold hover:opacity-80 ${meta.accentTextClass}`}
+                                        title={`点击切至 ${meta.displayTitle}`}
+                                      >
+                                        {meta.shortBadge}{' '}
+                                        <span className="hig-num font-bold">
+                                          ×{holder.quantity}
+                                        </span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() =>
+                                          void runItemAction(chipKey, () =>
+                                            onAdjustItem(
+                                              holder.slot,
+                                              group.category,
+                                              row.itemName,
+                                              -1,
+                                            ),
+                                          )
+                                        }
+                                        className="px-1.5 py-0.5 border-l hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-semibold"
+                                        style={{ borderColor: `${meta.accentColor}36` }}
+                                        title={`${meta.shortBadge} 库存 -1`}
+                                      >
+                                        -1
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() =>
+                                          void runItemAction(chipKey, () =>
+                                            onAdjustItem(
+                                              holder.slot,
+                                              group.category,
+                                              row.itemName,
+                                              1,
+                                            ),
+                                          )
+                                        }
+                                        className="px-1.5 py-0.5 border-l hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-semibold"
+                                        style={{ borderColor: `${meta.accentColor}36` }}
+                                        title={`${meta.shortBadge} 库存 +1`}
+                                      >
+                                        +1
+                                      </button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             </div>
                           </div>
                         );

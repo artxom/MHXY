@@ -1,0 +1,702 @@
+/* ============================================================================
+ * Apple Pay / Apple Wallet HIG Design System — Desktop Stall Monitor
+ * Scoped cleanly under `.stall-hig-root` so it elevates the Stall Monitor
+ * without leaking into other Electron pages or modifying `src/index.css`.
+ * ============================================================================ */
+
+.stall-hig-root {
+  --hig-font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', system-ui, sans-serif;
+  --hig-font-mono:
+    'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Apple System Semantic Colors — Light Mode */
+  --hig-blue: #007aff;
+  --hig-blue-hover: #0066d6;
+  --hig-blue-soft: rgba(0, 122, 255, 0.11);
+  --hig-blue-border: rgba(0, 122, 255, 0.28);
+
+  --hig-green: #248a3d;
+  --hig-green-solid: #34c759;
+  --hig-green-hover: #2db84e;
+  --hig-green-soft: rgba(52, 199, 89, 0.13);
+  --hig-green-border: rgba(52, 199, 89, 0.34);
+
+  --hig-orange: #c95f00;
+  --hig-orange-solid: #ff9500;
+  --hig-orange-soft: rgba(255, 149, 0, 0.14);
+  --hig-orange-border: rgba(255, 149, 0, 0.34);
+
+  --hig-red: #d70015;
+  --hig-red-solid: #ff3b30;
+  --hig-red-soft: rgba(255, 59, 48, 0.12);
+  --hig-red-border: rgba(255, 59, 48, 0.30);
+
+  /* Surfaces & Hairlines — Light Mode */
+  --hig-glass-bg: rgba(255, 255, 255, 0.84);
+  --hig-glass-bg-strong: rgba(255, 255, 255, 0.93);
+  --hig-glass-border: rgba(15, 23, 42, 0.08);
+  --hig-glass-specular: rgba(255, 255, 255, 0.88);
+  --hig-glass-shadow:
+    0 12px 32px -12px rgba(15, 23, 42, 0.10),
+    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+
+  --hig-inset-bg: rgba(255, 255, 255, 0.88);
+  --hig-inset-header: rgba(242, 242, 247, 0.82);
+  --hig-inset-divider: rgba(60, 60, 67, 0.11);
+  --hig-inset-hover: rgba(0, 122, 255, 0.045);
+
+  --hig-well-bg: rgba(118, 118, 128, 0.08);
+  --hig-well-bg-hover: rgba(118, 118, 128, 0.13);
+  --hig-well-border: rgba(60, 60, 67, 0.10);
+
+  --hig-seg-track: rgba(118, 118, 128, 0.12);
+  --hig-seg-thumb: #ffffff;
+  --hig-seg-thumb-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.12),
+    0 0.5px 1px rgba(15, 23, 42, 0.06);
+
+  --hig-text-primary: #111827;
+  --hig-text-secondary: #3c3c43;
+  --hig-text-tertiary: #6e6e73;
+
+  --hig-dot-occupied: rgba(142, 142, 147, 0.42);
+  --hig-dot-empty: #34c759;
+  --hig-dot-empty-ring: rgba(52, 199, 89, 0.35);
+
+  --hig-switch-track: rgba(120, 120, 128, 0.24);
+  --hig-switch-checked: #34c759;
+
+  font-family: var(--hig-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--hig-text-primary);
+}
+
+.dark .stall-hig-root {
+  /* Apple System Semantic Colors — Dark Mode */
+  --hig-blue: #0a84ff;
+  --hig-blue-hover: #409cff;
+  --hig-blue-soft: rgba(10, 132, 255, 0.18);
+  --hig-blue-border: rgba(10, 132, 255, 0.38);
+
+  --hig-green: #30d158;
+  --hig-green-solid: #30d158;
+  --hig-green-hover: #4cd964;
+  --hig-green-soft: rgba(48, 209, 88, 0.16);
+  --hig-green-border: rgba(48, 209, 88, 0.34);
+
+  --hig-orange: #ff9f0a;
+  --hig-orange-solid: #ff9f0a;
+  --hig-orange-soft: rgba(255, 159, 10, 0.18);
+  --hig-orange-border: rgba(255, 159, 10, 0.38);
+
+  --hig-red: #ff453a;
+  --hig-red-solid: #ff453a;
+  --hig-red-soft: rgba(255, 69, 58, 0.16);
+  --hig-red-border: rgba(255, 69, 58, 0.36);
+
+  /* Surfaces & Hairlines — Dark Mode */
+  --hig-glass-bg: rgba(28, 28, 32, 0.82);
+  --hig-glass-bg-strong: rgba(28, 28, 32, 0.94);
+  --hig-glass-border: rgba(255, 255, 255, 0.10);
+  --hig-glass-specular: rgba(255, 255, 255, 0.14);
+  --hig-glass-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.62),
+    0 2px 8px rgba(0, 0, 0, 0.32);
+
+  --hig-inset-bg: rgba(44, 44, 48, 0.56);
+  --hig-inset-header: rgba(36, 36, 40, 0.72);
+  --hig-inset-divider: rgba(255, 255, 255, 0.08);
+  --hig-inset-hover: rgba(255, 255, 255, 0.045);
+
+  --hig-well-bg: rgba(118, 118, 128, 0.22);
+  --hig-well-bg-hover: rgba(118, 118, 128, 0.30);
+  --hig-well-border: rgba(255, 255, 255, 0.08);
+
+  --hig-seg-track: rgba(118, 118, 128, 0.24);
+  --hig-seg-thumb: rgba(99, 99, 102, 0.72);
+  --hig-seg-thumb-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+
+  --hig-text-primary: #f5f5f7;
+  --hig-text-secondary: rgba(235, 235, 245, 0.78);
+  --hig-text-tertiary: rgba(235, 235, 245, 0.54);
+
+  --hig-dot-occupied: rgba(142, 142, 147, 0.44);
+  --hig-dot-empty: #30d158;
+  --hig-dot-empty-ring: rgba(48, 209, 88, 0.40);
+
+  --hig-switch-track: rgba(120, 120, 128, 0.36);
+  --hig-switch-checked: #30d158;
+}
+
+/* Typography helpers */
+.stall-hig-root .hig-title-lg {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.25;
+  color: var(--hig-text-primary);
+}
+
+.stall-hig-root .hig-section-title {
+  font-size: 0.975rem;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+  color: var(--hig-text-primary);
+}
+
+.stall-hig-root .hig-caption {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--hig-text-tertiary);
+}
+
+.stall-hig-root .hig-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+/* Primary Apple Frosted Glass Card (also seamlessly upgrades legacy .stall-glass-card inside page) */
+.stall-hig-root .hig-glass-card,
+.stall-hig-root .stall-glass-card {
+  border-radius: 22px;
+  background-color: var(--hig-glass-bg);
+  border: 0.5px solid var(--hig-glass-border);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow:
+    var(--hig-glass-shadow),
+    inset 0 0.5px 0 var(--hig-glass-specular);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.stall-hig-root .hig-glass-hero {
+  border-radius: 24px;
+  background-color: var(--hig-glass-bg);
+  border: 0.5px solid var(--hig-green-border);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  box-shadow:
+    0 18px 42px -16px rgba(48, 209, 88, 0.24),
+    var(--hig-glass-shadow),
+    inset 0 0.5px 0 var(--hig-glass-specular);
+}
+
+.dark .stall-hig-root .hig-glass-hero {
+  box-shadow:
+    0 20px 46px -16px rgba(48, 209, 88, 0.22),
+    var(--hig-glass-shadow),
+    inset 0 0.5px 0 rgba(48, 209, 88, 0.24);
+}
+
+/* Nested subtle well (also upgrades legacy .stall-glass-panel inside page) */
+.stall-hig-root .hig-well,
+.stall-hig-root .stall-glass-panel {
+  border-radius: 14px;
+  background-color: var(--hig-well-bg);
+  border: 0.5px solid var(--hig-well-border);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+}
+
+/* iOS Inset-Grouped Transaction List */
+.stall-hig-root .hig-inset-group {
+  border-radius: 16px;
+  background-color: var(--hig-inset-bg);
+  border: 0.5px solid var(--hig-glass-border);
+  overflow: hidden;
+  box-shadow: inset 0 0.5px 0 var(--hig-glass-specular);
+}
+
+.stall-hig-root .hig-inset-header {
+  background-color: var(--hig-inset-header);
+  border-bottom: 0.5px solid var(--hig-inset-divider);
+}
+
+.stall-hig-root .hig-inset-row {
+  position: relative;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stall-hig-root .hig-inset-row + .hig-inset-row {
+  border-top: 0.5px solid var(--hig-inset-divider);
+}
+
+.stall-hig-root .hig-inset-row:hover {
+  background-color: var(--hig-inset-hover);
+}
+
+.stall-hig-root .hig-inset-row-sellable {
+  background: linear-gradient(
+    90deg,
+    rgba(52, 199, 89, 0.085) 0%,
+    rgba(52, 199, 89, 0.02) 48%,
+    transparent 100%
+  );
+}
+
+.dark .stall-hig-root .hig-inset-row-sellable {
+  background: linear-gradient(
+    90deg,
+    rgba(48, 209, 88, 0.11) 0%,
+    rgba(48, 209, 88, 0.03) 50%,
+    transparent 100%
+  );
+}
+
+.stall-hig-root .hig-inset-row-sellable:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(52, 199, 89, 0.13) 0%,
+    rgba(52, 199, 89, 0.05) 55%,
+    transparent 100%
+  );
+}
+
+/* Apple Wallet Pass Cards (5-Account Switcher) */
+.stall-hig-root .hig-wallet-pass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: var(--hig-inset-bg);
+  border: 0.5px solid var(--hig-glass-border);
+  box-shadow:
+    0 4px 14px -6px rgba(15, 23, 42, 0.08),
+    inset 0 0.5px 0 var(--hig-glass-specular);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.dark .stall-hig-root .hig-wallet-pass {
+  background-color: rgba(38, 38, 42, 0.72);
+  box-shadow:
+    0 8px 20px -10px rgba(0, 0, 0, 0.45),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+
+.stall-hig-root .hig-wallet-pass:hover {
+  transform: translateY(-2px);
+}
+
+.stall-hig-root .hig-wallet-pass:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.stall-hig-root .hig-wallet-pass-active {
+  transform: translateY(-2px);
+}
+
+/* iOS Segmented Control */
+.stall-hig-root .hig-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 11px;
+  background-color: var(--hig-seg-track);
+  gap: 2px;
+}
+
+.stall-hig-root .hig-segmented-btn {
+  padding: 5px 11px;
+  border-radius: 8.5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hig-text-tertiary);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease;
+}
+
+.stall-hig-root .hig-segmented-btn:hover:not(.hig-segmented-btn-active) {
+  color: var(--hig-text-primary);
+}
+
+.stall-hig-root .hig-segmented-btn-active {
+  background-color: var(--hig-seg-thumb);
+  color: var(--hig-text-primary);
+  box-shadow: var(--hig-seg-thumb-shadow);
+}
+
+/* Apple Semantic Pills */
+.stall-hig-root .hig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.stall-hig-root .hig-pill-green {
+  background-color: var(--hig-green-soft);
+  color: var(--hig-green);
+  border: 0.5px solid var(--hig-green-border);
+}
+
+.stall-hig-root .hig-pill-blue {
+  background-color: var(--hig-blue-soft);
+  color: var(--hig-blue);
+  border: 0.5px solid var(--hig-blue-border);
+}
+
+.stall-hig-root .hig-pill-orange {
+  background-color: var(--hig-orange-soft);
+  color: var(--hig-orange);
+  border: 0.5px solid var(--hig-orange-border);
+}
+
+.stall-hig-root .hig-pill-red {
+  background-color: var(--hig-red-soft);
+  color: var(--hig-red);
+  border: 0.5px solid var(--hig-red-border);
+}
+
+.stall-hig-root .hig-pill-neutral {
+  background-color: var(--hig-well-bg);
+  color: var(--hig-text-secondary);
+  border: 0.5px solid var(--hig-well-border);
+}
+
+/* Filter Pill Buttons */
+.stall-hig-root .hig-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background-color: var(--hig-well-bg);
+  color: var(--hig-text-secondary);
+  border: 0.5px solid transparent;
+  transition: all 160ms ease;
+}
+
+.stall-hig-root .hig-filter-pill:hover {
+  background-color: var(--hig-well-bg-hover);
+  color: var(--hig-text-primary);
+}
+
+.stall-hig-root .hig-filter-pill-active {
+  background-color: var(--hig-blue);
+  color: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(0, 122, 255, 0.45);
+}
+
+.stall-hig-root .hig-filter-pill-active:hover {
+  background-color: var(--hig-blue-hover);
+  color: #ffffff;
+}
+
+.stall-hig-root .hig-filter-pill-green-active {
+  background-color: var(--hig-green-solid);
+  color: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(48, 209, 88, 0.45);
+}
+
+.stall-hig-root .hig-filter-pill-green-active:hover {
+  background-color: var(--hig-green-hover);
+  color: #ffffff;
+}
+
+/* Tactile Apple Buttons */
+.stall-hig-root .hig-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.stall-hig-root .hig-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.stall-hig-root .hig-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.stall-hig-root .hig-btn-sm {
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.stall-hig-root .hig-btn-primary {
+  background-color: var(--hig-blue);
+  color: #ffffff;
+  box-shadow:
+    0 2px 10px -2px rgba(0, 122, 255, 0.45),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+
+.stall-hig-root .hig-btn-primary:hover:not(:disabled) {
+  background-color: var(--hig-blue-hover);
+}
+
+.stall-hig-root .hig-btn-emerald {
+  background-color: var(--hig-green-solid);
+  color: #ffffff;
+  box-shadow:
+    0 2px 10px -2px rgba(48, 209, 88, 0.42),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+
+.stall-hig-root .hig-btn-emerald:hover:not(:disabled) {
+  background-color: var(--hig-green-hover);
+}
+
+.stall-hig-root .hig-btn-amber {
+  background: linear-gradient(180deg, #ffab1a 0%, #ff9500 100%);
+  color: #1c1917;
+  box-shadow:
+    0 2px 10px -2px rgba(255, 149, 0, 0.42),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.stall-hig-root .hig-btn-amber:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.stall-hig-root .hig-btn-secondary {
+  background-color: var(--hig-inset-bg);
+  color: var(--hig-text-primary);
+  border: 0.5px solid var(--hig-glass-border);
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    inset 0 0.5px 0 var(--hig-glass-specular);
+}
+
+.stall-hig-root .hig-btn-secondary:hover:not(:disabled) {
+  background-color: var(--hig-well-bg-hover);
+}
+
+.stall-hig-root .hig-btn-danger {
+  background-color: var(--hig-red-soft);
+  color: var(--hig-red);
+  border: 0.5px solid var(--hig-red-border);
+}
+
+.stall-hig-root .hig-btn-danger:hover:not(:disabled) {
+  background-color: rgba(255, 59, 48, 0.22);
+}
+
+/* iOS System Inputs & SearchField */
+.stall-hig-root .hig-input {
+  background-color: var(--hig-well-bg);
+  border: 0.5px solid var(--hig-well-border);
+  border-radius: 11px;
+  color: var(--hig-text-primary);
+  padding: 7px 11px;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.stall-hig-root .hig-input::placeholder {
+  color: var(--hig-text-tertiary);
+}
+
+.stall-hig-root .hig-input:focus {
+  background-color: var(--hig-inset-bg);
+  border-color: var(--hig-blue);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+}
+
+.dark .stall-hig-root .hig-input:focus {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.24);
+}
+
+.stall-hig-root select.hig-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 0.85rem 0.85rem;
+}
+
+.dark .stall-hig-root select.hig-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Authentic iOS Toggle Switch (real accessible checkbox) */
+.stall-hig-root .hig-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--hig-switch-track);
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stall-hig-root .hig-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.20),
+    0 0.5px 1px rgba(0, 0, 0, 0.10);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stall-hig-root .hig-switch:checked {
+  background-color: var(--hig-switch-checked);
+}
+
+.stall-hig-root .hig-switch:checked::after {
+  transform: translateX(16px);
+}
+
+.stall-hig-root .hig-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
+}
+
+.stall-hig-root .hig-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Minimalist 8-Dot Stall Occupancy Gauge */
+.stall-hig-root .hig-slot-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.stall-hig-root .hig-slot-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.stall-hig-root .hig-slot-dot-occupied {
+  background-color: var(--hig-dot-occupied);
+}
+
+.stall-hig-root .hig-slot-dot-empty {
+  background-color: var(--hig-dot-empty);
+  box-shadow: 0 0 0 1.5px var(--hig-dot-empty-ring);
+}
+
+/* Keyboard keycap styling */
+.stall-hig-root .hig-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-family: var(--hig-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  background-color: var(--hig-inset-bg);
+  color: var(--hig-text-primary);
+  border: 0.5px solid var(--hig-glass-border);
+  box-shadow: 0 1px 0 var(--hig-glass-border);
+}
+
+/* Frosted Popover Dropdown (CatalogItemPicker) */
+.stall-hig-root .hig-popover {
+  border-radius: 16px;
+  background-color: var(--hig-glass-bg-strong);
+  border: 0.5px solid var(--hig-glass-border);
+  backdrop-filter: saturate(190%) blur(26px);
+  -webkit-backdrop-filter: saturate(190%) blur(26px);
+  box-shadow:
+    0 20px 44px -10px rgba(15, 23, 42, 0.24),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    inset 0 0.5px 0 var(--hig-glass-specular);
+}
+
+.dark .stall-hig-root .hig-popover {
+  box-shadow:
+    0 24px 52px -10px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.36),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* macOS Obsidian Log Console */
+.stall-hig-root .hig-terminal {
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(16, 18, 24, 0.94) 0%, rgba(11, 13, 18, 0.96) 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-family: var(--hig-font-mono);
+}
+
+/* Stepper Group for Inventory +/- */
+.stall-hig-root .hig-stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  background-color: var(--hig-well-bg);
+  border: 0.5px solid var(--hig-well-border);
+  padding: 2px;
+  gap: 2px;
+}
+
+.stall-hig-root .hig-stepper-btn {
+  height: 24px;
+  width: 24px;
+  border-radius: 7.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hig-text-primary);
+  background-color: transparent;
+  transition: background-color 140ms ease, transform 100ms ease;
+}
+
+.stall-hig-root .hig-stepper-btn:hover:not(:disabled) {
+  background-color: var(--hig-inset-bg);
+}
+
+.stall-hig-root .hig-stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.stall-hig-root .hig-stepper-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

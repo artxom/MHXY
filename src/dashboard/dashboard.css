@@ -1,0 +1,376 @@
+/* ============================================================================
+ * MHXY Live Dashboard — Authentic Apple Pay & Apple Wallet HIG Theme
+ * Light Mode: #F2F2F7 grouped canvas, #FFFFFF elevated cards, crisp hairline dividers
+ * Dark Mode:  #000000 true OLED black, #1C1C1E elevated cards, #2C2C2E secondary wells
+ * ============================================================================ */
+
+:root {
+  --apple-canvas: #f2f2f7;
+  --apple-card: #ffffff;
+  --apple-card-hover: rgba(0, 0, 0, 0.025);
+  --apple-card-active: rgba(0, 0, 0, 0.05);
+  --apple-well: #f2f2f7;
+  --apple-well-strong: #e5e5ea;
+  --apple-field: rgba(118, 118, 128, 0.12);
+  --apple-field-focus: rgba(118, 118, 128, 0.16);
+  --apple-nav-bg: rgba(242, 242, 247, 0.78);
+  --apple-label: #000000;
+  --apple-label-secondary: rgba(60, 60, 67, 0.68);
+  --apple-label-tertiary: rgba(60, 60, 67, 0.44);
+  --apple-separator: rgba(60, 60, 67, 0.11);
+  --apple-card-border: rgba(0, 0, 0, 0.055);
+  --apple-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 8px 24px -10px rgba(0, 0, 0, 0.07);
+  --apple-blue: #007aff;
+  --apple-green: #34c759;
+  --apple-orange: #ff9500;
+  --apple-red: #ff3b30;
+  --apple-purple: #af52de;
+  --apple-indigo: #5856d6;
+  --apple-seg-track: rgba(118, 118, 128, 0.14);
+  --apple-seg-thumb: #ffffff;
+  --apple-seg-thumb-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.04);
+
+  /* Override base tokens from src/index.css cleanly */
+  --app-bg: #f2f2f7;
+  --app-surface: #ffffff;
+  --app-panel: #f2f2f7;
+  --app-border: rgba(60, 60, 67, 0.12);
+  --app-text: #000000;
+  --app-text-secondary: rgba(60, 60, 67, 0.72);
+  --app-text-muted: rgba(60, 60, 67, 0.48);
+  --scrollbar-track: #f2f2f7;
+  --scrollbar-thumb: rgba(60, 60, 67, 0.22);
+}
+
+.dark {
+  --apple-canvas: #000000;
+  --apple-card: #1c1c1e;
+  --apple-card-hover: rgba(255, 255, 255, 0.04);
+  --apple-card-active: rgba(255, 255, 255, 0.075);
+  --apple-well: #2c2c2e;
+  --apple-well-strong: #3a3a3c;
+  --apple-field: rgba(118, 118, 128, 0.24);
+  --apple-field-focus: rgba(118, 118, 128, 0.32);
+  --apple-nav-bg: rgba(12, 12, 14, 0.76);
+  --apple-label: #ffffff;
+  --apple-label-secondary: rgba(235, 235, 245, 0.65);
+  --apple-label-tertiary: rgba(235, 235, 245, 0.38);
+  --apple-separator: rgba(255, 255, 255, 0.09);
+  --apple-card-border: rgba(255, 255, 255, 0.085);
+  --apple-card-shadow:
+    0 1px 0 inset rgba(255, 255, 255, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.75);
+  --apple-blue: #0a84ff;
+  --apple-green: #30d158;
+  --apple-orange: #ff9f0a;
+  --apple-red: #ff453a;
+  --apple-purple: #bf5af2;
+  --apple-indigo: #5e5ce6;
+  --apple-seg-track: #1c1c1e;
+  --apple-seg-thumb: #2c2c2e;
+  --apple-seg-thumb-shadow:
+    0 1px 0 inset rgba(255, 255, 255, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+
+  --app-bg: #000000;
+  --app-surface: #1c1c1e;
+  --app-panel: #2c2c2e;
+  --app-border: rgba(255, 255, 255, 0.09);
+  --app-text: #ffffff;
+  --app-text-secondary: rgba(235, 235, 245, 0.65);
+  --app-text-muted: rgba(235, 235, 245, 0.42);
+  --scrollbar-track: #000000;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+}
+
+html,
+body.apple-dashboard-body,
+#root {
+  background-color: var(--apple-canvas) !important;
+  color: var(--apple-label) !important;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Display',
+    'SF Pro Text',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Helvetica Neue',
+    sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.apple-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+
+.apple-display {
+  letter-spacing: -0.028em;
+}
+
+.apple-title {
+  letter-spacing: -0.02em;
+}
+
+/* Sticky Translucent Frosted Navigation Bar */
+.apple-nav {
+  background-color: var(--apple-nav-bg);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 0.5px solid var(--apple-separator);
+}
+
+/* Elevated Grouped Card */
+.apple-card {
+  background-color: var(--apple-card);
+  border: 0.5px solid var(--apple-card-border);
+  box-shadow: var(--apple-card-shadow);
+  border-radius: 22px;
+}
+
+.dark .apple-card {
+  box-shadow:
+    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.11),
+    0 12px 32px -16px rgba(0, 0, 0, 0.85);
+}
+
+/* Secondary Well / Inset Pill Surface */
+.apple-well {
+  background-color: var(--apple-well);
+}
+
+/* Interactive Inset-Grouped List Row */
+.apple-list-row {
+  position: relative;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.apple-list-row:hover {
+  background-color: var(--apple-card-hover);
+}
+
+.apple-list-row:active {
+  background-color: var(--apple-card-active);
+}
+
+/* Authentic iOS Inset Hairline Divider (aligned with text after icon) */
+.apple-list-row + .apple-list-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 78px;
+  right: 20px;
+  height: 0.5px;
+  background-color: var(--apple-separator);
+  pointer-events: none;
+}
+
+.apple-list-row-lg + .apple-list-row-lg::before {
+  left: 92px;
+  right: 20px;
+}
+
+@media (max-width: 639px) {
+  .apple-list-row + .apple-list-row::before,
+  .apple-list-row-lg + .apple-list-row-lg::before {
+    left: 74px;
+    right: 16px;
+  }
+}
+
+.apple-list-row-tight + .apple-list-row-tight::before {
+  left: 16px;
+  right: 16px;
+}
+
+/* Signature Apple Wallet Titanium / Apple Cash Hero Pass */
+.apple-wallet-hero {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      115% 95% at 96% -8%,
+      rgba(48, 209, 88, 0.24) 0%,
+      rgba(10, 132, 255, 0.14) 36%,
+      transparent 66%
+    ),
+    radial-gradient(
+      85% 90% at 4% 108%,
+      rgba(191, 90, 242, 0.14) 0%,
+      transparent 58%
+    ),
+    linear-gradient(148deg, #24252a 0%, #141417 48%, #0d0d0f 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.45),
+    0 22px 48px -20px rgba(0, 0, 0, 0.42),
+    0 4px 12px -4px rgba(0, 0, 0, 0.2);
+}
+
+.apple-wallet-hero.is-actionable {
+  background:
+    radial-gradient(
+      120% 100% at 94% -10%,
+      rgba(48, 209, 88, 0.36) 0%,
+      rgba(10, 132, 255, 0.16) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 90% at 8% 110%,
+      rgba(255, 159, 10, 0.18) 0%,
+      transparent 56%
+    ),
+    linear-gradient(148deg, #1b2421 0%, #121516 50%, #0b0d0e 100%);
+}
+
+.apple-wallet-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.02) 28%,
+    transparent 52%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+/* iOS Segmented Control */
+.apple-segmented {
+  background-color: var(--apple-seg-track);
+  border-radius: 14px;
+  padding: 3px;
+  border: 0.5px solid var(--apple-card-border);
+}
+
+.apple-segmented-thumb {
+  background-color: var(--apple-seg-thumb);
+  box-shadow: var(--apple-seg-thumb-shadow);
+  border-radius: 11px;
+}
+
+/* iOS SearchField */
+.apple-search-field {
+  background-color: var(--apple-field);
+  color: var(--apple-label);
+  border-radius: 12px;
+  border: 0.5px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.apple-search-field:focus {
+  background-color: var(--apple-field-focus);
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16);
+  outline: none;
+}
+
+.apple-search-field::placeholder {
+  color: var(--apple-label-tertiary);
+}
+
+/* iOS Pill Select */
+.apple-select {
+  background-color: var(--apple-field);
+  color: var(--apple-label);
+  border-radius: 12px;
+  border: 0.5px solid var(--apple-card-border);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.apple-select:focus {
+  border-color: var(--apple-blue);
+  outline: none;
+}
+
+.dark .apple-select option {
+  background-color: #1c1c1e;
+  color: #ffffff;
+}
+
+/* Tactile Apple Wallet Pass Card */
+.apple-pass-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.apple-pass-card:hover {
+  transform: translateY(-2px);
+}
+
+.apple-pass-card:active {
+  transform: scale(0.985);
+}
+
+/* Pulsing Apple System Green Live Dot */
+@keyframes apple-live-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+.apple-live-ring {
+  animation: apple-live-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Apple Pay Sheet Entrance Animations */
+@keyframes apple-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes apple-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.apple-sheet-backdrop {
+  animation: apple-backdrop-in 180ms ease-out forwards;
+}
+
+.apple-sheet-panel {
+  animation: apple-sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Horizontal scroll container without ugly bars */
+.apple-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.apple-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -13,6 +13,7 @@ import type {
   StallSellableMatch,
 } from '@shared/types';
 import { getSquadSlotMeta } from '@/assets/squad-backdrops';
+import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import { formatCategoryDisplay, formatPriceRange } from './previewData';
 
 interface SellableMatchesHeroProps {
@@ -55,19 +56,17 @@ export function SellableMatchesHero({
 
   if (sellableMatches.length === 0) {
     return (
-      <section className="stall-glass-card px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-9 w-9 rounded-xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center shrink-0 app-muted">
-            <PackageCheck className="h-4.5 w-4.5" />
+      <section className="hig-glass-card px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="h-10 w-10 rounded-[13px] hig-well flex items-center justify-center shrink-0 app-muted">
+            <PackageCheck className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-bold flex items-center gap-1.5">
-              可立即上架出货
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 app-muted">
-                0 项命中
-              </span>
+            <div className="flex items-center gap-2">
+              <h2 className="hig-section-title">可立即上架出货</h2>
+              <span className="hig-pill hig-pill-neutral hig-num">0 项命中</span>
             </div>
-            <p className="text-xs app-muted mt-0.5">
+            <p className="hig-caption mt-0.5">
               {totalInventoryItems === 0
                 ? '五开库存暂未录入 — 按键盘 1–5 切号后直接 ⌘V 粘贴仓库截图，命中本服空位立即高亮提示。'
                 : !hasVacancies
@@ -82,49 +81,52 @@ export function SellableMatchesHero({
 
   return (
     <section
-      className="stall-glass-card p-4 sm:p-5 space-y-3.5 border-2 relative overflow-hidden"
+      className="hig-glass-hero p-5 space-y-4 relative overflow-hidden"
       style={{
-        borderColor: 'rgba(16, 185, 129, 0.55)',
         backgroundImage:
-          'linear-gradient(135deg, rgba(16, 185, 129, 0.13) 0%, rgba(245, 158, 11, 0.08) 55%, transparent 100%)',
+          'radial-gradient(circle at 0% 0%, rgba(52, 199, 89, 0.14) 0%, transparent 52%), radial-gradient(circle at 100% 0%, rgba(255, 149, 0, 0.08) 0%, transparent 45%)',
       }}
     >
       {/* Hero Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 text-slate-950 flex items-center justify-center shadow-md shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-[13px] bg-gradient-to-br from-[#34c759] to-[#248a3d] text-white flex items-center justify-center shadow-[0_6px_16px_-4px_rgba(52,199,89,0.55)] shrink-0">
             <Flame className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-extrabold tracking-tight flex items-center gap-1.5">
-                可立即上架出货
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-sm tabular-nums">
+              <h2 className="hig-section-title text-base">可立即上架出货</h2>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#34c759] dark:bg-[#30d158] text-white shadow-sm hig-num">
                 {sellableMatches.length} 项命中
               </span>
               {newMatchCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/45">
+                <span className="hig-pill hig-pill-orange hig-num">
                   <Sparkles className="h-3 w-3" />
                   新增 {newMatchCount}
                 </span>
               )}
             </div>
-            <p className="text-xs app-secondary mt-0.5">
-              以下物品本服第一页仍有空位且五开仓库有现货（合计{' '}
-              <strong className="font-mono tabular-nums">{totalOwnedUnits}</strong> 件），上架后点「-1 已上架」实时扣减库存。
+            <p className="hig-caption mt-0.5">
+              本服第一页仍有空位且五开仓库有现货（合计{' '}
+              <strong
+                className="font-bold hig-num"
+                style={{ color: 'var(--hig-text-primary)' }}
+              >
+                {totalOwnedUnits}
+              </strong>{' '}
+              件），上架后轻点「-1 已上架」实时扣减库存。
             </p>
           </div>
         </div>
 
-        <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30">
+        <span className="hidden sm:inline-flex hig-pill hig-pill-green px-3 py-1">
           <TrendingUp className="h-3.5 w-3.5" />
           实时库存联动
         </span>
       </div>
 
-      {/* Sellable Match Items */}
-      <div className="space-y-2.5">
+      {/* Inset-Grouped Actionable Transaction Rows */}
+      <div className="hig-inset-group">
         {orderedMatches.map((match) => {
           const occupied = Math.max(0, Math.min(8, match.occupiedSlots));
           const empty = Math.max(0, match.emptySlots);
@@ -132,116 +134,131 @@ export function SellableMatchesHero({
           return (
             <div
               key={`${match.category}::${match.itemName}`}
-              className="rounded-xl border px-3.5 py-3 transition-all hover:shadow-md space-y-2.5"
-              style={{
-                backgroundColor: 'var(--app-surface)',
-                borderColor: match.isNew
-                  ? 'rgba(245, 158, 11, 0.5)'
-                  : 'var(--app-border)',
-              }}
+              className="hig-inset-row hig-inset-row-sellable px-4 py-3.5 flex items-start gap-3.5"
             >
-              {/* Row Top: Item identity + Slots + Live Price */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <span className="text-sm font-extrabold tracking-tight">
-                    {match.itemName}
-                  </span>
+              {/* Crisp Static Item Icon */}
+              <ItemIcon
+                category={match.category}
+                itemName={match.itemName}
+                size="lg"
+                highlight="sellable"
+                className="shrink-0 mt-0.5"
+              />
 
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium stall-glass-panel app-secondary">
-                    {formatCategoryDisplay(match.category)}
-                  </span>
-
-                  {match.isNew ? (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
-                      新增
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-500/15 app-secondary border border-slate-500/20">
-                      持续
-                    </span>
-                  )}
-
-                  {/* Visual 8-slot bar */}
-                  <div className="inline-flex items-center gap-1.5 pl-1">
-                    <div
-                      className="inline-flex items-center gap-0.5"
-                      title={`已占 ${occupied} 格，空余 ${empty} 格`}
-                    >
-                      {Array.from({ length: 8 }).map((_, idx) => (
-                        <span
-                          key={idx}
-                          className={`inline-block w-1.5 h-3 rounded-[2px] ${
-                            idx < occupied
-                              ? 'bg-slate-400/80 dark:bg-slate-500'
-                              : 'bg-emerald-500/30 border border-emerald-500/75'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="font-mono text-[11px] tabular-nums">
-                      <span className="app-secondary">{occupied}/8</span>
-                      <span className="app-muted"> · </span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                        空{empty}位
+              {/* Right Content Column */}
+              <div className="flex-1 min-w-0 space-y-2.5">
+                {/* Top Transaction Line: Name + Badges + 8-Dot Gauge + Right-Aligned Bold Price */}
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[14.5px] font-bold tracking-[-0.015em]">
+                        {match.itemName}
                       </span>
-                    </span>
+
+                      <span className="hig-pill hig-pill-neutral text-[10.5px]">
+                        {formatCategoryDisplay(match.category)}
+                      </span>
+
+                      {match.isNew ? (
+                        <span className="hig-pill hig-pill-orange text-[10px]">
+                          新增
+                        </span>
+                      ) : (
+                        <span className="hig-pill hig-pill-neutral text-[10px]">
+                          持续
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Minimalist 8-Dot Occupancy Gauge */}
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="hig-slot-dots"
+                        title={`已占 ${occupied} 格，空余 ${empty} 格`}
+                      >
+                        {Array.from({ length: 8 }).map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`hig-slot-dot ${
+                              idx < occupied
+                                ? 'hig-slot-dot-occupied'
+                                : 'hig-slot-dot-empty'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11.5px] hig-num">
+                        <span className="app-muted">{occupied}/8</span>
+                        <span className="app-muted mx-1">·</span>
+                        <span className="font-bold text-[#248a3d] dark:text-[#30d158]">
+                          空 {empty} 位
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right-Aligned Apple Pay Transaction Amount */}
+                  <div className="text-right shrink-0">
+                    <div className="text-[14px] font-bold hig-num tracking-tight">
+                      {formatPriceRange(match)}
+                    </div>
+                    <div className="text-[10.5px] app-muted hig-num">
+                      共持 {match.totalOwned} 件
+                    </div>
                   </div>
                 </div>
 
-                <div className="text-xs font-mono font-bold tabular-nums text-amber-700 dark:text-amber-300 shrink-0">
-                  {formatPriceRange(match)}
+                {/* Bottom Line: Apple Wallet Mini Account Holder Chips + Quick "-1 已上架" */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] app-muted font-medium">五开持仓</span>
+                  {match.holders.map((holder) => {
+                    const slotMeta = getSquadSlotMeta(holder.slot);
+                    const chipKey = `${holder.slot}|${match.category}|${match.itemName}`;
+                    const isBusy = busyDecrementKey === chipKey;
+
+                    return (
+                      <div
+                        key={chipKey}
+                        className="inline-flex items-center rounded-full overflow-hidden text-xs shadow-sm"
+                        style={{
+                          backgroundColor: `${slotMeta.accentColor}16`,
+                          border: `0.5px solid ${slotMeta.accentColor}48`,
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectSlot(holder.slot)}
+                          className={`pl-2.5 pr-2 py-1 font-semibold flex items-center gap-1.5 hover:opacity-80 transition-opacity ${slotMeta.accentTextClass}`}
+                          title={`点击切换到 ${slotMeta.displayTitle}`}
+                        >
+                          <span
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: slotMeta.accentColor }}
+                          />
+                          <span>{slotMeta.shortBadge}</span>
+                          <span className="font-bold hig-num">×{holder.quantity}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            onDecrementHolder(holder.slot, match.category, match.itemName)
+                          }
+                          className="px-2.5 py-1 font-semibold text-[11px] bg-[#34c759] hover:bg-[#2db84e] active:scale-95 dark:bg-[#30d158] dark:hover:bg-[#4cd964] text-white transition-all inline-flex items-center gap-1 disabled:opacity-60"
+                          title={`从「${slotMeta.shortBadge}」库存中扣减 1 件 ${match.itemName}`}
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="h-3 w-3" />
+                          )}
+                          -1 已上架
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
-
-              {/* Row Bottom: Color-Coded Account Stock Chips + Quick "-1 已上架" Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] app-muted font-medium">五开持仓：</span>
-                {match.holders.map((holder) => {
-                  const slotMeta = getSquadSlotMeta(holder.slot);
-                  const chipKey = `${holder.slot}|${match.category}|${match.itemName}`;
-                  const isBusy = busyDecrementKey === chipKey;
-
-                  return (
-                    <div
-                      key={chipKey}
-                      className={`inline-flex items-center rounded-lg border overflow-hidden text-xs ${slotMeta.accentBgClass} ${slotMeta.accentBorderClass}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onSelectSlot(holder.slot)}
-                        className={`px-2.5 py-1 font-semibold flex items-center gap-1.5 hover:opacity-85 transition-opacity ${slotMeta.accentTextClass}`}
-                        title={`点击切换到 ${slotMeta.displayTitle}`}
-                      >
-                        <span
-                          className="h-2 w-2 rounded-full shrink-0"
-                          style={{ backgroundColor: slotMeta.accentColor }}
-                        />
-                        <span>{slotMeta.shortBadge}</span>
-                        <span className="font-mono font-extrabold tabular-nums">
-                          ×{holder.quantity}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          onDecrementHolder(holder.slot, match.category, match.itemName)
-                        }
-                        className="px-2 py-1 border-l font-semibold text-[11px] bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white transition-colors inline-flex items-center gap-1 disabled:opacity-60"
-                        style={{ borderColor: `${slotMeta.accentColor}44` }}
-                        title={`从「${slotMeta.shortBadge}」库存中扣减 1 件 ${match.itemName}`}
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <CheckCircle2 className="h-3 w-3" />
-                        )}
-                        -1 已上架
-                      </button>
-                    </div>
-                  );
-                })}
               </div>
             </div>
           );

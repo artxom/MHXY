@@ -65,6 +65,7 @@ import { InventoryParseReviewPanel } from '@/components/stall-monitor/InventoryP
 import { SellableMatchesHero } from '@/components/stall-monitor/SellableMatchesHero';
 import { SquadInventoryPanel } from '@/components/stall-monitor/SquadInventoryPanel';
 import { VacanciesBoard } from '@/components/stall-monitor/VacanciesBoard';
+import '@/components/stall-monitor/stall-hig.css';
 import {
   CATEGORY_OPTIONS,
   FALLBACK_STALL_CATALOG,
@@ -1425,7 +1426,7 @@ export function StallMonitorPage() {
   const activeSlotMeta = getSquadSlotMeta(activeSlot);
 
   return (
-    <div className="relative min-h-full">
+    <div className="relative min-h-full stall-hig-root">
       {/* Semi-Transparent Sect Character Backdrop Layer + Floating Switch Banner */}
       <SquadBackdropLayer
         activeSlot={activeSlot}
@@ -1434,15 +1435,22 @@ export function StallMonitorPage() {
       />
 
       {/* Foreground Content */}
-      <div className="relative z-10 p-5 pb-14 max-w-[1440px] mx-auto space-y-5">
+      <div className="relative z-10 p-5 sm:p-6 pb-16 max-w-[1440px] mx-auto space-y-5">
         <PreviewModeBanner />
 
         {/* Non-macOS graceful notice */}
         {isElectron && stallMonitorStatus && !stallMonitorStatus.supported && (
-          <div className="rounded-xl border border-blue-500/35 bg-blue-500/10 backdrop-blur-sm px-4 py-3 flex items-start gap-2.5 text-xs text-blue-700 dark:text-blue-300">
+          <div
+            className="rounded-[18px] px-4 py-3.5 flex items-start gap-3 text-xs backdrop-blur-md"
+            style={{
+              backgroundColor: 'var(--hig-blue-soft)',
+              border: '0.5px solid var(--hig-blue-border)',
+              color: 'var(--hig-blue)',
+            }}
+          >
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <div className="font-semibold">
+              <div className="font-bold">
                 当前运行平台为 {stallMonitorStatus.platform}（本服摆摊自动巡检仅支持 macOS）
               </div>
               <div className="opacity-90">
@@ -1456,27 +1464,32 @@ export function StallMonitorPage() {
         {/* Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-              <Radar className="h-5 w-5 text-blue-500" />
-              本服摆摊空位监控 &amp; 五开出货联动
+            <h1 className="hig-title-lg flex items-center gap-2.5">
+              <span className="h-8 w-8 rounded-[10px] bg-gradient-to-br from-[#007aff] to-[#0055d4] dark:from-[#0a84ff] dark:to-[#0060df] text-white inline-flex items-center justify-center shadow-[0_4px_12px_-3px_rgba(0,122,255,0.5)] shrink-0">
+                <Radar className="h-[18px] w-[18px]" />
+              </span>
+              <span>本服摆摊空位监控 &amp; 五开出货联动</span>
             </h1>
-            <p className="text-xs app-secondary mt-0.5">
-              自动巡检本服摆摊第一页空位，与五开仓库库存实时交叉匹配；按 <kbd className="px-1 py-0.5 rounded app-panel font-mono text-[10px]">1</kbd>–<kbd className="px-1 py-0.5 rounded app-panel font-mono text-[10px]">5</kbd> 切号后直接 <kbd className="px-1 py-0.5 rounded app-panel font-mono text-[10px]">⌘V</kbd> 粘贴截图录入。
+            <p className="hig-caption mt-1">
+              自动巡检本服摆摊第一页空位，与五开仓库库存实时交叉匹配；按 <kbd className="hig-kbd">1</kbd>–<kbd className="hig-kbd">5</kbd> 切号后直接 <kbd className="hig-kbd">⌘V</kbd> 粘贴截图录入。
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold backdrop-blur-sm"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold backdrop-blur-md"
               style={{
-                backgroundColor: `${activeSlotMeta.accentColor}1a`,
-                borderColor: `${activeSlotMeta.accentColor}55`,
+                backgroundColor: `${activeSlotMeta.accentColor}1c`,
+                border: `0.5px solid ${activeSlotMeta.accentColor}55`,
                 color: activeSlotMeta.accentColor,
               }}
             >
               <span
                 className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: activeSlotMeta.accentColor }}
+                style={{
+                  backgroundColor: activeSlotMeta.accentColor,
+                  boxShadow: `0 0 8px ${activeSlotMeta.accentColor}`,
+                }}
               />
               {activeSlotMeta.displayTitle}
             </span>
@@ -1485,7 +1498,7 @@ export function StallMonitorPage() {
               type="button"
               disabled={!isElectron || isGitHubSyncing}
               onClick={() => void handleSyncGitHub()}
-              className="app-btn-secondary text-xs py-1.5"
+              className="hig-btn hig-btn-secondary hig-btn-sm"
               title={
                 ghSyncLive?.lastSyncedAt
                   ? `上次同步：${formatDateTime(ghSyncLive.lastSyncedAt)}${ghSyncLive.lastOk === false && ghSyncLive.lastError ? `（失败：${ghSyncLive.lastError}）` : ''}`
@@ -1493,15 +1506,15 @@ export function StallMonitorPage() {
               }
             >
               {isGitHubSyncing ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#007aff] dark:text-[#0a84ff]" />
               ) : (
                 <CloudUpload
                   className={`h-3.5 w-3.5 ${
                     ghSyncLive?.lastOk === false
-                      ? 'text-red-500'
+                      ? 'text-[#ff3b30] dark:text-[#ff453a]'
                       : ghSyncLive?.lastOk
-                        ? 'text-emerald-500'
-                        : 'text-blue-500'
+                        ? 'text-[#34c759] dark:text-[#30d158]'
+                        : 'text-[#007aff] dark:text-[#0a84ff]'
                   }`}
                 />
               )}
@@ -1516,12 +1529,12 @@ export function StallMonitorPage() {
               <button
                 type="button"
                 onClick={() => void handleOpenDashboard()}
-                className="app-btn-secondary text-xs py-1.5"
+                className="hig-btn hig-btn-secondary hig-btn-sm"
                 title={`在浏览器中打开在线看板：${resolvedDashboardUrl}`}
               >
-                <Globe className="h-3.5 w-3.5 text-emerald-500" />
+                <Globe className="h-3.5 w-3.5 text-[#34c759] dark:text-[#30d158]" />
                 在线看板
-                <ExternalLink className="h-3 w-3 opacity-70" />
+                <ExternalLink className="h-3 w-3 opacity-65" />
               </button>
             )}
 
@@ -1529,7 +1542,7 @@ export function StallMonitorPage() {
               type="button"
               disabled={!isElectron}
               onClick={() => void handleRefreshAll()}
-              className="app-btn-secondary text-xs py-1.5"
+              className="hig-btn hig-btn-secondary hig-btn-sm"
               title="刷新运行状态、库存与最新扫描结果"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -1578,18 +1591,31 @@ export function StallMonitorPage() {
         </div>
 
         {/* 2. Top Hero Control Card (监控控制与环境状态) */}
-        <section className="stall-glass-card p-5 space-y-4">
+        <section className="hig-glass-card p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Live Status Indicator */}
             <div className="flex items-start gap-3.5 min-w-0">
               <div
-                className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 border ${
+                className="h-11 w-11 rounded-[14px] flex items-center justify-center shrink-0"
+                style={
                   isScanning
-                    ? 'bg-blue-500/15 border-blue-500/35 text-blue-500'
+                    ? {
+                        backgroundColor: 'var(--hig-blue-soft)',
+                        border: '0.5px solid var(--hig-blue-border)',
+                        color: 'var(--hig-blue)',
+                      }
                     : isPolling
-                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-500'
-                      : 'bg-slate-500/10 border-slate-500/25 app-muted'
-                }`}
+                      ? {
+                          backgroundColor: 'var(--hig-green-soft)',
+                          border: '0.5px solid var(--hig-green-border)',
+                          color: 'var(--hig-green)',
+                        }
+                      : {
+                          backgroundColor: 'var(--hig-well-bg)',
+                          border: '0.5px solid var(--hig-well-border)',
+                          color: 'var(--hig-text-tertiary)',
+                        }
+                }
               >
                 {isScanning ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -1600,13 +1626,13 @@ export function StallMonitorPage() {
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-base font-bold">
+                  <span className="inline-flex items-center gap-2 hig-section-title text-base">
                     <span
                       className={`h-2.5 w-2.5 rounded-full shrink-0 ${
                         isScanning
-                          ? 'bg-blue-500 animate-pulse'
+                          ? 'bg-[#007aff] dark:bg-[#0a84ff] animate-pulse'
                           : isPolling
-                            ? 'bg-emerald-500'
+                            ? 'bg-[#34c759] dark:bg-[#30d158] shadow-[0_0_8px_rgba(48,209,88,0.65)]'
                             : 'bg-slate-400 dark:bg-slate-500'
                       }`}
                     />
@@ -1618,20 +1644,20 @@ export function StallMonitorPage() {
                   </span>
 
                   {isPolling && !isScanning && effectiveStatus?.nextRunAt && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    <span className="hig-pill hig-pill-green font-mono hig-num">
                       <Clock className="h-3 w-3" />
                       距下次扫描 {countdownText}
                     </span>
                   )}
 
                   {isPolling && (
-                    <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-500/10 app-secondary">
+                    <span className="hig-pill hig-pill-neutral hig-num">
                       每 {effectiveStatus?.intervalMinutes ?? draft.intervalMinutes} 分钟
                     </span>
                   )}
                 </div>
 
-                <div className="text-xs app-muted flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                <div className="hig-caption flex flex-wrap items-center gap-x-3 gap-y-0.5 hig-num">
                   {isScanning ? (
                     <span>正在逐项识别本服摆摊列表，请勿遮挡《梦幻西游》客户端窗口…</span>
                   ) : isPolling ? (
@@ -1652,7 +1678,7 @@ export function StallMonitorPage() {
                 </div>
 
                 {effectiveStatus?.lastError && !isScanning && (
-                  <div className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1.5 pt-0.5">
+                  <div className="text-xs text-[#d70015] dark:text-[#ff453a] flex items-center gap-1.5 pt-0.5">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">最近异常：{effectiveStatus.lastError}</span>
                   </div>
@@ -1660,31 +1686,31 @@ export function StallMonitorPage() {
               </div>
             </div>
 
-            {/* Prominent Action Controls */}
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Prominent Apple Action Controls */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <label
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs select-none transition-colors ${
+                className={`hig-well inline-flex items-center gap-2 px-3 py-1.5 text-xs select-none transition-opacity ${
                   isPolling || controlsDisabled
-                    ? 'opacity-55 cursor-not-allowed stall-glass-panel'
-                    : 'cursor-pointer stall-glass-panel hover:border-blue-500/40'
+                    ? 'opacity-55 cursor-not-allowed'
+                    : 'cursor-pointer'
                 }`}
                 title="勾选后，点击「开始定时轮询」会立刻执行首轮扫描"
               >
+                <span className="font-medium app-secondary">启动时立即检查</span>
                 <input
                   type="checkbox"
                   checked={runImmediately}
                   disabled={isPolling || controlsDisabled}
                   onChange={(e) => setRunImmediately(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-blue-600"
+                  className="hig-switch"
                 />
-                <span className="font-medium app-secondary">启动时立即检查一次</span>
               </label>
 
               <button
                 type="button"
                 disabled={controlsDisabled || togglingPolling}
                 onClick={() => void handleTogglePolling()}
-                className={isPolling ? 'app-btn-danger py-2 px-3.5' : 'app-btn-primary'}
+                className={isPolling ? 'hig-btn hig-btn-danger' : 'hig-btn hig-btn-primary'}
               >
                 {togglingPolling ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1701,7 +1727,7 @@ export function StallMonitorPage() {
                   type="button"
                   disabled={controlsDisabled || stoppingScan}
                   onClick={() => void handleStopScan()}
-                  className="app-btn-danger py-2 px-3.5"
+                  className="hig-btn hig-btn-danger"
                 >
                   {stoppingScan ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1715,7 +1741,7 @@ export function StallMonitorPage() {
                   type="button"
                   disabled={controlsDisabled || triggeringScan}
                   onClick={() => void handleScanNow()}
-                  className="app-btn-gold"
+                  className="hig-btn hig-btn-amber"
                 >
                   {triggeringScan ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1730,7 +1756,7 @@ export function StallMonitorPage() {
                 type="button"
                 disabled={!isElectron || runningDoctor}
                 onClick={() => void runDoctorCheck(false)}
-                className="app-btn-secondary py-2"
+                className="hig-btn hig-btn-secondary"
               >
                 {runningDoctor ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1745,14 +1771,14 @@ export function StallMonitorPage() {
           {/* Compact Environment Health Strip */}
           <div
             className="pt-3.5 border-t space-y-2.5"
-            style={{ borderColor: 'var(--app-border)' }}
+            style={{ borderColor: 'var(--hig-inset-divider)' }}
           >
             {!doctorReport ? (
               <div className="flex items-center justify-between text-xs app-muted">
                 <span className="inline-flex items-center gap-1.5">
                   {runningDoctor ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#007aff] dark:text-[#0a84ff]" />
                       正在检查 macOS 权限与梦幻西游客户端状态…
                     </>
                   ) : (
@@ -1765,7 +1791,7 @@ export function StallMonitorPage() {
               </div>
             ) : !doctorReport.supported ? (
               <div className="flex items-center gap-2 text-xs app-muted">
-                <Info className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                <Info className="h-3.5 w-3.5 text-[#007aff] dark:text-[#0a84ff] shrink-0" />
                 <span>
                   当前平台（{doctorReport.platform}）无需 macOS 录屏/辅助功能体检；已启用推送渠道：
                   {doctorReport.enabledChannels.length > 0
@@ -1778,17 +1804,24 @@ export function StallMonitorPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                   {/* Screen Recording Permission */}
                   <div
-                    className={`rounded-lg border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                    className="rounded-[14px] px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    style={
                       doctorReport.permissions.screenRecording
-                        ? 'border-emerald-500/35 bg-emerald-500/5'
-                        : 'border-red-500/40 bg-red-500/5'
-                    }`}
+                        ? {
+                            backgroundColor: 'var(--hig-green-soft)',
+                            border: '0.5px solid var(--hig-green-border)',
+                          }
+                        : {
+                            backgroundColor: 'var(--hig-red-soft)',
+                            border: '0.5px solid var(--hig-red-border)',
+                          }
+                    }
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {doctorReport.permissions.screenRecording ? (
-                        <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <ShieldCheck className="h-4 w-4 text-[#248a3d] dark:text-[#30d158] shrink-0" />
                       ) : (
-                        <ShieldAlert className="h-4 w-4 text-red-500 shrink-0" />
+                        <ShieldAlert className="h-4 w-4 text-[#d70015] dark:text-[#ff453a] shrink-0" />
                       )}
                       <div className="min-w-0">
                         <div className="font-semibold truncate">macOS 录屏权限</div>
@@ -1799,18 +1832,14 @@ export function StallMonitorPage() {
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {doctorReport.permissions.screenRecording ? (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                          OK
-                        </span>
+                        <span className="hig-pill hig-pill-green">OK</span>
                       ) : (
                         <>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-600 dark:text-red-300 border border-red-500/30">
-                            未授权
-                          </span>
+                          <span className="hig-pill hig-pill-red">未授权</span>
                           <button
                             type="button"
                             onClick={() => void handleOpenPrivacy('screen_recording')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors"
+                            className="hig-btn hig-btn-primary py-1 px-2 text-[11px] rounded-full"
                           >
                             去开启
                             <ExternalLink className="h-2.5 w-2.5" />
@@ -1822,17 +1851,24 @@ export function StallMonitorPage() {
 
                   {/* Accessibility Permission */}
                   <div
-                    className={`rounded-lg border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                    className="rounded-[14px] px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    style={
                       doctorReport.permissions.accessibility
-                        ? 'border-emerald-500/35 bg-emerald-500/5'
-                        : 'border-red-500/40 bg-red-500/5'
-                    }`}
+                        ? {
+                            backgroundColor: 'var(--hig-green-soft)',
+                            border: '0.5px solid var(--hig-green-border)',
+                          }
+                        : {
+                            backgroundColor: 'var(--hig-red-soft)',
+                            border: '0.5px solid var(--hig-red-border)',
+                          }
+                    }
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {doctorReport.permissions.accessibility ? (
-                        <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <ShieldCheck className="h-4 w-4 text-[#248a3d] dark:text-[#30d158] shrink-0" />
                       ) : (
-                        <ShieldAlert className="h-4 w-4 text-red-500 shrink-0" />
+                        <ShieldAlert className="h-4 w-4 text-[#d70015] dark:text-[#ff453a] shrink-0" />
                       )}
                       <div className="min-w-0">
                         <div className="font-semibold truncate">辅助功能权限</div>
@@ -1843,18 +1879,14 @@ export function StallMonitorPage() {
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {doctorReport.permissions.accessibility ? (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                          OK
-                        </span>
+                        <span className="hig-pill hig-pill-green">OK</span>
                       ) : (
                         <>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-600 dark:text-red-300 border border-red-500/30">
-                            未授权
-                          </span>
+                          <span className="hig-pill hig-pill-red">未授权</span>
                           <button
                             type="button"
                             onClick={() => void handleOpenPrivacy('accessibility')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors"
+                            className="hig-btn hig-btn-primary py-1 px-2 text-[11px] rounded-full"
                           >
                             去开启
                             <ExternalLink className="h-2.5 w-2.5" />
@@ -1866,26 +1898,39 @@ export function StallMonitorPage() {
 
                   {/* MHXY Client Status */}
                   <div
-                    className={`rounded-lg border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                    className="rounded-[14px] px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    style={
                       clientView?.tone === 'ok'
-                        ? 'border-emerald-500/35 bg-emerald-500/5'
+                        ? {
+                            backgroundColor: 'var(--hig-green-soft)',
+                            border: '0.5px solid var(--hig-green-border)',
+                          }
                         : clientView?.tone === 'info'
-                          ? 'border-blue-500/35 bg-blue-500/5'
+                          ? {
+                              backgroundColor: 'var(--hig-blue-soft)',
+                              border: '0.5px solid var(--hig-blue-border)',
+                            }
                           : clientView?.tone === 'warn'
-                            ? 'border-amber-500/35 bg-amber-500/5'
-                            : 'border-red-500/35 bg-red-500/5'
-                    }`}
+                            ? {
+                                backgroundColor: 'var(--hig-orange-soft)',
+                                border: '0.5px solid var(--hig-orange-border)',
+                              }
+                            : {
+                                backgroundColor: 'var(--hig-red-soft)',
+                                border: '0.5px solid var(--hig-red-border)',
+                              }
+                    }
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <Monitor
                         className={`h-4 w-4 shrink-0 ${
                           clientView?.tone === 'ok'
-                            ? 'text-emerald-500'
+                            ? 'text-[#248a3d] dark:text-[#30d158]'
                             : clientView?.tone === 'info'
-                              ? 'text-blue-500'
+                              ? 'text-[#007aff] dark:text-[#0a84ff]'
                               : clientView?.tone === 'warn'
-                                ? 'text-amber-500'
-                                : 'text-red-500'
+                                ? 'text-[#c95f00] dark:text-[#ff9f0a]'
+                                : 'text-[#d70015] dark:text-[#ff453a]'
                         }`}
                       />
                       <div className="min-w-0">
@@ -1899,14 +1944,14 @@ export function StallMonitorPage() {
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
+                      className={`hig-pill shrink-0 ${
                         clientView?.tone === 'ok'
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                          ? 'hig-pill-green'
                           : clientView?.tone === 'info'
-                            ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                            ? 'hig-pill-blue'
                             : clientView?.tone === 'warn'
-                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                              : 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30'
+                              ? 'hig-pill-orange'
+                              : 'hig-pill-red'
                       }`}
                     >
                       {clientView?.label}
@@ -1915,7 +1960,14 @@ export function StallMonitorPage() {
                 </div>
 
                 {doctorReport.error && (
-                  <div className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300 flex items-start gap-2">
+                  <div
+                    className="rounded-[12px] px-3.5 py-2.5 text-xs flex items-start gap-2"
+                    style={{
+                      backgroundColor: 'var(--hig-red-soft)',
+                      border: '0.5px solid var(--hig-red-border)',
+                      color: 'var(--hig-red)',
+                    }}
+                  >
                     <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span className="break-all">体检报错：{doctorReport.error}</span>
                   </div>
@@ -1945,19 +1997,19 @@ export function StallMonitorPage() {
             />
 
             {/* 4A. 定时轮询与监控范围卡片 */}
-            <section className="stall-glass-card p-5 space-y-4">
+            <section className="hig-glass-card p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-blue-500" />
+                  <h2 className="hig-section-title flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[#007aff] dark:text-[#0a84ff]" />
                     定时轮询与监控范围
                   </h2>
-                  <p className="text-xs app-muted mt-0.5">
+                  <p className="hig-caption mt-0.5">
                     直接读写 <code>tools/stall-monitor/config.json</code>，保留其他未改动字段。
                   </p>
                 </div>
                 {loadingConfig && (
-                  <Loader2 className="h-4 w-4 animate-spin text-blue-500 shrink-0" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#007aff] dark:text-[#0a84ff] shrink-0" />
                 )}
               </div>
 
@@ -1965,9 +2017,9 @@ export function StallMonitorPage() {
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <label className="font-semibold app-secondary">轮询间隔（分钟）</label>
-                  <span className="text-[11px] app-muted font-mono">范围 1 ~ 1440 分钟</span>
+                  <span className="text-[11px] app-muted font-mono">1 ~ 1440 分钟</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {INTERVAL_PRESETS.map((mins) => {
                     const active = draft.intervalMinutes === mins;
                     return (
@@ -1975,13 +2027,11 @@ export function StallMonitorPage() {
                         key={mins}
                         type="button"
                         onClick={() => patchDraft({ intervalMinutes: mins })}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
-                          active
-                            ? 'border-blue-500 bg-blue-500/15 text-blue-600 dark:text-blue-300'
-                            : 'stall-glass-panel hover:border-blue-500/40 app-secondary'
+                        className={`hig-filter-pill hig-num px-3 py-1.5 ${
+                          active ? 'hig-filter-pill-active' : ''
                         }`}
                       >
-                        {mins}分
+                        {mins} 分
                       </button>
                     );
                   })}
@@ -1995,7 +2045,7 @@ export function StallMonitorPage() {
                         const val = Number(e.target.value);
                         patchDraft({ intervalMinutes: Number.isFinite(val) ? val : 30 });
                       }}
-                      className="app-input w-20 py-1.5 text-xs font-mono text-center tabular-nums"
+                      className="hig-input w-20 py-1.5 text-xs font-mono text-center hig-num"
                       aria-label="自定义轮询间隔分钟数"
                     />
                     <span className="app-muted">分钟</span>
@@ -2014,14 +2064,23 @@ export function StallMonitorPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => toggleCategory(opt.value)}
-                        className={`px-3 py-2.5 rounded-lg border text-left transition-all flex items-center justify-between gap-1.5 ${
+                        className="px-3 py-2.5 rounded-[14px] text-left transition-all flex items-center justify-between gap-1.5"
+                        style={
                           selected
-                            ? 'border-blue-500 bg-blue-500/12 text-blue-700 dark:text-blue-200 shadow-sm'
-                            : 'stall-glass-panel app-muted hover:border-blue-500/35'
-                        }`}
+                            ? {
+                                backgroundColor: 'var(--hig-blue-soft)',
+                                border: '0.5px solid var(--hig-blue-border)',
+                                color: 'var(--hig-blue)',
+                              }
+                            : {
+                                backgroundColor: 'var(--hig-well-bg)',
+                                border: '0.5px solid var(--hig-well-border)',
+                                color: 'var(--hig-text-tertiary)',
+                              }
+                        }
                       >
                         <div className="min-w-0">
-                          <div className="font-semibold truncate">
+                          <div className="font-semibold truncate hig-num">
                             {opt.label} ({opt.count})
                           </div>
                           {opt.note && (
@@ -2031,10 +2090,10 @@ export function StallMonitorPage() {
                           )}
                         </div>
                         <span
-                          className={`h-4 w-4 rounded flex items-center justify-center border shrink-0 text-[10px] font-bold ${
+                          className={`h-[18px] w-[18px] rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold transition-colors ${
                             selected
-                              ? 'bg-blue-600 border-blue-600 text-white'
-                              : 'border-slate-400/50 bg-transparent'
+                              ? 'bg-[#007aff] dark:bg-[#0a84ff] text-white'
+                              : 'border border-slate-400/50 bg-transparent'
                           }`}
                         >
                           {selected ? '✓' : ''}
@@ -2045,20 +2104,18 @@ export function StallMonitorPage() {
                 </div>
               </div>
 
-              {/* Behavior Toggles (including new notifyOnlyWhenInventoryMatches) */}
-              <div className="space-y-2.5 text-xs">
+              {/* Behavior Switches (iOS Inset-Grouped Settings List) */}
+              <div className="hig-inset-group text-xs">
                 <label
-                  className={`p-3 rounded-lg border flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
-                    draft.notifyOnlyWhenInventoryMatches
-                      ? 'border-emerald-500/50 bg-emerald-500/10'
-                      : 'stall-glass-panel'
+                  className={`hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer ${
+                    draft.notifyOnlyWhenInventoryMatches ? 'hig-inset-row-sellable' : ''
                   }`}
                 >
-                  <div>
-                    <div className="font-semibold flex items-center gap-1.5">
+                  <div className="min-w-0">
+                    <div className="font-semibold flex items-center gap-1.5 flex-wrap">
                       <span>仅当五开库存命中空缺时才推送通知</span>
                       {draft.notifyOnlyWhenInventoryMatches && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
+                        <span className="hig-pill hig-pill-green text-[10px] py-0 px-1.5">
                           精准降噪
                         </span>
                       )}
@@ -2073,50 +2130,48 @@ export function StallMonitorPage() {
                     onChange={(e) =>
                       patchDraft({ notifyOnlyWhenInventoryMatches: e.target.checked })
                     }
-                    className="h-4 w-4 accent-emerald-600 shrink-0"
+                    className="hig-switch"
                   />
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="stall-glass-panel p-3 flex items-center justify-between gap-2.5 cursor-pointer">
-                    <div>
-                      <div className="font-semibold">扫描后自动切回原窗口</div>
-                      <div className="text-[11px] app-muted mt-0.5">尽量不打断日常办公</div>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={draft.restorePreviousApp}
-                      onChange={(e) =>
-                        patchDraft({ restorePreviousApp: e.target.checked })
-                      }
-                      className="h-4 w-4 accent-blue-600 shrink-0"
-                    />
-                  </label>
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
+                  <div className="min-w-0">
+                    <div className="font-semibold">扫描后自动切回原窗口</div>
+                    <div className="text-[11px] app-muted mt-0.5">尽量不打断日常办公</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={draft.restorePreviousApp}
+                    onChange={(e) =>
+                      patchDraft({ restorePreviousApp: e.target.checked })
+                    }
+                    className="hig-switch"
+                  />
+                </label>
 
-                  <label className="stall-glass-panel p-3 flex items-center justify-between gap-2.5 cursor-pointer">
-                    <div>
-                      <div className="font-semibold">无空位时也推送</div>
-                      <div className="text-[11px] app-muted mt-0.5">默认仅发现空位时提醒</div>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={draft.notifyOnEmpty}
-                      onChange={(e) => patchDraft({ notifyOnEmpty: e.target.checked })}
-                      className="h-4 w-4 accent-blue-600 shrink-0"
-                    />
-                  </label>
-                </div>
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
+                  <div className="min-w-0">
+                    <div className="font-semibold">无空位时也推送</div>
+                    <div className="text-[11px] app-muted mt-0.5">默认仅发现空位时提醒</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={draft.notifyOnEmpty}
+                    onChange={(e) => patchDraft({ notifyOnEmpty: e.target.checked })}
+                    className="hig-switch"
+                  />
+                </label>
               </div>
 
               {/* Collapsible Advanced Settings */}
               <div
                 className="pt-2 border-t"
-                style={{ borderColor: 'var(--app-border)' }}
+                style={{ borderColor: 'var(--hig-inset-divider)' }}
               >
                 <button
                   type="button"
                   onClick={() => setAdvancedOpen((prev) => !prev)}
-                  className="w-full flex items-center justify-between text-xs font-semibold app-secondary hover:text-blue-500 transition-colors py-1"
+                  className="w-full flex items-center justify-between text-xs font-semibold app-secondary hover:text-[#007aff] dark:hover:text-[#0a84ff] transition-colors py-1"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <Settings2 className="h-3.5 w-3.5" />
@@ -2143,7 +2198,7 @@ export function StallMonitorPage() {
                           setDirty(true);
                         }}
                         placeholder="例如：偷袭, 必杀, 迅敏（支持逗号或换行分隔）"
-                        className="app-input w-full text-xs"
+                        className="hig-input w-full text-xs"
                       />
                     </div>
 
@@ -2159,7 +2214,7 @@ export function StallMonitorPage() {
                           setDirty(true);
                         }}
                         placeholder="例如：法宝碎片"
-                        className="app-input w-full text-xs"
+                        className="hig-input w-full text-xs"
                       />
                     </div>
 
@@ -2178,7 +2233,7 @@ export function StallMonitorPage() {
                               exceptionAlertCooldownMinutes: Number(e.target.value) || 120,
                             })
                           }
-                          className="app-input w-full text-xs font-mono"
+                          className="hig-input w-full text-xs font-mono hig-num"
                         />
                       </div>
                       <div>
@@ -2190,7 +2245,7 @@ export function StallMonitorPage() {
                           value={draft.titlePrefix}
                           onChange={(e) => patchDraft({ titlePrefix: e.target.value })}
                           placeholder="梦幻摆摊空位提醒"
-                          className="app-input w-full text-xs"
+                          className="hig-input w-full text-xs"
                         />
                       </div>
                     </div>
@@ -2200,22 +2255,22 @@ export function StallMonitorPage() {
             </section>
 
             {/* 4B. Bark 推送配置卡片 */}
-            <section className="stall-glass-card p-5 space-y-4">
+            <section className="hig-glass-card p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold flex items-center gap-2">
-                    <BellRing className="h-4 w-4 text-amber-500" />
+                  <h2 className="hig-section-title flex items-center gap-2">
+                    <BellRing className="h-4 w-4 text-[#ff9500] dark:text-[#ff9f0a]" />
                     Bark &amp; 通知推送配置
                   </h2>
-                  <p className="text-xs app-muted mt-0.5">
+                  <p className="hig-caption mt-0.5">
                     支持本人 + 多位好朋友的 iPhone 同步接收空位与可出货推送。
                   </p>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  className={`hig-pill hig-num ${
                     draft.bark.enabled && barkDeviceCount > 0
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                      : 'bg-slate-500/10 app-muted border-slate-500/20'
+                      ? 'hig-pill-green'
+                      : 'hig-pill-neutral'
                   }`}
                 >
                   {barkDeviceCount === 0
@@ -2226,9 +2281,9 @@ export function StallMonitorPage() {
                 </span>
               </div>
 
-              {/* Channel Switches */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <label className="stall-glass-panel p-3 flex items-center justify-between gap-2 cursor-pointer">
+              {/* Channel Switches (Inset-Grouped) */}
+              <div className="hig-inset-group text-xs">
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <div className="font-semibold">启用 Bark 推送</div>
                     <div className="text-[11px] app-muted mt-0.5">推送至 iPhone Bark App</div>
@@ -2237,11 +2292,11 @@ export function StallMonitorPage() {
                     type="checkbox"
                     checked={draft.bark.enabled}
                     onChange={(e) => patchBark({ enabled: e.target.checked })}
-                    className="h-4 w-4 accent-blue-600 shrink-0"
+                    className="hig-switch"
                   />
                 </label>
 
-                <label className="stall-glass-panel p-3 flex items-center justify-between gap-2 cursor-pointer">
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <div className="font-semibold">同时启用 macOS 本地通知</div>
                     <div className="text-[11px] app-muted mt-0.5">右上角桌面横幅提醒</div>
@@ -2252,7 +2307,7 @@ export function StallMonitorPage() {
                     onChange={(e) =>
                       patchDraft({ macosNotifyEnabled: e.target.checked })
                     }
-                    className="h-4 w-4 accent-blue-600 shrink-0"
+                    className="hig-switch"
                   />
                 </label>
               </div>
@@ -2268,7 +2323,7 @@ export function StallMonitorPage() {
                     value={draft.bark.serverUrl}
                     onChange={(e) => patchBark({ serverUrl: e.target.value })}
                     placeholder="https://api.day.app"
-                    className="app-input w-full font-mono text-xs"
+                    className="hig-input w-full font-mono text-xs"
                   />
                 </div>
 
@@ -2282,7 +2337,7 @@ export function StallMonitorPage() {
                       value={draft.bark.deviceKey}
                       onChange={(e) => patchBark({ deviceKey: e.target.value })}
                       placeholder="粘贴纯 Key、https://api.day.app/xxx/ 或 curl 命令"
-                      className="app-input w-full pr-9 font-mono text-xs"
+                      className="hig-input w-full pr-9 font-mono text-xs"
                     />
                     <button
                       type="button"
@@ -2307,10 +2362,10 @@ export function StallMonitorPage() {
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <label className="font-semibold app-secondary flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5 text-blue-500" />
+                    <Users className="h-3.5 w-3.5 text-[#007aff] dark:text-[#0a84ff]" />
                     好朋友设备列表（多台 iPhone 同步推送）
                   </label>
-                  <span className="text-[11px] app-muted">
+                  <span className="text-[11px] app-muted hig-num">
                     已添加 {draft.bark.deviceKeys.length} 台
                   </span>
                 </div>
@@ -2327,13 +2382,13 @@ export function StallMonitorPage() {
                       }
                     }}
                     placeholder="输入好友的 Bark Key 或完整推送链接…"
-                    className="app-input flex-1 font-mono text-xs"
+                    className="hig-input flex-1 font-mono text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleAddFriendKey}
                     disabled={!newFriendKey.trim()}
-                    className="app-btn-secondary py-2 shrink-0 text-xs"
+                    className="hig-btn hig-btn-secondary hig-btn-sm py-2 shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     添加
@@ -2342,22 +2397,22 @@ export function StallMonitorPage() {
 
                 {draft.bark.deviceKeys.length === 0 ? (
                   <div
-                    className="rounded-lg border border-dashed px-3 py-2.5 text-[11px] app-muted"
-                    style={{ borderColor: 'var(--app-border-strong)' }}
+                    className="rounded-[14px] border border-dashed px-3.5 py-2.5 text-[11px] app-muted"
+                    style={{ borderColor: 'var(--hig-glass-border)' }}
                   >
                     暂无好友设备。可添加多位好朋友的 Bark Key，发现摆摊空位时同时推送到每个人的手机。
                   </div>
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="hig-inset-group">
                     {draft.bark.deviceKeys.map((key, idx) => {
                       const revealed = revealedFriendIdx === idx;
                       return (
                         <div
                           key={`${key}-${idx}`}
-                          className="stall-glass-panel px-3 py-2 flex items-center justify-between gap-2"
+                          className="hig-inset-row px-3.5 py-2.5 flex items-center justify-between gap-2"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-300 shrink-0">
+                            <span className="hig-pill hig-pill-blue text-[10px] py-0 px-1.5 shrink-0 hig-num">
                               好友 #{idx + 1}
                             </span>
                             <span className="font-mono text-xs truncate">
@@ -2370,7 +2425,7 @@ export function StallMonitorPage() {
                               onClick={() =>
                                 setRevealedFriendIdx(revealed ? null : idx)
                               }
-                              className="p-1 rounded hover:bg-slate-500/15 app-muted hover:text-current transition-colors"
+                              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 app-muted hover:text-current transition-colors"
                               title={revealed ? '隐藏 Key' : '查看完整 Key'}
                             >
                               {revealed ? (
@@ -2382,7 +2437,7 @@ export function StallMonitorPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveFriendKey(idx)}
-                              className="p-1 rounded hover:bg-red-500/15 text-red-500 transition-colors"
+                              className="p-1.5 rounded-lg hover:bg-[#ff3b30]/15 text-[#ff3b30] dark:text-[#ff453a] transition-colors"
                               title="移除该好友设备"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -2404,7 +2459,7 @@ export function StallMonitorPage() {
                   <select
                     value={draft.bark.sound}
                     onChange={(e) => patchBark({ sound: e.target.value })}
-                    className="app-input w-full text-xs"
+                    className="hig-input w-full text-xs"
                   >
                     {!soundPresetExists && draft.bark.sound && (
                       <option value={draft.bark.sound}>{draft.bark.sound}（自定义）</option>
@@ -2426,7 +2481,7 @@ export function StallMonitorPage() {
                     value={draft.bark.group}
                     onChange={(e) => patchBark({ group: e.target.value })}
                     placeholder="梦幻摆摊"
-                    className="app-input w-full text-xs"
+                    className="hig-input w-full text-xs"
                   />
                 </div>
 
@@ -2439,7 +2494,7 @@ export function StallMonitorPage() {
                     onChange={(e) =>
                       patchBark({ level: e.target.value as BarkNotificationLevel })
                     }
-                    className="app-input w-full text-xs"
+                    className="hig-input w-full text-xs"
                   >
                     {BARK_LEVEL_OPTIONS.map((lv) => (
                       <option key={lv.value} value={lv.value}>
@@ -2457,7 +2512,7 @@ export function StallMonitorPage() {
                     <select
                       value={draft.macosSound}
                       onChange={(e) => patchDraft({ macosSound: e.target.value })}
-                      className="app-input w-full text-xs"
+                      className="hig-input w-full text-xs"
                     >
                       {!macosSoundPresetExists && draft.macosSound && (
                         <option value={draft.macosSound}>{draft.macosSound}</option>
@@ -2473,37 +2528,39 @@ export function StallMonitorPage() {
               </div>
 
               {/* Bark Dashboard URL Toggle */}
-              <label className="stall-glass-panel p-3 flex items-center justify-between gap-2.5 cursor-pointer text-xs">
-                <div className="min-w-0">
-                  <div className="font-semibold">
-                    推送附带在线看板链接（手机点击通知直达网页）
+              <div className="hig-inset-group text-xs">
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
+                  <div className="min-w-0">
+                    <div className="font-semibold">
+                      推送附带在线看板链接（手机点击通知直达网页）
+                    </div>
+                    <div className="text-[11px] app-muted mt-0.5 truncate">
+                      {resolvedDashboardUrl
+                        ? `跳转目标：${resolvedDashboardUrl}`
+                        : '请先在下方 GitHub 看板同步卡片中填写在线看板 URL'}
+                    </div>
                   </div>
-                  <div className="text-[11px] app-muted mt-0.5 truncate">
-                    {resolvedDashboardUrl
-                      ? `跳转目标：${resolvedDashboardUrl}`
-                      : '请先在下方 GitHub 看板同步卡片中填写在线看板 URL'}
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={draft.bark.attachDashboardUrl ?? true}
-                  onChange={(e) =>
-                    patchBark({ attachDashboardUrl: e.target.checked })
-                  }
-                  className="h-4 w-4 accent-blue-600 shrink-0"
-                />
-              </label>
+                  <input
+                    type="checkbox"
+                    checked={draft.bark.attachDashboardUrl ?? true}
+                    onChange={(e) =>
+                      patchBark({ attachDashboardUrl: e.target.checked })
+                    }
+                    className="hig-switch"
+                  />
+                </label>
+              </div>
 
               {/* Bottom Action Bar: Save & Test Notify */}
               <div
                 className="pt-3.5 border-t space-y-3"
-                style={{ borderColor: 'var(--app-border)' }}
+                style={{ borderColor: 'var(--hig-inset-divider)' }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div className="text-xs">
                     {dirty ? (
-                      <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
-                        <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 text-[#c95f00] dark:text-[#ff9f0a] font-semibold">
+                        <span className="h-2 w-2 rounded-full bg-[#ff9500] animate-pulse" />
                         有未保存的配置改动
                       </span>
                     ) : (
@@ -2518,8 +2575,8 @@ export function StallMonitorPage() {
                       onClick={() => void saveCurrentConfig()}
                       className={
                         dirty
-                          ? 'app-btn-primary ring-2 ring-amber-400/50'
-                          : 'app-btn-primary'
+                          ? 'hig-btn hig-btn-primary ring-2 ring-[#ff9500]/45'
+                          : 'hig-btn hig-btn-primary'
                       }
                     >
                       {saving ? (
@@ -2534,7 +2591,7 @@ export function StallMonitorPage() {
                       type="button"
                       disabled={!isElectron || testingNotify || saving}
                       onClick={() => void handleTestNotify()}
-                      className="app-btn-secondary py-2"
+                      className="hig-btn hig-btn-secondary"
                       title={
                         dirty
                           ? '点击后将自动先保存配置，再发送测试推送'
@@ -2561,21 +2618,30 @@ export function StallMonitorPage() {
                       {testNotifyResults.map((res, idx) => (
                         <div
                           key={`${res.channel}-${idx}`}
-                          className={`rounded-lg border px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                          className="rounded-[12px] px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+                          style={
                             res.ok
-                              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                              : 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300'
-                          }`}
+                              ? {
+                                  backgroundColor: 'var(--hig-green-soft)',
+                                  border: '0.5px solid var(--hig-green-border)',
+                                  color: 'var(--hig-green)',
+                                }
+                              : {
+                                  backgroundColor: 'var(--hig-red-soft)',
+                                  border: '0.5px solid var(--hig-red-border)',
+                                  color: 'var(--hig-red)',
+                                }
+                          }
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold shrink-0 text-white ${
                                 res.ok
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-red-600 text-white'
+                                  ? 'bg-[#34c759] dark:bg-[#30d158]'
+                                  : 'bg-[#ff3b30] dark:bg-[#ff453a]'
                               }`}
                             >
-                              {res.ok ? '[OK]' : '[FAIL]'}
+                              {res.ok ? 'OK' : 'FAIL'}
                             </span>
                             <span className="font-semibold truncate">
                               {formatChannelName(res.channel)}
@@ -2597,26 +2663,26 @@ export function StallMonitorPage() {
             </section>
 
             {/* 4C. GitHub 云端实时看板同步卡片 */}
-            <section className="stall-glass-card p-5 space-y-4">
+            <section className="hig-glass-card p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-emerald-500" />
+                  <h2 className="hig-section-title flex items-center gap-2">
+                    <Globe className="h-4 w-4 text-[#34c759] dark:text-[#30d158]" />
                     GitHub 云端实时看板同步
                   </h2>
-                  <p className="text-xs app-muted mt-0.5">
+                  <p className="hig-caption mt-0.5">
                     采集或更新五开库存后，自动将脱敏快照推送至独立分支{' '}
                     <code>{ghSyncDraft.branch || 'live-data'}</code>，供 GitHub Pages 在线展示。
                   </p>
                 </div>
 
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  className={`hig-pill ${
                     ghSyncDraft.enabled
                       ? ghSyncLive?.lastOk === false
-                        ? 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/35'
-                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                      : 'bg-slate-500/10 app-muted border-slate-500/20'
+                        ? 'hig-pill-red'
+                        : 'hig-pill-green'
+                      : 'hig-pill-neutral'
                   }`}
                 >
                   {!ghSyncDraft.enabled
@@ -2631,8 +2697,8 @@ export function StallMonitorPage() {
                 </span>
               </div>
 
-              <div className="space-y-2.5 text-xs">
-                <label className="stall-glass-panel p-3 flex items-center justify-between gap-2.5 cursor-pointer">
+              <div className="hig-inset-group text-xs">
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <div className="font-semibold">启用 GitHub 数据桥梁同步</div>
                     <div className="text-[11px] app-muted mt-0.5">
@@ -2645,49 +2711,47 @@ export function StallMonitorPage() {
                     onChange={(e) =>
                       patchGitHubSync({ enabled: e.target.checked })
                     }
-                    className="h-4 w-4 accent-emerald-600 shrink-0"
+                    className="hig-switch"
                   />
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="stall-glass-panel p-3 flex items-center justify-between gap-2 cursor-pointer">
-                    <div>
-                      <div className="font-semibold">采集完成自动同步</div>
-                      <div className="text-[11px] app-muted mt-0.5">
-                        先上云再推 Bark，点通知即看最新
-                      </div>
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
+                  <div>
+                    <div className="font-semibold">采集完成自动同步</div>
+                    <div className="text-[11px] app-muted mt-0.5">
+                      先上云再推 Bark，点通知即看最新
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={ghSyncDraft.autoSyncAfterScan}
-                      onChange={(e) =>
-                        patchGitHubSync({ autoSyncAfterScan: e.target.checked })
-                      }
-                      className="h-4 w-4 accent-blue-600 shrink-0"
-                    />
-                  </label>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={ghSyncDraft.autoSyncAfterScan}
+                    onChange={(e) =>
+                      patchGitHubSync({ autoSyncAfterScan: e.target.checked })
+                    }
+                    className="hig-switch"
+                  />
+                </label>
 
-                  <label className="stall-glass-panel p-3 flex items-center justify-between gap-2 cursor-pointer">
-                    <div>
-                      <div className="font-semibold">库存变动自动同步</div>
-                      <div className="text-[11px] app-muted mt-0.5">
-                        截图入库或点 -1 后 1.5s 防抖上传
-                      </div>
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
+                  <div>
+                    <div className="font-semibold">库存变动自动同步</div>
+                    <div className="text-[11px] app-muted mt-0.5">
+                      截图入库或点 -1 后 1.5s 防抖上传
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={ghSyncDraft.autoSyncOnInventoryChange}
-                      onChange={(e) =>
-                        patchGitHubSync({
-                          autoSyncOnInventoryChange: e.target.checked,
-                        })
-                      }
-                      className="h-4 w-4 accent-blue-600 shrink-0"
-                    />
-                  </label>
-                </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={ghSyncDraft.autoSyncOnInventoryChange}
+                    onChange={(e) =>
+                      patchGitHubSync({
+                        autoSyncOnInventoryChange: e.target.checked,
+                      })
+                    }
+                    className="hig-switch"
+                  />
+                </label>
 
-                <label className="stall-glass-panel p-3 flex items-center justify-between gap-2.5 cursor-pointer">
+                <label className="hig-inset-row px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <div className="font-semibold">
                       仅保留最新快照（单提交覆盖，推荐）
@@ -2702,7 +2766,7 @@ export function StallMonitorPage() {
                     onChange={(e) =>
                       patchGitHubSync({ keepHistory: !e.target.checked })
                     }
-                    className="h-4 w-4 accent-blue-600 shrink-0"
+                    className="hig-switch"
                   />
                 </label>
               </div>
@@ -2719,7 +2783,7 @@ export function StallMonitorPage() {
                       patchGitHubSync({ remoteUrl: e.target.value })
                     }
                     placeholder="git@github.com:artxom/MHXY.git"
-                    className="app-input w-full font-mono text-xs"
+                    className="hig-input w-full font-mono text-xs"
                   />
                 </div>
 
@@ -2735,7 +2799,7 @@ export function StallMonitorPage() {
                         patchGitHubSync({ branch: e.target.value })
                       }
                       placeholder="live-data"
-                      className="app-input w-full font-mono text-xs"
+                      className="hig-input w-full font-mono text-xs"
                     />
                   </div>
                   <div>
@@ -2749,7 +2813,7 @@ export function StallMonitorPage() {
                         patchGitHubSync({ dashboardUrl: e.target.value })
                       }
                       placeholder="https://artxom.github.io/MHXY/"
-                      className="app-input w-full font-mono text-xs"
+                      className="hig-input w-full font-mono text-xs"
                     />
                   </div>
                 </div>
@@ -2758,15 +2822,24 @@ export function StallMonitorPage() {
               {/* Last Sync Telemetry & Actions */}
               <div
                 className="pt-3 border-t space-y-2.5 text-xs"
-                style={{ borderColor: 'var(--app-border)' }}
+                style={{ borderColor: 'var(--hig-inset-divider)' }}
               >
                 {ghSyncLive?.lastSyncedAt && (
                   <div
-                    className={`rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2 ${
+                    className="rounded-[12px] px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+                    style={
                       ghSyncLive.lastOk === false
-                        ? 'border-red-500/35 bg-red-500/10 text-red-600 dark:text-red-300'
-                        : 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300'
-                    }`}
+                        ? {
+                            backgroundColor: 'var(--hig-red-soft)',
+                            border: '0.5px solid var(--hig-red-border)',
+                            color: 'var(--hig-red)',
+                          }
+                        : {
+                            backgroundColor: 'var(--hig-green-soft)',
+                            border: '0.5px solid var(--hig-green-border)',
+                            color: 'var(--hig-green)',
+                          }
+                    }
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       {ghSyncLive.lastOk === false ? (
@@ -2774,13 +2847,13 @@ export function StallMonitorPage() {
                       ) : (
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       )}
-                      <span className="truncate">
+                      <span className="truncate hig-num">
                         {ghSyncLive.lastOk === false
                           ? `同步失败：${ghSyncLive.lastError || '未知错误'}`
                           : `最近同步：${formatDateTime(ghSyncLive.lastSyncedAt)}`}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] opacity-85 shrink-0">
+                    <span className="font-mono text-[11px] opacity-85 shrink-0 hig-num">
                       {[
                         ghSyncLive.commitSha ? `#${ghSyncLive.commitSha}` : null,
                         ghSyncLive.payloadBytes !== null
@@ -2798,7 +2871,7 @@ export function StallMonitorPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => void saveCurrentConfig()}
-                    className="app-btn-secondary py-1.5 text-xs"
+                    className="hig-btn hig-btn-secondary hig-btn-sm"
                   >
                     <Save className="h-3.5 w-3.5" />
                     保存同步配置
@@ -2809,7 +2882,7 @@ export function StallMonitorPage() {
                       type="button"
                       disabled={!isElectron || isGitHubSyncing || saving}
                       onClick={() => void handleSyncGitHub()}
-                      className="app-btn-primary py-1.5 text-xs"
+                      className="hig-btn hig-btn-primary hig-btn-sm"
                     >
                       {isGitHubSyncing ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2823,7 +2896,7 @@ export function StallMonitorPage() {
                       <button
                         type="button"
                         onClick={() => void handleOpenDashboard()}
-                        className="app-btn-secondary py-1.5 text-xs"
+                        className="hig-btn hig-btn-secondary hig-btn-sm"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         打开网页
@@ -2861,32 +2934,32 @@ export function StallMonitorPage() {
             />
 
             {/* 5C. 实时扫描日志终端 */}
-            <section className="stall-glass-card p-5 space-y-3">
+            <section className="hig-glass-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Terminal className="h-4 w-4 text-emerald-500" />
-                  <h2 className="text-base font-bold">实时扫描日志</h2>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-500/15 app-secondary tabular-nums">
+                  <Terminal className="h-4 w-4 text-[#34c759] dark:text-[#30d158]" />
+                  <h2 className="hig-section-title">实时扫描日志</h2>
+                  <span className="hig-pill hig-pill-neutral font-mono hig-num">
                     {logs.length} 条
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none app-muted hover:text-current">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none app-muted hover:text-current">
+                    <span>自动滚动</span>
                     <input
                       type="checkbox"
                       checked={autoScrollLogs}
                       onChange={(e) => setAutoScrollLogs(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-blue-600"
+                      className="hig-switch"
                     />
-                    自动滚动
                   </label>
 
                   <button
                     type="button"
                     disabled={!isElectron || clearingLogs || logs.length === 0}
                     onClick={() => void handleClearLogs()}
-                    className="app-btn-secondary py-1 px-2.5 text-xs"
+                    className="hig-btn hig-btn-secondary hig-btn-sm"
                   >
                     {clearingLogs ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2898,49 +2971,63 @@ export function StallMonitorPage() {
                 </div>
               </div>
 
-              <div
-                ref={logContainerRef}
-                className="rounded-lg border bg-slate-950/95 text-slate-200 p-3.5 h-72 overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1 select-text"
-                style={{ borderColor: 'var(--app-border)' }}
-              >
-                {logs.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-slate-500 text-xs">
-                    暂无运行日志。点击上方「即刻检查」或「开始定时轮询」后将在此实时输出扫描进度。
+              <div className="hig-terminal overflow-hidden">
+                <div className="px-3.5 py-2 border-b border-white/[0.07] flex items-center justify-between">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/85" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/85" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/85" />
                   </div>
-                ) : (
-                  logs.map((entry) => {
-                    const levelColor =
-                      entry.level === 'error'
-                        ? 'text-red-400'
-                        : entry.level === 'warn'
-                          ? 'text-amber-400'
-                          : entry.level === 'success'
-                            ? 'text-emerald-400'
-                            : 'text-slate-200';
-                    const badgeColor =
-                      entry.level === 'error'
-                        ? 'text-red-400'
-                        : entry.level === 'warn'
-                          ? 'text-amber-400'
-                          : entry.level === 'success'
-                            ? 'text-emerald-400'
-                            : 'text-sky-400';
+                  <span className="text-[10px] text-slate-400 font-mono">
+                    stall-monitor · live stream
+                  </span>
+                </div>
 
-                    return (
-                      <div key={entry.id} className="flex items-start gap-2 break-all">
-                        <span className="text-slate-500 shrink-0 tabular-nums">
-                          {formatLogTimestamp(entry.timestamp)}
-                        </span>
-                        <span
-                          className={`uppercase text-[10px] font-bold shrink-0 w-12 ${badgeColor}`}
-                        >
-                          [{entry.level}]
-                        </span>
-                        <span className={levelColor}>{entry.message}</span>
-                      </div>
-                    );
-                  })
-                )}
+                <div
+                  ref={logContainerRef}
+                  className="text-slate-200 p-3.5 h-72 overflow-y-auto text-[11px] leading-relaxed space-y-1.5 select-text"
+                >
+                  {logs.length === 0 ? (
+                    <div className="h-full flex items-center justify-center text-slate-500 text-xs">
+                      暂无运行日志。点击上方「即刻检查」或「开始定时轮询」后将在此实时输出扫描进度。
+                    </div>
+                  ) : (
+                    logs.map((entry) => {
+                      const levelColor =
+                        entry.level === 'error'
+                          ? 'text-[#ff6961]'
+                          : entry.level === 'warn'
+                            ? 'text-[#ffd426]'
+                            : entry.level === 'success'
+                              ? 'text-[#30d158]'
+                              : 'text-slate-200';
+                      const badgeColor =
+                        entry.level === 'error'
+                          ? 'text-[#ff453a]'
+                          : entry.level === 'warn'
+                            ? 'text-[#ff9f0a]'
+                            : entry.level === 'success'
+                              ? 'text-[#30d158]'
+                              : 'text-[#64d2ff]';
+
+                      return (
+                        <div key={entry.id} className="flex items-start gap-2">
+                          <span className="text-slate-500 shrink-0 whitespace-nowrap hig-num">
+                            {formatLogTimestamp(entry.timestamp)}
+                          </span>
+                          <span
+                            className={`uppercase text-[10px] font-bold shrink-0 min-w-[64px] whitespace-nowrap ${badgeColor}`}
+                          >
+                            [{entry.level}]
+                          </span>
+                          <span className={`min-w-0 flex-1 break-words ${levelColor}`}>
+                            {entry.message}
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             </section>
           </div>

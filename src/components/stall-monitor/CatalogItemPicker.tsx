@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import type { StallCatalogDto, StallCategoryName } from '@shared/types';
+import { ItemIcon } from '@/components/stall-monitor/ItemIcon';
 import { formatCategoryDisplay } from './previewData';
 
 interface CatalogItemPickerProps {
@@ -51,10 +52,12 @@ export function CatalogItemPicker({
       .map((itemName) => ({ category, itemName, isOtherCat: false }));
   }, [allowCategorySwitch, catalog.categories, category, query]);
 
+  const showSelectedIcon = Boolean(value && !open);
+
   return (
-    <div className="space-y-1.5 relative">
+    <div className={`space-y-2 relative ${open ? 'z-40' : ''}`}>
       {allowCategorySwitch && (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           {catalog.categories.map((catObj) => {
             const active = catObj.key === category;
             return (
@@ -65,10 +68,8 @@ export function CatalogItemPicker({
                   onChange(catObj.key, active ? value : '');
                   setOpen(true);
                 }}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors ${
-                  active
-                    ? 'border-blue-500 bg-blue-500/15 text-blue-600 dark:text-blue-300'
-                    : 'app-panel app-muted hover:text-current'
+                className={`hig-filter-pill hig-num text-[11px] ${
+                  active ? 'hig-filter-pill-active' : ''
                 }`}
               >
                 {catObj.displayName} ({catObj.items.length})
@@ -79,7 +80,14 @@ export function CatalogItemPicker({
       )}
 
       <div className="relative">
-        <Search className="h-3.5 w-3.5 app-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {showSelectedIcon ? (
+          <div className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">
+            <ItemIcon category={category} itemName={value} size="xs" />
+          </div>
+        ) : (
+          <Search className="h-3.5 w-3.5 app-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        )}
+
         <input
           type="text"
           value={open ? query : value || query}
@@ -96,8 +104,11 @@ export function CatalogItemPicker({
             window.setTimeout(() => setOpen(false), 140);
           }}
           placeholder={value ? `已选：${value}（点击重新搜索）` : placeholder}
-          className={`app-input w-full pl-8 pr-7 ${compact ? 'py-1.5 text-xs' : 'py-2 text-xs'}`}
+          className={`hig-input w-full pr-8 ${
+            showSelectedIcon ? 'pl-10' : 'pl-9'
+          } ${compact ? 'py-1.5 text-xs' : 'py-2 text-xs'}`}
         />
+
         {(value || query) && (
           <button
             type="button"
@@ -107,7 +118,7 @@ export function CatalogItemPicker({
               onChange(category, '');
               setOpen(true);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 app-muted hover:text-current"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center app-muted hover:text-current hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
             aria-label="清除搜索"
           >
             <X className="h-3.5 w-3.5" />
@@ -115,15 +126,9 @@ export function CatalogItemPicker({
         )}
 
         {open && (
-          <div
-            className="absolute left-0 right-0 top-full mt-1 z-30 max-h-52 overflow-y-auto rounded-lg border shadow-xl p-1 space-y-0.5"
-            style={{
-              backgroundColor: 'var(--app-surface)',
-              borderColor: 'var(--app-border-strong)',
-            }}
-          >
+          <div className="hig-popover absolute left-0 right-0 top-full mt-1.5 z-50 max-h-64 overflow-y-auto p-1.5 space-y-0.5">
             {filteredItems.length === 0 ? (
-              <div className="px-3 py-3 text-center text-xs app-muted">
+              <div className="px-3 py-4 text-center text-xs app-muted">
                 未找到匹配的规范物品
               </div>
             ) : (
@@ -139,18 +144,29 @@ export function CatalogItemPicker({
                       setQuery('');
                       setOpen(false);
                     }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between gap-2 transition-colors ${
+                    className={`w-full text-left px-2 py-1.5 rounded-[11px] text-xs flex items-center justify-between gap-2.5 transition-colors ${
                       selected
-                        ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300 font-semibold'
-                        : 'hover:bg-slate-500/10'
+                        ? 'bg-[#007aff]/[0.12] dark:bg-[#0a84ff]/20 text-[#007aff] dark:text-[#409cff] font-semibold'
+                        : 'hover:bg-black/[0.045] dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    <span className="truncate flex items-center gap-1.5">
-                      {selected && <Check className="h-3 w-3 shrink-0" />}
-                      <span>{entry.itemName}</span>
+                    <span className="truncate flex items-center gap-2.5 min-w-0">
+                      <ItemIcon
+                        category={entry.category}
+                        itemName={entry.itemName}
+                        size="sm"
+                        className="shrink-0"
+                      />
+                      <span className="truncate font-medium">{entry.itemName}</span>
                     </span>
-                    <span className="text-[10px] app-muted shrink-0">
-                      {formatCategoryDisplay(entry.category)}
+
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <span className="hig-pill hig-pill-neutral text-[10px] py-0.5 px-1.5">
+                        {formatCategoryDisplay(entry.category)}
+                      </span>
+                      {selected && (
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#007aff] dark:text-[#0a84ff]" />
+                      )}
                     </span>
                   </button>
                 );

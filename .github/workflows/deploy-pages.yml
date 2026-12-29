@@ -7,6 +7,8 @@ on:
       - 'web-dashboard/**'
       - 'src/dashboard/**'
       - 'src/assets/squad-backdrops/**'
+      - 'src/assets/item-icons/**'
+      - 'src/components/stall-monitor/ItemIcon.tsx'
       - 'src/components/stall-monitor/previewData.ts'
       - 'src/shared/types.ts'
       - 'src/index.css'
