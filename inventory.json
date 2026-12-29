@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T10:57:43.308Z",
-  "total_items": 180,
+  "updated_at": "2026-12-29T11:01:23.161Z",
+  "total_items": 179,
   "accounts": {
     "1": {
       "slot": 1,
@@ -12,16 +12,15 @@
       "character_name": "长孙静",
       "short_label": "1速女儿",
       "display_name": "一速（封系）· 女儿村 长孙静",
-      "updated_at": "2026-12-29T04:29:07.480Z",
-      "total_count": 38,
-      "distinct_item_count": 26,
+      "updated_at": "2026-12-29T11:01:23.161Z",
+      "total_count": 37,
+      "distinct_item_count": 25,
       "items": {
         "低级兽诀": {
           "连击": 1,
           "偷袭": 2,
           "法术波动": 1,
           "再生": 1,
-          "反击": 1,
           "固法": 1,
           "幸运": 1,
           "驱鬼": 1,
