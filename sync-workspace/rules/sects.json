@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-26",
+  "game": "梦幻西游手游",
+  "description": "梦幻西游手游2026全14门派信息、定位、五开速度阶梯权重及全种族统一属性点换算公式。",
+  "attributeConversion": {
+    "unifiedAcrossRaces": true,
+    "note": "与端游不同，梦幻西游手游三大种族（人/魔/仙）的基础属性点换算比例完全统一，不区分种族成长系数。",
+    "formulas": {
+      "constitution": {
+        "zhName": "体质",
+        "hp": 8,
+        "magicDef": 0.4,
+        "speed": 0.2
+      },
+      "magic": {
+        "zhName": "魔力",
+        "magicAtk": 1,
+        "magicDef": 1,
+        "mp": 5
+      },
+      "strength": {
+        "zhName": "力量",
+        "physAtk": 1,
+        "magicDef": 0.6,
+        "speed": 0.2
+      },
+      "endurance": {
+        "zhName": "耐力",
+        "physDef": 2.2,
+        "physDefRangeNote": "基础换算为1耐力=2.2物理防御（部分老攻略结合强壮/门派修正称2.2~2.4，数值引擎统一按2.2基础值计算）",
+        "magicDef": 0.4,
+        "speed": 0.2
+      },
+      "agility": {
+        "zhName": "敏捷",
+        "speed": 1.5
+      }
+    }
+  },
+  "speedPriorityLegend": {
+    "1": "一速封系（全场抢速、控制敌方封系/输出、笑里控怒）",
+    "2": "二速辅助/控场（普陀灵动/地府六道毒/盘丝双动控场、先手罗汉/水清）",
+    "3": "三速治疗辅助（化生推血/金刚/晶清玉清解封、给四速物理保出手）",
+    "4": "四速物理输出（吃野兽/金刚/六道后点杀或面伤压制）",
+    "5": "五速法系输出（尾速清场/守尸，避免被龟速拉起后打断节奏）"
+  },
+  "sects": [
+    {
+      "id": "nvc",
+      "name": "女儿村",
+      "race": "human",
+      "role": "seal",
+      "subRole": "高速群封/偷技能控场",
+      "coreStats": ["speed", "sealHit", "physDef", "hp"],
+      "speedPriorityRank": 1,
+      "recommendedStatBuild": "3敏2耐 / 4敏1耐（PVP抢一速）",
+      "signatureMechanics": "一笑倾城群封、观心镜偷技能、唤花灵/递花魂护盾、星盘技能锁千秋",
+      "squadSynergyNotes": "五开PVE/PVP首选一速封，群封压制力强，适合携带罗汉/晶清/笑里/水清配合愤怒腰带。"
+    },
+    {
+      "id": "fc",
+      "name": "方寸山",
+      "race": "human",
+      "role": "seal",
+      "subRole": "高命中单封/降防点杀封",
+      "coreStats": ["speed", "sealHit", "physDef", "hp"],
+      "speedPriorityRank": 1,
+      "recommendedStatBuild": "3敏2耐 / 2体1耐2敏（难度PVE耐封）",
+      "signatureMechanics": "失心符降物法双防、定身符高命中封印、虚幻咒闪避、离魂符混乱",
+      "squadSynergyNotes": "高星地煞/星官最稳单封，失心符降防与物理点杀极度契合，自身生存容错高。"
+    },
+    {
+      "id": "ps",
+      "name": "盘丝洞",
+      "race": "demon",
+      "role": "seal",
+      "subRole": "战术封系/双动增幅/打蓝控场（2025.4手游上线）",
+      "coreStats": ["speed", "sealHit", "physDef", "hp"],
+      "speedPriorityRank": 2,
+      "recommendedStatBuild": "2~3敏 + 耐体（可一速可二速卡速）",
+      "signatureMechanics": "如影随形令友方额外行动一次、含情脉脉/禁疗封印、勾魂摄魄打蓝消耗",
+      "squadSynergyNotes": "2025-2026版本双封/爆发体系新核；既可抢一速，也可作为二速配合核心输出打双动爆发。"
+    },
+    {
+      "id": "pt",
+      "name": "普陀山",
+      "race": "immortal",
+      "role": "support",
+      "subRole": "法系增益/持续治疗/单拉复活",
+      "coreStats": ["speed", "physDef", "hp", "healPower", "magicDef"],
+      "speedPriorityRank": 2,
+      "recommendedStatBuild": "2体2耐1敏 / 1体2耐2敏（快于化生与输出）",
+      "signatureMechanics": "灵动九天加法伤法防、普度众生双灯持续回血、杨柳甘露拉人、波澜不惊护盾",
+      "squadSynergyNotes": "五开万金油二速辅助，灵动大幅提升全队法防与法系输出，常主背罗汉金钟/水清诀。"
+    },
+    {
+      "id": "df",
+      "name": "阴曹地府",
+      "race": "demon",
+      "role": "support",
+      "subRole": "减防增伤/驱散隐身/点杀死亡辅助",
+      "coreStats": ["speed", "physDef", "hp", "healPower", "magicDef"],
+      "speedPriorityRank": 2,
+      "recommendedStatBuild": "2体2耐1敏 / 2耐2敏1体（必须快于己方物理）",
+      "signatureMechanics": "六道轮回群降物防、尸腐毒群奶、幽冥鬼眼全队感知+抗封、锁魂判官死亡点杀",
+      "squadSynergyNotes": "物理队核心引擎！速度必须严格快于己方物理10%以上，确保先手六道/毒再让物理出手。"
+    },
+    {
+      "id": "hs",
+      "name": "化生寺",
+      "race": "human",
+      "role": "support",
+      "subRole": "群奶主力/物理增伤/高抗性三速辅助",
+      "coreStats": ["hp", "physDef", "healPower", "speed", "magicDef"],
+      "speedPriorityRank": 3,
+      "recommendedStatBuild": "2体2耐1敏（压在物理前、普陀/地府后）",
+      "signatureMechanics": "推气过宫群疗、金刚护体群加物防、一苇渡江增速加伤、我佛慈悲高血拉人、当头棒喝解封",
+      "squadSynergyNotes": "五开难度PVE最稳奶妈，排三速刚好在四速物理之前解封/推血/给一苇，常背晶清诀/玉清诀/野兽之力。"
+    },
+    {
+      "id": "yg",
+      "name": "月宫",
+      "race": "immortal",
+      "role": "physical",
+      "subRole": "全能物理/灵活点面伤/冰冻控场",
+      "coreStats": ["physAtk", "speed", "hp", "physDef"],
+      "speedPriorityRank": 4,
+      "recommendedStatBuild": "5力（PVE） / 4力1敏（PVP抢物理一速）",
+      "signatureMechanics": "月刃二连点杀、月影摇光三飘面伤、月凝冰冻控制、随月相波动增伤",
+      "squadSynergyNotes": "2025-2026全能T0物理，五开难度PVE与PVP通吃，无需休息回合，配破血/弱点极顺手。"
+    },
+    {
+      "id": "dt",
+      "name": "大唐官府",
+      "race": "human",
+      "role": "physical",
+      "subRole": "极限单体点杀/四扫爆发",
+      "coreStats": ["physAtk", "speed", "hp", "physDef"],
+      "speedPriorityRank": 4,
+      "recommendedStatBuild": "5力 / 4力1敏（配合地府/方寸点杀）",
+      "signatureMechanics": "横扫千军三扫/经脉四扫爆发、翩鸿一击提速反击、杀气诀溅射、破釜沉舟群攻",
+      "squadSynergyNotes": "点杀地煞前排铁血/玄法与PVP清人利器，极度依赖三速辅助先手水清/推血保证50%以上血线横扫。"
+    },
+    {
+      "id": "hgs",
+      "name": "花果山",
+      "race": "immortal",
+      "role": "physical",
+      "subRole": "高上限追击物理/点面兼备",
+      "coreStats": ["physAtk", "speed", "hp", "physDef"],
+      "speedPriorityRank": 4,
+      "recommendedStatBuild": "5力 / 4力1敏",
+      "signatureMechanics": "当头一棒残血双倍、泼天乱棒群攻、神针撼海爆发、如意金箍棒多段追击",
+      "squadSynergyNotes": "暴击与追击上限极高，配合化生/地府与石破天惊器灵在长线PVE及PVP中压制力出众。"
+    },
+    {
+      "id": "st",
+      "name": "狮驼岭",
+      "race": "demon",
+      "role": "physical",
+      "subRole": "群体物理面伤/清宠推土机",
+      "coreStats": ["physAtk", "speed", "hp", "physDef"],
+      "speedPriorityRank": 4,
+      "recommendedStatBuild": "5力 / 4力1敏",
+      "signatureMechanics": "变身增伤、鹰击多目标爆发面伤、连环击单体爆发、象形控制、狮搏破防",
+      "squadSynergyNotes": "多狮驼或狮驼+法系面伤五开推日常/地煞极爽，需注意变身与休息回合节奏，依赖辅助保出手。"
+    },
+    {
+      "id": "mw",
+      "name": "魔王寨",
+      "race": "demon",
+      "role": "magic",
+      "subRole": "高法暴面伤/印记功能法系",
+      "coreStats": ["magicAtk", "hp", "physDef", "magicDef"],
+      "speedPriorityRank": 5,
+      "recommendedStatBuild": "5魔（主流龟速） / 4魔1体耐（抗压）",
+      "signatureMechanics": "飞砂走石高法暴面伤、三昧真火高暴单体、先祖印记召唤/守护、魔王降临法暴增益",
+      "squadSynergyNotes": "五开性价比最高法系之一，印记可在难度PVE分担伤害与补血，配合火舞苍穹器灵爆发极强。"
+    },
+    {
+      "id": "lg",
+      "name": "龙宫",
+      "race": "immortal",
+      "role": "magic",
+      "subRole": "稳健多秒面伤/法连守尸/解封辅助",
+      "coreStats": ["magicAtk", "hp", "physDef", "magicDef"],
+      "speedPriorityRank": 5,
+      "recommendedStatBuild": "5魔（龟速守尸）",
+      "signatureMechanics": "龙卷雨击最多秒7、龙腾稳定单秒、清心解封、逆鳞增伤、炸蓝龙吟",
+      "squadSynergyNotes": "最稳健的五开挂机与难度守尸法系，输出下限高，且附带清心与炸蓝战术价值。"
+    },
+    {
+      "id": "xly",
+      "name": "小雷音",
+      "race": "demon",
+      "role": "magic",
+      "subRole": "积珠爆发法系/忽视法防点面伤",
+      "coreStats": ["magicAtk", "hp", "physDef", "magicDef"],
+      "speedPriorityRank": 5,
+      "recommendedStatBuild": "5魔 / 4魔1敏（速推流）",
+      "signatureMechanics": "灵珠/魔珠蓄力、一念成佛群秒爆发、斩业火/一劫为魔单体高忽视点杀、问心护盾",
+      "squadSynergyNotes": "爆发节奏快、自带忽视法防，极适合69/89精锐勇武高星地煞快速清前排。"
+    },
+    {
+      "id": "xmh",
+      "name": "须弥海",
+      "race": "human",
+      "role": "magic",
+      "subRole": "须弥值蓄力爆发/点面全能人族法系",
+      "coreStats": ["magicAtk", "hp", "physDef", "magicDef"],
+      "speedPriorityRank": 5,
+      "recommendedStatBuild": "5魔（龟速爆发） / 4魔1耐",
+      "signatureMechanics": "积攒须弥值放大技能系数、扶摇直上/击水三千强力点杀与面伤、一梦天地/星鲲高额爆发与护盾",
+      "squadSynergyNotes": "2023上线后长期位居一线法系，兼顾清宠、点杀与面伤压制，高难PVE与PVP表现均极亮眼。"
+    }
+  ],
+  "nonMobileSectsReference": {
+    "note": "以下门派为《梦幻西游》电脑版（端游）特有，目前（2026年）尚未在《梦幻西游》手游实装。若用户提及需主动澄清，避免套用端游数值。",
+    "pcOnlySects": ["东海渊", "凌波城", "九黎城", "无底洞", "五庄观", "神木林", "天机城", "天宫", "女魃墓"]
+  }
+}

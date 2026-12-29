@@ -1,0 +1,65 @@
+name: Deploy Live Dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web-dashboard/**'
+      - 'src/dashboard/**'
+      - 'src/assets/squad-backdrops/**'
+      - 'src/components/stall-monitor/previewData.ts'
+      - 'src/shared/types.ts'
+      - 'src/index.css'
+      - 'vite.dashboard.config.ts'
+      - 'tailwind.config.cjs'
+      - 'postcss.config.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          sed -i 's|https://registry.npmmirror.com/|https://registry.npmjs.org/|g' package-lock.json
+          npm ci --registry=https://registry.npmjs.org
+
+      - name: Build GitHub Pages live dashboard
+        run: npm run build:pages
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

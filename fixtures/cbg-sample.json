@@ -1,0 +1,3026 @@
+{
+  "id": "snap_cbg_832_202612200001716",
+  "characterId": "char_cbg_832_202612200001716",
+  "capturedAt": "2026-12-26T05:04:10Z",
+  "sourceType": "cbg_direct",
+  "sourceUrl": "https://my.cbg.163.com/cgi/mweb/equip/832/202612200001716-832-SSQVRM7XQDOQ?app_share_from=share&from_shareid=2409150701728-FG5O0JGTO0PJSESV&share_price=546600&refer_sn=dfa2a0a0-00e3-11f2-bb67-efb38f1b9560&view_loc=link_weixin%7Ctag_key%3A%7B%22from_shareid%22%3A%222409150701728-FG5O0JGTO0PJSESV%22%7D&is_check_wx_login=0",
+  "basic": {
+    "name": "空白太黑",
+    "serverId": "832",
+    "serverName": "七区·佳人有约",
+    "ordersn": "202612200001716-832-SSQVRM7XQDOQ",
+    "cbgUrl": "https://my.cbg.163.com/cgi/mweb/equip/832/202612200001716-832-SSQVRM7XQDOQ",
+    "sect": "女儿村",
+    "race": "human",
+    "role": "seal",
+    "level": 89,
+    "bracket": 89,
+    "score": 47215,
+    "priceRmb": 5466,
+    "priceFen": 546600,
+    "gender": "女",
+    "highlightTags": [
+      "89级女儿村",
+      "总评分47215",
+      "人宠满修",
+      "罗汉金钟",
+      "愤怒腰带",
+      "90简易武器",
+      "水火不侵·两件",
+      "星盘:锁千秋"
+    ]
+  },
+  "currency": {
+    "silver": 73319379,
+    "gold": 697554,
+    "xianyu": 163,
+    "bangGong": 721,
+    "wuXun": 74918,
+    "jingYan": 171897250
+  },
+  "panel": {
+    "constitution": 94,
+    "magic": 92,
+    "strength": 91,
+    "endurance": 455,
+    "agility": 333,
+    "unassignedPoints": 0,
+    "hp": 4449,
+    "mp": 2277,
+    "physAtk": 776,
+    "physDef": 1818,
+    "magicAtk": 514,
+    "magicDef": 1305,
+    "speed": 1383,
+    "healPower": 214,
+    "sealHit": 1957,
+    "sealResist": 1800,
+    "physCrit": 0,
+    "magicCrit": 0,
+    "physCritResist": 0,
+    "magicCritResist": 0,
+    "anger": 150
+  },
+  "equipments": [
+    {
+      "id": "1cs11wkdCK0001",
+      "slot": "helmet",
+      "name": "魔女发冠",
+      "level": 70,
+      "score": 490,
+      "isSimple": false,
+      "hasAngry": false,
+      "specialEffects": [],
+      "stunts": [
+        "罗汉金钟"
+      ],
+      "baseStats": {
+        "物理防御": 74,
+        "魔法": 490
+      },
+      "meltStats": {
+        "物理防御": 4,
+        "魔法": 39
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "月亮石",
+          "level": 9,
+          "statName": "物理防御",
+          "statValue": 108
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "月亮石",
+          "level": 9,
+          "statName": "物理防御",
+          "statValue": 108
+        }
+      ],
+      "qiling": {
+        "setName": "水火不侵·两件",
+        "pieceCount": 2,
+        "level": 70,
+        "stats": {
+          "物理防御": 9,
+          "魔法": 98
+        },
+        "rawText": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      "durability": 91,
+      "equipped": true,
+      "rawDesc": "iType=3108, iPos=1, cProp=4:74|2:490, cExProp=4:4|2:39, Gem=3:9|3:9, ifail=0"
+    },
+    {
+      "id": "1ey11wUdma0005",
+      "slot": "necklace",
+      "name": "万里卷云",
+      "level": 80,
+      "score": 662,
+      "isSimple": false,
+      "hasAngry": false,
+      "specialEffects": [],
+      "stunts": [],
+      "baseStats": {
+        "法术伤害": 160,
+        "法术防御": 97
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "翡翠石",
+          "level": 11,
+          "statName": "法术防御",
+          "statValue": 88
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "翡翠石",
+          "level": 11,
+          "statName": "法术防御",
+          "statValue": 88
+        }
+      ],
+      "qiling": {
+        "setName": "刀枪不入·两件",
+        "pieceCount": 2,
+        "level": 80,
+        "stats": {
+          "法术伤害": 14,
+          "法术防御": 21
+        },
+        "rawText": "刀枪不入·两件: 增加自身等级*100%的物理防御(2件)"
+      },
+      "durability": 75,
+      "equipped": true,
+      "rawDesc": "iType=3209, iPos=2, cProp=5:160|6:97, cExProp=, Gem=5:11|5:11, ifail=1"
+    },
+    {
+      "id": "1fD11uM8WU0001",
+      "slot": "weapon",
+      "name": "乾坤",
+      "level": 90,
+      "score": 1278,
+      "isSimple": true,
+      "hasAngry": false,
+      "specialEffects": [
+        "简易"
+      ],
+      "stunts": [],
+      "baseStats": {
+        "物理伤害": 597,
+        "治疗强度": 198,
+        "法术伤害": 146
+      },
+      "greenStats": {
+        "耐力": 26
+      },
+      "meltStats": {
+        "物理伤害": -12,
+        "治疗强度": -4,
+        "法术伤害": 13,
+        "耐力": -1
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "红纹石",
+          "level": 12,
+          "statName": "封印命中",
+          "statValue": 72
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "红纹石",
+          "level": 12,
+          "statName": "封印命中",
+          "statValue": 72
+        }
+      ],
+      "qiling": {
+        "setName": "水火不侵·两件",
+        "pieceCount": 2,
+        "level": 90,
+        "stats": {
+          "治疗强度": 20,
+          "法术伤害": 9
+        },
+        "rawText": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      "durability": 91,
+      "equipped": true,
+      "rawDesc": "iType=1910, iPos=3, cProp=3:597|10:198|5:146, cExProp=3:-12|10:-4|5:13, Gem=7:12|7:12, ifail=3"
+    },
+    {
+      "id": "1eS11sQ7g7000F",
+      "slot": "armor",
+      "name": "七宝天衣",
+      "level": 80,
+      "score": 695,
+      "isSimple": false,
+      "hasAngry": false,
+      "specialEffects": [
+        "抵抗封印+1%"
+      ],
+      "stunts": [],
+      "baseStats": {
+        "气血": 419,
+        "物理防御": 141
+      },
+      "greenStats": {
+        "敏捷": 19,
+        "耐力": 16
+      },
+      "meltStats": {
+        "气血": 93,
+        "物理防御": 21,
+        "敏捷": 7,
+        "耐力": 10
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "月亮石",
+          "level": 11,
+          "statName": "物理防御",
+          "statValue": 132
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "翡翠石",
+          "level": 11,
+          "statName": "法术防御",
+          "statValue": 88
+        }
+      ],
+      "qiling": {
+        "setName": "水火不侵·两件",
+        "pieceCount": 2,
+        "level": 80,
+        "stats": {
+          "气血": 57,
+          "物理防御": 19
+        },
+        "rawText": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      "durability": 123,
+      "equipped": true,
+      "rawDesc": "iType=3409, iPos=4, cProp=1:419|4:141, cExProp=1:93|4:21, Gem=3:11|5:11, ifail=3"
+    },
+    {
+      "id": "1ey11wZuGk0000",
+      "slot": "belt",
+      "name": "兽王腰带",
+      "level": 70,
+      "score": 562,
+      "isSimple": false,
+      "hasAngry": true,
+      "specialEffects": [
+        "愤怒"
+      ],
+      "stunts": [],
+      "baseStats": {
+        "气血": 553,
+        "物理防御": 45
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "黑宝石",
+          "level": 9,
+          "statName": "速度",
+          "statValue": 72
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "黑宝石",
+          "level": 9,
+          "statName": "速度",
+          "statValue": 72
+        }
+      ],
+      "qiling": {
+        "setName": "刀枪不入·两件",
+        "pieceCount": 2,
+        "level": 70,
+        "stats": {
+          "气血": 106,
+          "物理防御": 7
+        },
+        "rawText": "刀枪不入·两件: 增加自身等级*100%的物理防御(2件)"
+      },
+      "durability": 399,
+      "equipped": true,
+      "rawDesc": "iType=3508, iPos=5, cProp=1:553|4:45, cExProp=, Gem=6:9|6:9, ifail=0"
+    },
+    {
+      "id": "1ew11tg5s70008",
+      "slot": "boots",
+      "name": "万里追云履",
+      "level": 80,
+      "score": 563,
+      "isSimple": false,
+      "hasAngry": false,
+      "specialEffects": [],
+      "stunts": [],
+      "baseStats": {
+        "速度": 85,
+        "法术防御": 81
+      },
+      "meltStats": {
+        "速度": 15,
+        "法术防御": 14
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": "黑宝石",
+          "level": 11,
+          "statName": "速度",
+          "statValue": 88
+        },
+        {
+          "slotIndex": 2,
+          "gemType": "黑宝石",
+          "level": 11,
+          "statName": "速度",
+          "statValue": 88
+        }
+      ],
+      "qiling": {
+        "setName": "风起雷涌·两件",
+        "pieceCount": 2,
+        "level": 80,
+        "stats": {
+          "速度": 13,
+          "法术防御": 13
+        },
+        "rawText": "风起雷涌·两件: 增加自身等级*50%的物理伤害(2件)"
+      },
+      "durability": 46,
+      "equipped": true,
+      "rawDesc": "iType=3609, iPos=6, cProp=7:85|6:81, cExProp=7:15|6:14, Gem=6:11|6:11, ifail=3"
+    },
+    {
+      "id": "1fD11uAvkI0000",
+      "slot": "belt",
+      "name": "圣王坠",
+      "level": 80,
+      "score": 454,
+      "isSimple": false,
+      "hasAngry": false,
+      "specialEffects": [
+        "法术连击+2%"
+      ],
+      "stunts": [
+        "破血狂攻"
+      ],
+      "baseStats": {
+        "气血": 697,
+        "物理防御": 58
+      },
+      "meltStats": {
+        "气血": 48,
+        "物理防御": 6
+      },
+      "gems": [
+        {
+          "slotIndex": 1,
+          "gemType": null,
+          "level": 0
+        },
+        {
+          "slotIndex": 2,
+          "gemType": null,
+          "level": 0
+        }
+      ],
+      "durability": 84,
+      "equipped": false,
+      "rawDesc": "iType=3509, iPos=5, cProp=1:697|4:58, cExProp=1:48|4:6, Gem=, ifail=2"
+    }
+  ],
+  "qiling": {
+    "activeSetName": "水火不侵·两件",
+    "activePieceCount": 2,
+    "pieces": [
+      {
+        "slot": "helmet",
+        "name": "魔女发冠·器灵",
+        "setName": "水火不侵·两件",
+        "level": 70,
+        "stats": {
+          "物理防御": 9,
+          "魔法": 98
+        },
+        "equipped": true,
+        "rawDesc": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      {
+        "slot": "necklace",
+        "name": "万里卷云·器灵",
+        "setName": "刀枪不入·两件",
+        "level": 80,
+        "stats": {
+          "法术伤害": 14,
+          "法术防御": 21
+        },
+        "equipped": true,
+        "rawDesc": "刀枪不入·两件: 增加自身等级*100%的物理防御(2件)"
+      },
+      {
+        "slot": "weapon",
+        "name": "乾坤·器灵",
+        "setName": "水火不侵·两件",
+        "level": 90,
+        "stats": {
+          "治疗强度": 20,
+          "法术伤害": 9
+        },
+        "equipped": true,
+        "rawDesc": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      {
+        "slot": "armor",
+        "name": "七宝天衣·器灵",
+        "setName": "水火不侵·两件",
+        "level": 80,
+        "stats": {
+          "气血": 57,
+          "物理防御": 19
+        },
+        "equipped": true,
+        "rawDesc": "水火不侵·两件: 增加自身等级*100%的法术防御(2件)"
+      },
+      {
+        "slot": "belt",
+        "name": "兽王腰带·器灵",
+        "setName": "刀枪不入·两件",
+        "level": 70,
+        "stats": {
+          "气血": 106,
+          "物理防御": 7
+        },
+        "equipped": true,
+        "rawDesc": "刀枪不入·两件: 增加自身等级*100%的物理防御(2件)"
+      },
+      {
+        "slot": "boots",
+        "name": "万里追云履·器灵",
+        "setName": "风起雷涌·两件",
+        "level": 80,
+        "stats": {
+          "速度": 13,
+          "法术防御": 13
+        },
+        "equipped": true,
+        "rawDesc": "风起雷涌·两件: 增加自身等级*50%的物理伤害(2件)"
+      }
+    ]
+  },
+  "starChart": {
+    "activeSkillName": "锁千秋",
+    "activeSkillEffect": "概率命中敌方单体并强制其技能攻击的首目标为自身，同时减免自身受到的伤害结果，持续1回合，使用后冷却8回合。",
+    "xingyins": [
+      {
+        "id": "1ew11uAXks0006",
+        "name": "环蛇印",
+        "shape": "round",
+        "slot": "环蛇",
+        "level": 85,
+        "quality": "珍品",
+        "mainStat": {
+          "name": "封印命中",
+          "value": 23
+        },
+        "extraStats": [
+          {
+            "name": "抵抗封印",
+            "value": 10
+          },
+          {
+            "name": "速度",
+            "value": 8
+          }
+        ],
+        "score": 111,
+        "equipped": true,
+        "rawDesc": "iType=43707, iPos=476, cProp=8:23, cAddProp=9:10|7:8, iLast=55"
+      },
+      {
+        "id": "1ey11wlhLn0000",
+        "name": "卧虎印",
+        "shape": "round",
+        "slot": "卧虎",
+        "level": 85,
+        "quality": "珍品",
+        "mainStat": {
+          "name": "法术防御",
+          "value": 23
+        },
+        "extraStats": [
+          {
+            "name": "法术防御",
+            "value": 13
+          },
+          {
+            "name": "物理防御",
+            "value": 17
+          }
+        ],
+        "score": 114,
+        "equipped": true,
+        "rawDesc": "iType=43709, iPos=478, cProp=6:23, cAddProp=6:13|4:17, iLast=54"
+      },
+      {
+        "id": "1ew11uJlv90000",
+        "name": "游龙印",
+        "shape": "square",
+        "slot": "游龙",
+        "level": 85,
+        "quality": "珍品",
+        "mainStat": {
+          "name": "物理防御",
+          "value": 22
+        },
+        "extraStats": [
+          {
+            "name": "速度",
+            "value": 10
+          },
+          {
+            "name": "速度",
+            "value": 11
+          }
+        ],
+        "score": 114,
+        "equipped": true,
+        "rawDesc": "iType=43710, iPos=479, cProp=4:22, cAddProp=7:10|7:11, iLast=381"
+      },
+      {
+        "id": "1ey11wFY7V0000",
+        "name": "斗牛印",
+        "shape": "round",
+        "slot": "斗牛",
+        "level": 85,
+        "quality": "珍品",
+        "mainStat": {
+          "name": "法术防御",
+          "value": 23
+        },
+        "extraStats": [
+          {
+            "name": "法术防御",
+            "value": 10
+          },
+          {
+            "name": "物理抵抗",
+            "value": 24
+          }
+        ],
+        "score": 110,
+        "equipped": true,
+        "rawDesc": "iType=43711, iPos=480, cProp=6:23, cAddProp=6:10|24:24, iLast=98"
+      }
+    ]
+  },
+  "lunhui": [
+    {
+      "id": "1ey11xZV5Q0003",
+      "name": "冲冠令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "头部器灵物理防御(%)": 60.3,
+        "物理防御": 7
+      },
+      "affixes": [
+        "套装:开洞天",
+        "通灵:6.45%"
+      ],
+      "effect": "通灵：战斗开始时，有6.45%概率增加一次召唤灵召唤次数，每过10回合额外判定1次，全场最多增加2次",
+      "score": 78,
+      "equipped": true,
+      "rawDesc": "iType=43807, iPos=832, iSeason=1, iSuit=1, cPercentProp=4:67, cAddProp=4:700, cValEffect=95:43"
+    },
+    {
+      "id": "1ey11xZV7g0000",
+      "name": "万法令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "项链器灵法术防御(%)": 79.2
+      },
+      "affixes": [
+        "套装:承天命",
+        "乘风:1.2%"
+      ],
+      "effect": "乘风：自身有门派法术增益状态时，提高1.2%伤害结果",
+      "score": 88,
+      "equipped": true,
+      "rawDesc": "iType=43808, iPos=833, iSeason=1, iSuit=2, cPercentProp=6:88, cAddProp=, cValEffect=112:60"
+    },
+    {
+      "id": "1ey11xYno40003",
+      "name": "衍兵令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "武器器灵物理伤害(%)": 37.8,
+        "物理伤害结果": 11
+      },
+      "affixes": [
+        "套装:显神通",
+        "御人:1.64%"
+      ],
+      "effect": "御人：受到来自人物造型中人族角色的伤害结果和封印命中降低1.64%",
+      "score": 69,
+      "equipped": true,
+      "rawDesc": "iType=43809, iPos=834, iSeason=1, iSuit=3, cPercentProp=3:42, cAddProp=38:1100, cValEffect=109:41"
+    },
+    {
+      "id": "1ey11xZV7N0002",
+      "name": "镇甲令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "衣服器灵物理防御(%)": 47.7,
+        "法伤结果减免": 17
+      },
+      "affixes": [
+        "套装:取西经",
+        "造极:6.2%"
+      ],
+      "effect": "造极：水火不侵、刀枪不入器灵套装附加的数值提高6.2%",
+      "score": 87,
+      "equipped": true,
+      "rawDesc": "iType=43810, iPos=835, iSeason=1, iSuit=4, cPercentProp=4:53, cAddProp=37:1700, cValEffect=123:62"
+    },
+    {
+      "id": "1ey11xYnnx0004",
+      "name": "归元令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "腰带器灵物理防御(%)": 40.5,
+        "物暴结果减免": 59
+      },
+      "affixes": [
+        "套装:开洞天",
+        "辟邪:6.9%"
+      ],
+      "effect": "辟邪：被附加可净化的非封印减益状态时，有6.9%概率规避",
+      "score": 74,
+      "equipped": true,
+      "rawDesc": "iType=43811, iPos=836, iSeason=1, iSuit=1, cPercentProp=4:45, cAddProp=42:5900, cValEffect=96:46"
+    },
+    {
+      "id": "1ey11xZV7C0000",
+      "name": "追风令",
+      "level": 85,
+      "grade": "珍品",
+      "mainStats": {
+        "鞋子器灵法术防御(%)": 41.4,
+        "法伤结果减免": 10
+      },
+      "affixes": [
+        "套装:承天命",
+        "丹心:17.4%"
+      ],
+      "effect": "丹心：战斗开始时，有17.4%概率增加一次三级药使用次数，每过10回合额外判定1次，全场最多增加3次",
+      "score": 92,
+      "equipped": true,
+      "rawDesc": "iType=43812, iPos=837, iSeason=1, iSuit=2, cPercentProp=6:46, cAddProp=37:1000, cValEffect=94:87"
+    }
+  ],
+  "fabao": [
+    {
+      "id": "8103",
+      "name": "混元伞",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "额外化解并反弹0.8%-2%受到的法术伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "额外化解并反弹0.8%-2%受到的法术伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "额外化解并反弹0.8%-2%受到的法术伤害"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "如果使用者在混元伞持续时间被攻击倒地，攻击者损失其10%最大生命的气血，不超过攻击者等级*10",
+      "equipped": false
+    },
+    {
+      "id": "8127",
+      "name": "琉璃罩",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "护盾持续期间降低己方人物单位受到物理伤害结果1.2～3%"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 40,
+          "desc": "护盾持续期间降低己方人物单位受到法术伤害结果1.2～3%"
+        }
+      ],
+      "sixiang": "none",
+      "equipped": false
+    },
+    {
+      "id": "8122",
+      "name": "清心咒",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "当回合降低目标2%～5%受到的法术伤害结果"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "当回合降低目标2%～5%受到的法术伤害结果"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "当回合降低目标2%～5%受到的法术伤害结果"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "清心咒发挥效果后，10%几率将解除的负面法宝状态转移到随机敌方人物身上",
+      "equipped": false
+    },
+    {
+      "id": "8003",
+      "name": "碧玉葫芦",
+      "category": "passive",
+      "level": 8,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加角色等级的4%-10%治疗强度"
+        }
+      ],
+      "sixiang": "none",
+      "equipped": false
+    },
+    {
+      "id": "8012",
+      "name": "安魂咒",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "自身受到的法术伤害结果额外降低0.8%～2%"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "自身受到的物理伤害结果额外降低0.8%～2%"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 60,
+          "desc": "自身受到的法术伤害结果额外降低0.8%～2%"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "玩家战斗中，增加2%法术抗暴",
+      "equipped": false
+    },
+    {
+      "id": "8006",
+      "name": "附灵玉",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%-15%法术伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%-15%法术伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%-15%法术伤害"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "增加人物1%法术暴击率",
+      "equipped": false
+    },
+    {
+      "id": "8112",
+      "name": "捆仙绳",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "额外降低目标0.4%-1%速度"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "持续回合中，降低目标0.8%-2%物理和法术伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "持续回合中，降低目标0.8%-2%物理和法术伤害"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "降低捆仙绳效果被七宝玲珑灯解除的概率10%",
+      "equipped": false
+    },
+    {
+      "id": "8001",
+      "name": "金甲仙衣",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加2%-5%伤害抵挡比例"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加2%-5%伤害抵挡比例"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "减少自身等级的12%-30%点受到的物理伤害结果"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "触发法宝效果后临时提升角色10%物理防御，持续2回合",
+      "equipped": true
+    },
+    {
+      "id": "8125",
+      "name": "落雨金钱",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "额外增加自身等级*0.1～0.25的法术伤害结果"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 40,
+          "desc": "额外增加自身等级*0.1～0.25的法术伤害结果"
+        }
+      ],
+      "sixiang": "none",
+      "equipped": false
+    },
+    {
+      "id": "8011",
+      "name": "七宝玲珑灯",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加七宝玲珑灯1.2%-3%触发几率"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加七宝玲珑灯1.2%-3%触发几率"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加七宝玲珑灯1.2%-3%触发几率"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "七宝玲珑灯发挥效果后，10%几率额外解除一个己方单位的负面法宝状态",
+      "equipped": false
+    },
+    {
+      "id": "8009",
+      "name": "神行飞剑",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "增加召唤灵法术伤害*0.4%-1%的速度"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 40,
+          "desc": "增加召唤灵法术伤害*0.4%-1%的速度"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "增加召唤灵法术伤害*0.4%-1%的速度"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "即使不佩戴，也可发挥基础效果的50%",
+      "equipped": false
+    },
+    {
+      "id": "8002",
+      "name": "降魔斗篷",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 60,
+          "desc": "减少自身等级的12%-30%点受到的法术伤害结果"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "减少自身等级的12%-30%点受到的法术伤害结果"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "减少自身等级的12%-30%点受到的法术伤害结果"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "佩戴者的召唤灵也受降魔斗篷庇护，召唤灵被降魔斗篷保护的几率为主人的1/4",
+      "equipped": true
+    },
+    {
+      "id": "8107",
+      "name": "乾坤玄火塔",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "每回合额外随机增加1-4点愤怒"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "提升4%-10%自身受伤带来的愤怒"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "每回合额外随机增加1-4点愤怒"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "增加乾坤玄火塔1回合持续时间",
+      "equipped": false
+    },
+    {
+      "id": "8116",
+      "name": "番天印",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "降低被番天印命中的目标0.8%-2%物法防御"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加3.2%-8%番天印的命中几率"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "降低被番天印命中的目标0.8%-2%物法防御"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "降低番天印效果被七宝玲珑灯解除的概率10%",
+      "equipped": false
+    },
+    {
+      "id": "8119",
+      "name": "神木面具",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "对变身克制单位增/减2%-5%伤害结果，持续2回合"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "对变身克制单位增/减2%-5%伤害结果，持续2回合"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "变身卡的属性和效果提升6%-15%，持续5回合"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "变身后5回合内，自身变身卡对敌方的克制效果提升200%",
+      "equipped": false
+    },
+    {
+      "id": "8008",
+      "name": "盘龙壁",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加召唤灵等级的8%-20%法术防御"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "增加召唤灵等级的8%-20%法术防御"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加召唤灵等级的8%-20%法术防御"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "即使不佩戴，也可发挥基础效果的50%",
+      "equipped": false
+    },
+    {
+      "id": "8106",
+      "name": "苍白纸人",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "额外降低自身1.6%-4%受到的法术伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "额外降低自身1.6%-4%受到的物理伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "额外降低自身1.6%-4%受到的法术伤害"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "苍白纸人持续期间，每回合结束时，如果使用者的气血低于30%，则回复20%最大生命值的治疗量",
+      "equipped": false
+    },
+    {
+      "id": "8005",
+      "name": "风袋",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "提升镶嵌的黑宝石1.2%-3%的速度"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "提升镶嵌的黑宝石1.2%-3%的速度"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "提升镶嵌的黑宝石1.2%-3%的速度"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "进入战斗临时提升角色5%速度，持续3回合",
+      "equipped": true
+    },
+    {
+      "id": "8015",
+      "name": "两仪·灵鼓",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "生效汇灵盏和九黎战鼓阴属性12%-30%"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "生效汇灵盏和九黎战鼓阴属性12%-30%"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "生效汇灵盏和九黎战鼓阴属性12%-30%"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "提升召唤灵1%的物理和法术暴击概率",
+      "equipped": false
+    },
+    {
+      "id": "8108",
+      "name": "无尘扇",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "降低4%-10%目标受伤带来的愤怒"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "降低4%-10%目标受伤带来的愤怒"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "每回合额外随机降低目标1-4点愤怒"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "降低无尘扇效果被七宝玲珑灯解除的概率10%",
+      "equipped": false
+    },
+    {
+      "id": "8124",
+      "name": "招魂幡",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "复活回复的气血比例增加4%～10%"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "复活回复的气血比例增加4%～10%"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "复活回复的气血比例增加4%～10%"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "复活目标后，提高目标10%法术伤害结果，持续1回合",
+      "equipped": false
+    },
+    {
+      "id": "8105",
+      "name": "无魂傀儡",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加1.2%-3%目标被混乱的几率"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "持续回合中，降低目标0.8%-2%物理和法术伤害结果"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加1.2%-3%目标被混乱的几率"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "增加无魂傀儡1回合持续时间",
+      "equipped": false
+    },
+    {
+      "id": "8120",
+      "name": "暴雨梨花",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加自身武器物理伤害*3.4%~8.5%的伤害结果"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加自身等级*24%～60%的伤害结果"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "增加自身等级*24%～60%的伤害结果"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "本回合降低其6%的法术防御",
+      "equipped": false
+    },
+    {
+      "id": "8010",
+      "name": "汇灵盏",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加召唤灵等级的8%-20%法术伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加召唤灵等级的8%-20%法术伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加召唤灵等级的8%-20%法术伤害"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "提升召唤灵2%法术伤害结果",
+      "equipped": true
+    },
+    {
+      "id": "8121",
+      "name": "通灵号",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加法宝召唤我方助力1.8%-4.5%的防御"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加法宝召唤我方助力1.8%-4.5%的防御"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加法宝召唤我方助力1.8%-4.5%的防御"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "增加召唤我方助力10%的物理防御",
+      "equipped": false
+    },
+    {
+      "id": "8118",
+      "name": "惊魂铃",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "提升0.4%-1%吓跑召唤灵的几率"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "提升0.4%-1%吓跑召唤灵的几率"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "提升0.4%-1%吓跑召唤灵的几率"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "增加吓跑敌方气血虚弱召唤灵的几率。目标召唤灵剩余气血越低，吓跑几率越高，最高提升6%",
+      "equipped": false
+    },
+    {
+      "id": "8004",
+      "name": "飞剑",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 60,
+          "desc": "增加角色等级的6%-15%物理伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加角色等级的8%-20%物理伤害结果"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加角色等级的8%-20%物理伤害结果"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "提升2级法宝等级",
+      "equipped": false
+    },
+    {
+      "id": "8013",
+      "name": "玄武甲",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加角色等级的6%-15%点物理防御"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%-15%点物理防御"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%-15%点物理防御"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "增加自身等级*0.4点物理抵抗",
+      "equipped": false
+    },
+    {
+      "id": "8014",
+      "name": "朱雀盾",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加角色等级的6%-15%点法术防御"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 60,
+          "desc": "增加角色等级的8%-20%点法术伤害结果减免"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加角色等级的8%-20%点法术伤害结果减免"
+        }
+      ],
+      "sixiang": "shaoyang",
+      "sixiangEffect": "降低来自非人物单位6%法术伤害结果",
+      "equipped": true
+    },
+    {
+      "id": "8109",
+      "name": "无量经",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "提升角色等级的4%～10%物理法术伤害结果"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "提升角色等级的4%～10%物理法术伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "提升角色等级的4%～10%物理法术伤害"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "忽视目标2%物理和法术防御",
+      "equipped": false
+    },
+    {
+      "id": "8007",
+      "name": "九黎战鼓",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "增加召唤灵等级的8%-20%物理伤害"
+        },
+        {
+          "index": 2,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加召唤灵等级的8%-20%物理伤害"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 100,
+          "desc": "增加召唤灵等级的8%-20%物理伤害"
+        }
+      ],
+      "sixiang": "taiyin",
+      "sixiangEffect": "增加召唤灵2%物理暴击率",
+      "equipped": false
+    },
+    {
+      "id": "8123",
+      "name": "醒神笔",
+      "category": "active",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yin",
+          "valuePercent": 80,
+          "desc": "解除状态超过1个时，恢复自身等级*48%～120%的气血"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "解除状态超过1个时，恢复自身等级*24%～60%的魔法"
+        },
+        {
+          "index": 3,
+          "polarity": "yin",
+          "valuePercent": 60,
+          "desc": "解除状态超过1个时，恢复自身等级*48%～120%的气血"
+        }
+      ],
+      "sixiang": "shaoyin",
+      "sixiangEffect": "醒神笔发挥效果后，有50%概率返还2点灵力",
+      "equipped": false
+    },
+    {
+      "id": "8203",
+      "name": "沁香花藤",
+      "category": "passive",
+      "level": 10,
+      "maxLevel": 10,
+      "orbs": [
+        {
+          "index": 1,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%～15%点速度"
+        },
+        {
+          "index": 2,
+          "polarity": "yang",
+          "valuePercent": 100,
+          "desc": "增加角色等级的6%～15%点速度"
+        },
+        {
+          "index": 3,
+          "polarity": "yang",
+          "valuePercent": 80,
+          "desc": "增加角色等级的6%～15%点速度"
+        }
+      ],
+      "sixiang": "taiyang",
+      "sixiangEffect": "沁香花藤命中时造成等级*6/12/18的固定伤害",
+      "equipped": true
+    }
+  ],
+  "pets": [
+    {
+      "id": "1ey21xg4WH0000",
+      "name": "迟不得",
+      "species": "迟不得",
+      "level": 4,
+      "score": 1587,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 686,
+        "mp": 99,
+        "physAtk": 66,
+        "physDef": 83,
+        "magicAtk": 32,
+        "magicDef": 50,
+        "speed": 79
+      },
+      "aptitudes": {
+        "attack": 930,
+        "defense": 1015,
+        "hp": 4860,
+        "magic": 1564,
+        "speed": 1398,
+        "growth": 1.138
+      },
+      "skills": [
+        {
+          "name": "强壮",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级火属性吸收",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级幸运",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "隐身",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=2132, life=8000, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1fD21tj0S80001",
+      "name": "小恶魔泡泡",
+      "species": "小恶魔泡泡",
+      "level": 99,
+      "score": 3460,
+      "isSpecial": true,
+      "inferredRole": "starter_phys",
+      "stats": {
+        "hp": 2910,
+        "mp": 1069,
+        "physAtk": 1557,
+        "physDef": 774,
+        "magicAtk": 449,
+        "magicDef": 653,
+        "speed": 506
+      },
+      "aptitudes": {
+        "attack": 1350,
+        "defense": 1280,
+        "hp": 4000,
+        "magic": 1900,
+        "speed": 1280,
+        "growth": 1.1
+      },
+      "skills": [
+        {
+          "name": "乘胜追击",
+          "isAdvanced": true,
+          "isSpecial": true,
+          "isBound": false
+        },
+        {
+          "name": "高级偷袭",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级必杀",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级吸血",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级法术波动",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [
+        {
+          "name": "阴伤",
+          "tier": "low",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "血债偿",
+          "tier": "high",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "连环",
+          "tier": "low",
+          "level": 1,
+          "maxLevel": 5
+        }
+      ],
+      "exclusiveNeidan": {
+        "name": "追魂影",
+        "level": 1
+      },
+      "equipments": [
+        {
+          "slot": "bracer",
+          "name": "嵌金宝腕",
+          "level": 85,
+          "stats": {
+            "物理伤害": 20,
+            "体质": 4,
+            "魔力": 4
+          },
+          "rawDesc": "星石:10级长虹星石(物理伤害+79,耐力+3/敏捷+4/力量+3)"
+        },
+        {
+          "slot": "armor",
+          "name": "嵌金宝甲",
+          "level": 85,
+          "stats": {
+            "气血": 34,
+            "力量": 6
+          },
+          "setSkill": "蟠桃童子",
+          "rawDesc": "星石:10级清凝星石(气血+158,体质+3/力量+4/体质+3,套装:受到伤害结果-1%)"
+        },
+        {
+          "slot": "collar",
+          "name": "镶金宝环",
+          "level": 85,
+          "stats": {
+            "气血": 31,
+            "力量": 3
+          },
+          "setSkill": "芙蓉仙子",
+          "rawDesc": "星石:10级清凝星石(气血+158,力量+4/力量+4/体质+4,套装:物理伤害结果+1%)"
+        }
+      ],
+      "ornaments": [],
+      "rawDesc": "iType=6112, life=6584, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1fD21tinB50002",
+      "name": "小惊奇泡泡",
+      "species": "小惊奇泡泡",
+      "level": 99,
+      "score": 3150,
+      "isSpecial": true,
+      "inferredRole": "starter_magic",
+      "stats": {
+        "hp": 2921,
+        "mp": 4005,
+        "physAtk": 523,
+        "physDef": 793,
+        "magicAtk": 1324,
+        "magicDef": 855,
+        "speed": 520
+      },
+      "aptitudes": {
+        "attack": 1250,
+        "defense": 1300,
+        "hp": 4200,
+        "magic": 2200,
+        "speed": 1300,
+        "growth": 1.12
+      },
+      "skills": [
+        {
+          "name": "震撼凝视",
+          "isAdvanced": false,
+          "isSpecial": true,
+          "isBound": false
+        },
+        {
+          "name": "高级法术波动",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级魔之心",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "法术连击",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "法术暴击",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [
+        {
+          "name": "轮回破",
+          "tier": "high",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "静岳",
+          "tier": "low",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "灵光",
+          "tier": "low",
+          "level": 2,
+          "maxLevel": 5
+        }
+      ],
+      "exclusiveNeidan": {
+        "name": "惊叹调",
+        "level": 1
+      },
+      "equipments": [
+        {
+          "slot": "bracer",
+          "name": "琉璃护腕",
+          "level": 65,
+          "stats": {
+            "法术伤害": 14
+          },
+          "setSkill": "巡游童子",
+          "rawDesc": "星石:10级碧波星石(法术伤害+59,魔力+2/耐力+3/魔力+2,套装:法术伤害结果+1%)"
+        },
+        {
+          "slot": "armor",
+          "name": "嵌金宝甲",
+          "level": 85,
+          "stats": {
+            "物理防御": 7,
+            "魔力": 5
+          },
+          "rawDesc": "星石:10级清凝星石(气血+158,体质+4/魔力+3/魔力+2,套装:法术伤害结果+1%)"
+        },
+        {
+          "slot": "collar",
+          "name": "琉璃环",
+          "level": 65,
+          "stats": {
+            "速度": 10
+          },
+          "setSkill": "蝴蝶仙子",
+          "rawDesc": "星石:10级清凝星石(气血+158,魔力+4/敏捷+2/魔力+2,套装:法术伤害结果+1%)"
+        }
+      ],
+      "ornaments": [],
+      "ornamentSetEffect": "统御技能:不屈",
+      "rawDesc": "iType=6117, life=2646, mount_skill_id=703, iBound=0"
+    },
+    {
+      "id": "1fD21u6ZeO0000",
+      "name": "大海龟",
+      "species": "大海龟",
+      "level": 99,
+      "score": 2878,
+      "isSpecial": false,
+      "inferredRole": "turtle_revive",
+      "stats": {
+        "hp": 7657,
+        "mp": 1026,
+        "physAtk": 388,
+        "physDef": 855,
+        "magicAtk": 509,
+        "magicDef": 588,
+        "speed": 346
+      },
+      "aptitudes": {
+        "attack": 756,
+        "defense": 1323,
+        "hp": 4252,
+        "magic": 2016,
+        "speed": 630,
+        "growth": 1
+      },
+      "skills": [
+        {
+          "name": "高级招架",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级防御",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级神佑复生",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级强壮",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级隐身",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [
+        {
+          "name": "御法",
+          "tier": "low",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "了然",
+          "tier": "low",
+          "level": 2,
+          "maxLevel": 5
+        },
+        {
+          "name": "护佑",
+          "tier": "low",
+          "level": 1,
+          "maxLevel": 5
+        },
+        {
+          "name": "御初尘",
+          "tier": "high",
+          "level": 1,
+          "maxLevel": 5
+        }
+      ],
+      "exclusiveNeidan": {
+        "name": "龟甲胄",
+        "level": 1
+      },
+      "equipments": [
+        {
+          "slot": "bracer",
+          "name": "琉璃护腕",
+          "level": 65,
+          "stats": {
+            "法术伤害": 9
+          },
+          "setSkill": "大海龟",
+          "rawDesc": "星石:10级碧波星石(法术伤害+59,体质+2/魔力+3/体质+3,套装:受到伤害结果-1%)"
+        },
+        {
+          "slot": "armor",
+          "name": "琉璃罩甲",
+          "level": 65,
+          "stats": {
+            "法术防御": 13
+          },
+          "setSkill": "大海龟",
+          "rawDesc": "星石:10级清凝星石(气血+158,力量+3/耐力+2/耐力+2,套装:受到物伤结果-2%)"
+        },
+        {
+          "slot": "collar",
+          "name": "琉璃环",
+          "level": 65,
+          "stats": {
+            "气血": 37
+          },
+          "setSkill": "大海龟",
+          "rawDesc": "星石:10级清凝星石(气血+158,力量+3/体质+3/体质+2,套装:受到伤害结果-1%)"
+        }
+      ],
+      "ornaments": [],
+      "ornamentSetEffect": "统御技能:共患",
+      "rawDesc": "iType=2096, life=5380, mount_skill_id=701, iBound=0"
+    },
+    {
+      "id": "1dd21tKhmR0000",
+      "name": "瞪你咋的",
+      "species": "惊奇泡泡",
+      "level": 99,
+      "score": 4416,
+      "isSpecial": true,
+      "inferredRole": "starter_magic",
+      "stats": {
+        "hp": 3483,
+        "mp": 5012,
+        "physAtk": 655,
+        "physDef": 883,
+        "magicAtk": 1731,
+        "magicDef": 1079,
+        "speed": 637
+      },
+      "aptitudes": {
+        "attack": 1550,
+        "defense": 1460,
+        "hp": 5400,
+        "magic": 2900,
+        "speed": 1460,
+        "growth": 1.3
+      },
+      "skills": [
+        {
+          "name": "震撼凝视",
+          "isAdvanced": false,
+          "isSpecial": true,
+          "isBound": false
+        },
+        {
+          "name": "高级法术波动",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级魔之心",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级神佑复生",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级法术连击",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级法术暴击",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "惊奇·夸夸",
+          "isAdvanced": true,
+          "isSpecial": true,
+          "isBound": false
+        }
+      ],
+      "neidan": [
+        {
+          "name": "通灵法",
+          "tier": "high",
+          "level": 5,
+          "maxLevel": 5
+        },
+        {
+          "name": "灵身",
+          "tier": "low",
+          "level": 5,
+          "maxLevel": 5,
+          "resonant": true
+        },
+        {
+          "name": "静岳",
+          "tier": "low",
+          "level": 5,
+          "maxLevel": 5
+        },
+        {
+          "name": "矫健",
+          "tier": "low",
+          "level": 5,
+          "maxLevel": 5
+        },
+        {
+          "name": "灵光",
+          "tier": "low",
+          "level": 5,
+          "maxLevel": 5
+        }
+      ],
+      "exclusiveNeidan": {
+        "name": "惊叹调",
+        "level": 5
+      },
+      "equipments": [
+        {
+          "slot": "bracer",
+          "name": "嵌金宝腕",
+          "level": 85,
+          "stats": {
+            "法术伤害": 15,
+            "魔力": 7
+          },
+          "rawDesc": "星石:10级碧波星石(法术伤害+59,魔力+3/魔力+2/敏捷+3,套装:法术伤害结果+1%)"
+        },
+        {
+          "slot": "armor",
+          "name": "嵌金宝甲",
+          "level": 85,
+          "stats": {
+            "法术防御": 20,
+            "魔力": 7
+          },
+          "rawDesc": "星石:10级清凝星石(气血+158,魔力+3/力量+4/魔力+3,套装:法术伤害结果+1%)"
+        },
+        {
+          "slot": "collar",
+          "name": "镶金宝环",
+          "level": 85,
+          "stats": {
+            "气血": 80,
+            "敏捷": 4,
+            "魔力": 3
+          },
+          "rawDesc": "星石:10级天羽星石(速度+39,力量+3/魔力+2/力量+4,套装:物理伤害结果+1%)"
+        }
+      ],
+      "ornaments": [],
+      "ornamentSetEffect": "统御技能:不屈",
+      "rawDesc": "iType=6116, life=999999, mount_skill_id=703, iBound=0"
+    },
+    {
+      "id": "1ey21xg4Vv0000",
+      "name": "凤凰仙子",
+      "species": "凤凰仙子",
+      "level": 2,
+      "score": 1696,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 627,
+        "mp": 155,
+        "physAtk": 67,
+        "physDef": 61,
+        "magicAtk": 44,
+        "magicDef": 56,
+        "speed": 53
+      },
+      "aptitudes": {
+        "attack": 1130,
+        "defense": 971,
+        "hp": 4682,
+        "magic": 1500,
+        "speed": 1058,
+        "growth": 1.187
+      },
+      "skills": [
+        {
+          "name": "强壮",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级火属性吸收",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级感知",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "地狱烈火",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=5002, life=7600, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1ey21xg4Y20000",
+      "name": "芙蓉仙子",
+      "species": "芙蓉仙子",
+      "level": 1,
+      "score": 2331,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 645,
+        "mp": 135,
+        "physAtk": 28,
+        "physDef": 82,
+        "magicAtk": 37,
+        "magicDef": 48,
+        "speed": 58
+      },
+      "aptitudes": {
+        "attack": 1284,
+        "defense": 853,
+        "hp": 4764,
+        "magic": 1865,
+        "speed": 1342,
+        "growth": 1.246
+      },
+      "skills": [
+        {
+          "name": "高级防御",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级幸运",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级突进",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "驱鬼",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级固法",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "剑荡四方",
+          "isAdvanced": false,
+          "isSpecial": true,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=2032, life=7547, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1ey21xg4Wi0000",
+      "name": "凤凰仙子",
+      "species": "凤凰仙子",
+      "level": 5,
+      "score": 1649,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 637,
+        "mp": 316,
+        "physAtk": 60,
+        "physDef": 71,
+        "magicAtk": 91,
+        "magicDef": 81,
+        "speed": 77
+      },
+      "aptitudes": {
+        "attack": 1222,
+        "defense": 1114,
+        "hp": 5709,
+        "magic": 2513,
+        "speed": 1444,
+        "growth": 1.258
+      },
+      "skills": [
+        {
+          "name": "地狱烈火",
+          "isAdvanced": false,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=5002, life=6000, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1ey21xgnlF0000",
+      "name": "刺奴",
+      "species": "刺奴",
+      "level": 85,
+      "score": 0,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 4535,
+        "mp": 820,
+        "physAtk": 367,
+        "physDef": 584,
+        "magicAtk": 348,
+        "magicDef": 505,
+        "speed": 674
+      },
+      "aptitudes": {
+        "attack": 864,
+        "defense": 1003,
+        "hp": 4266,
+        "magic": 1401,
+        "speed": 1008,
+        "growth": 1.204
+      },
+      "skills": [
+        {
+          "name": "高级幸运",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        },
+        {
+          "name": "高级固法",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=2104, life=7000, mount_skill_id=0, iBound=0"
+    },
+    {
+      "id": "1ey21xgnlI0000",
+      "name": "刺奴",
+      "species": "刺奴",
+      "level": 85,
+      "score": 0,
+      "isSpecial": false,
+      "inferredRole": "other",
+      "stats": {
+        "hp": 4519,
+        "mp": 822,
+        "physAtk": 365,
+        "physDef": 574,
+        "magicAtk": 350,
+        "magicDef": 406,
+        "speed": 660
+      },
+      "aptitudes": {
+        "attack": 864,
+        "defense": 976,
+        "hp": 3888,
+        "magic": 1440,
+        "speed": 1094,
+        "growth": 1.192
+      },
+      "skills": [
+        {
+          "name": "高级幸运",
+          "isAdvanced": true,
+          "isSpecial": false,
+          "isBound": false
+        }
+      ],
+      "neidan": [],
+      "equipments": [],
+      "ornaments": [],
+      "rawDesc": "iType=2104, life=7000, mount_skill_id=0, iBound=0"
+    }
+  ],
+  "cultivation": {
+    "character": {
+      "attack": 20,
+      "physDef": 20,
+      "magicDef": 20,
+      "antiSeal": 20
+    },
+    "pet": {
+      "attack": 20,
+      "physDef": 20,
+      "magicDef": 20,
+      "antiSeal": 20
+    },
+    "maxCap": 20,
+    "schoolSkills": [
+      {
+        "name": "红袖添香",
+        "level": 89
+      },
+      {
+        "name": "飞花摘叶",
+        "level": 89
+      },
+      {
+        "name": "一笑倾城",
+        "level": 89
+      },
+      {
+        "name": "观心镜",
+        "level": 89
+      },
+      {
+        "name": "唤花灵",
+        "level": 89
+      },
+      {
+        "name": "轻如鸿毛",
+        "level": 89
+      },
+      {
+        "name": "镜花隐",
+        "level": 89
+      },
+      {
+        "name": "递花魂",
+        "level": 89
+      },
+      {
+        "name": "镜花水月",
+        "level": 2
+      }
+    ],
+    "assistSkills": [
+      {
+        "name": "中药医理",
+        "level": 83
+      },
+      {
+        "name": "丹元济会",
+        "level": 71
+      },
+      {
+        "name": "烹饪技巧",
+        "level": 57
+      },
+      {
+        "name": "逃离技巧",
+        "level": 25
+      },
+      {
+        "name": "追捕技巧",
+        "level": 12
+      },
+      {
+        "name": "健体术",
+        "level": 72
+      },
+      {
+        "name": "强身术",
+        "level": 99
+      },
+      {
+        "name": "冥想",
+        "level": 99
+      },
+      {
+        "name": "炼金技巧",
+        "level": 60
+      },
+      {
+        "name": "强壮术",
+        "level": 99
+      }
+    ]
+  },
+  "meridians": {
+    "activeRoute": "方案1(乾元丹12/12,乾坤丹4/4)",
+    "unlockedNodes": 16,
+    "totalNodes": 27,
+    "embeddedCrystals": [
+      {
+        "node": "照影",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果44%,耐久26)"
+      },
+      {
+        "node": "快意",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果47%,耐久26)"
+      },
+      {
+        "node": "淳风",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果42%,耐久26)"
+      },
+      {
+        "node": "落英",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果56%,耐久26)"
+      },
+      {
+        "node": "鸾鸣",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果43%,耐久117)"
+      },
+      {
+        "node": "沐风",
+        "quality": "绿",
+        "stat": "星辰晶石·绿(效果55%,耐久109)"
+      },
+      {
+        "node": "洛神赋",
+        "quality": "白",
+        "stat": "星辰晶石·白(效果29%,耐久138)"
+      }
+    ],
+    "rawDesc": "主脉:晴阳, 主脉:照影, 主脉:心神澄镜, 主脉:快意, 主脉:聆心, 主脉:淳风, 主脉:落英, 主脉:曦花, 主脉:鸾鸣, 主脉:嫣然, 主脉:听花, 主脉:沐风, 任脉:洛神赋, 任脉:玉瑶, 任脉:锦簇, 任脉:梦华"
+  },
+  "potentials": {
+    "totalFruits": 26,
+    "maxCap": 26,
+    "patterns": [],
+    "statsBonus": {
+      "体质": 5,
+      "魔力": 1,
+      "力量": 2,
+      "耐力": 0,
+      "敏捷": 18
+    }
+  },
+  "mounts": [
+    {
+      "name": "瑞雪熊",
+      "controlledPetIds": []
+    },
+    {
+      "name": "暴龙兽",
+      "skill": "硬化",
+      "ornaments": [
+        {
+          "slot": "纹饰1",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "速度": 8,
+            "气血": 160
+          }
+        },
+        {
+          "slot": "纹饰2",
+          "name": "3级红色纹饰",
+          "level": 3,
+          "color": "red",
+          "stats": {
+            "法术抗暴": 2,
+            "物理暴击": 1,
+            "物理抗暴": 1
+          }
+        },
+        {
+          "slot": "纹饰3",
+          "name": "3级红色纹饰",
+          "level": 3,
+          "color": "red",
+          "stats": {
+            "物理暴击": 1.5,
+            "法术抗暴": 2
+          }
+        }
+      ],
+      "controlledPetIds": []
+    },
+    {
+      "name": "铁甲犀",
+      "controlledPetIds": []
+    },
+    {
+      "name": "好朋友飞椅",
+      "controlledPetIds": []
+    },
+    {
+      "name": "独角驳",
+      "skill": "共患",
+      "ornaments": [
+        {
+          "slot": "纹饰1",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "物理伤害": 16,
+            "气血": 120
+          }
+        },
+        {
+          "slot": "纹饰2",
+          "name": "3级红色纹饰",
+          "level": 3,
+          "color": "red",
+          "stats": {
+            "法术暴击": 1,
+            "物理暴击": 1,
+            "物理抗暴": 1
+          }
+        },
+        {
+          "slot": "纹饰3",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "物理伤害": 24,
+            "法术伤害": 8,
+            "速度": 8
+          }
+        }
+      ],
+      "controlledPetIds": []
+    },
+    {
+      "name": "仙人掌兽·活动",
+      "skill": "不屈",
+      "controlledPetIds": []
+    },
+    {
+      "name": "玉霄马",
+      "controlledPetIds": []
+    },
+    {
+      "name": "奔雷马",
+      "controlledPetIds": []
+    },
+    {
+      "name": "玄甲麟",
+      "skill": "共患",
+      "ornaments": [
+        {
+          "slot": "纹饰1",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "气血": 200
+          }
+        },
+        {
+          "slot": "纹饰2",
+          "name": "3级红色纹饰",
+          "level": 3,
+          "color": "red",
+          "stats": {
+            "法术抗暴": 1,
+            "物理暴击": 1,
+            "物理抗暴": 2
+          }
+        },
+        {
+          "slot": "纹饰3",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "气血": 120,
+            "速度": 16
+          }
+        }
+      ],
+      "controlledPetIds": []
+    },
+    {
+      "name": "纸飞机",
+      "skill": "挫骨",
+      "ornaments": [
+        {
+          "slot": "纹饰1",
+          "name": "3级蓝色纹饰",
+          "level": 3,
+          "color": "blue",
+          "stats": {
+            "速度": 8,
+            "气血": 40,
+            "法术伤害": 16,
+            "物理伤害": 8
+          }
+        },
+        {
+          "slot": "纹饰2",
+          "name": "3级黄色纹饰",
+          "level": 3,
+          "color": "yellow",
+          "stats": {
+            "物理防御": 12,
+            "法术伤害结果": 1,
+            "物理伤害结果": 1,
+            "法术防御": 24
+          }
+        }
+      ],
+      "controlledPetIds": []
+    },
+    {
+      "name": "好运鱼",
+      "controlledPetIds": []
+    },
+    {
+      "name": "福康猪",
+      "controlledPetIds": []
+    },
+    {
+      "name": "望月吼",
+      "skill": "不屈",
+      "ornaments": [
+        {
+          "slot": "纹饰1",
+          "name": "3级黄色纹饰",
+          "level": 3,
+          "color": "yellow",
+          "stats": {
+            "法术防御": 12,
+            "法术伤害结果": 4
+          }
+        },
+        {
+          "slot": "纹饰2",
+          "name": "3级黄色纹饰",
+          "level": 3,
+          "color": "yellow",
+          "stats": {
+            "物理伤害结果": 1,
+            "法术伤害结果": 4
+          }
+        },
+        {
+          "slot": "纹饰3",
+          "name": "3级红色纹饰",
+          "level": 3,
+          "color": "red",
+          "stats": {
+            "法术暴击": 2,
+            "法术抗暴": 1
+          }
+        }
+      ],
+      "controlledPetIds": []
+    }
+  ],
+  "inventoryHighlights": [
+    {
+      "name": "资质培养丹",
+      "count": 32,
+      "category": "召唤灵道具"
+    },
+    {
+      "name": "星石精魄",
+      "count": 20,
+      "category": "升级材料"
+    },
+    {
+      "name": "月华石",
+      "count": 16,
+      "category": "炼化材料"
+    },
+    {
+      "name": "青龙石",
+      "count": 14,
+      "category": "打造材料"
+    },
+    {
+      "name": "金柳露",
+      "count": 9,
+      "category": "召唤灵洗炼材料"
+    },
+    {
+      "name": "时空线团",
+      "count": 7,
+      "category": "时空纺织机"
+    },
+    {
+      "name": "日光石",
+      "count": 6,
+      "category": "炼化材料"
+    },
+    {
+      "name": "1级蓝色纹饰",
+      "count": 5,
+      "category": "纹饰"
+    },
+    {
+      "name": "玄武石",
+      "count": 4,
+      "category": "打造材料"
+    },
+    {
+      "name": "朱雀石",
+      "count": 3,
+      "category": "打造材料"
+    },
+    {
+      "name": "超级金柳露",
+      "count": 3,
+      "category": "召唤灵洗炼材料"
+    },
+    {
+      "name": "星辰晶石·蓝",
+      "count": 2,
+      "category": "奇经八脉"
+    },
+    {
+      "name": "清凝星石",
+      "count": 2,
+      "category": "星石"
+    },
+    {
+      "name": "星辰晶石·绿",
+      "count": 2,
+      "category": "奇经八脉"
+    },
+    {
+      "name": "星辰晶石·金",
+      "count": 2,
+      "category": "奇经八脉"
+    },
+    {
+      "name": "11级黑宝石",
+      "count": 2,
+      "category": "宝石"
+    },
+    {
+      "name": "11级月亮石",
+      "count": 2,
+      "category": "宝石"
+    },
+    {
+      "name": "1级黄色纹饰",
+      "count": 2,
+      "category": "纹饰"
+    },
+    {
+      "name": "琉璃罩·精华",
+      "count": 2,
+      "category": "法宝精华"
+    },
+    {
+      "name": "高级幸运",
+      "count": 2,
+      "category": "召唤灵技能学习"
+    },
+    {
+      "name": "惊魂铃·精华",
+      "count": 2,
+      "category": "法宝精华"
+    },
+    {
+      "name": "3级蓝色纹饰",
+      "count": 1,
+      "category": "纹饰"
+    },
+    {
+      "name": "星辰晶石·白",
+      "count": 1,
+      "category": "奇经八脉"
+    },
+    {
+      "name": "星辰晶石·紫",
+      "count": 1,
+      "category": "奇经八脉"
+    },
+    {
+      "name": "墨影羊灵珠",
+      "count": 1,
+      "category": "坐骑灵珠"
+    },
+    {
+      "name": "万物之灵",
+      "count": 1,
+      "category": "炼化材料"
+    },
+    {
+      "name": "斗牛·印诀书",
+      "count": 1,
+      "category": "牛印书"
+    },
+    {
+      "name": "90级制造书·宝珠",
+      "count": 1,
+      "category": "宝珠书"
+    },
+    {
+      "name": "白虎石",
+      "count": 1,
+      "category": "打造材料"
+    },
+    {
+      "name": "清心咒·精华",
+      "count": 1,
+      "category": "法宝精华"
+    },
+    {
+      "name": "八阵旗·精华",
+      "count": 1,
+      "category": "法宝精华"
+    },
+    {
+      "name": "10级舍利子",
+      "count": 1,
+      "category": "宝石"
+    },
+    {
+      "name": "12级舍利子",
+      "count": 1,
+      "category": "宝石"
+    },
+    {
+      "name": "淬灵露",
+      "count": 1,
+      "category": "强化"
+    },
+    {
+      "name": "血债偿",
+      "count": 1,
+      "category": "召唤灵内丹"
+    },
+    {
+      "name": "80级制造书·弓",
+      "count": 1,
+      "category": "弓书"
+    },
+    {
+      "name": "嵌金宝腕",
+      "count": 1,
+      "category": "护腕"
+    }
+  ],
+  "rawPayloadHash": "704cdce6f2a309fff309523c5173c71290db58f366e7ad0c9f865584523e80cd",
+  "completenessWarnings": [
+    "价格来自链接参数 share_price=546600（5466元）；若需核验实时改价、公示期或下架状态，请通过内置浏览器登录藏宝阁后刷新。",
+    "藏宝阁 equip_desc 仅提供潜能果总颗数与各属性果分布，不含天象/四时摆放阵型（patterns 留空）。",
+    "角色上架登记时系统会自动解除坐骑统御关联（warebeastList 为空），坐骑纹饰详见坐骑栏，召唤灵侧保留统御技能信息。"
+  ]
+}

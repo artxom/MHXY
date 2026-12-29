@@ -1,0 +1,55 @@
+appId: com.mhxy.cbg.squad.analyzer
+productName: MHXY CBG Squad Analyzer
+copyright: Copyright © 2026 MHXY Analyzer Team
+asar: true
+asarUnpack:
+  - "**/sql-wasm.wasm"
+  - "node_modules/sql.js/dist/sql-wasm.wasm"
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: sync-workspace
+    to: sync-workspace
+    filter:
+      - "**/*"
+  - from: fixtures
+    to: fixtures
+    filter:
+      - "cbg-sample*.json"
+  - from: tools/stall-monitor
+    to: tools/stall-monitor
+    filter:
+      - "**/*"
+      - "!tests/**"
+      - "!bin/**"
+      - "!state/**"
+      - "!logs/**"
+      - "!config.json"
+      - "!**/__pycache__/**"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MHXY 藏宝阁分析助手
+  artifactName: MHXY-CBG-Squad-Analyzer-${version}-win-x64-setup.${ext}
+portable:
+  artifactName: MHXY-CBG-Squad-Analyzer-${version}-win-x64-portable.${ext}
+mac:
+  target:
+    - dir
+  category: public.app-category.utilities

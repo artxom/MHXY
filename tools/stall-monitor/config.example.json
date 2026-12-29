@@ -1,0 +1,99 @@
+{
+  "window": {
+    "bundle_id": "com.netease.my",
+    "owner_fallback": "梦幻西游",
+    "activate_wait_ms": 450,
+    "restore_previous_app": true
+  },
+  "scan": {
+    "interval_seconds": 1800,
+    "enabled_categories": [
+      "低级兽诀",
+      "低级内丹",
+      "法宝"
+    ],
+    "include_items": [],
+    "exclude_items": [
+      "法宝碎片"
+    ],
+    "notify_on_empty": false,
+    "exception_alert_cooldown_minutes": 120,
+    "jitter_ms": 120,
+    "click_hold_ms": 70,
+    "drag_steps": 18,
+    "drag_duration_ms": 320,
+    "drag_hold_end_ms": 120,
+    "load_initial_wait_ms": 700,
+    "load_poll_interval_ms": 250,
+    "load_timeout_ms": 3200,
+    "transient_wait_timeout_ms": 22000,
+    "reopen_picker_wait_ms": 400,
+    "scroll_settle_ms": 450,
+    "slot_std_rgb_threshold": 20.0,
+    "slot_std_luma_threshold": 16.0,
+    "benfu_blue_delta_threshold": 15.0,
+    "buy_tab_blue_delta_threshold": 15.0
+  },
+  "notifications": {
+    "timeout_seconds": 12,
+    "title_prefix": "梦幻摆摊空位提醒",
+    "macos": {
+      "enabled": true,
+      "sound": "Glass"
+    },
+    "bark": {
+      "enabled": false,
+      "server_url": "https://api.day.app",
+      "device_key": "YOUR_BARK_DEVICE_KEY",
+      "device_keys": [],
+      "push_url": "",
+      "sound": "bell",
+      "group": "梦幻摆摊",
+      "level": "active",
+      "url": "",
+      "attach_dashboard_url": true
+    },
+    "pushplus": {
+      "enabled": false,
+      "token": "YOUR_PUSHPLUS_TOKEN",
+      "template": "txt",
+      "topic": "",
+      "channel": "wechat"
+    },
+    "serverchan": {
+      "enabled": false,
+      "sendkey": "YOUR_SERVERCHAN_SENDKEY",
+      "url": ""
+    },
+    "wxpusher": {
+      "enabled": false,
+      "app_token": "AT_YOUR_APP_TOKEN",
+      "uids": [
+        "UID_YOUR_USER_ID"
+      ]
+    },
+    "wecom_webhook": {
+      "enabled": false,
+      "webhook_url": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_KEY",
+      "msgtype": "text"
+    },
+    "custom_webhook": {
+      "enabled": false,
+      "url": "https://example.com/webhook",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN"
+      }
+    }
+  },
+  "github_sync": {
+    "enabled": false,
+    "remote_url": "",
+    "branch": "live-data",
+    "snapshot_path": "snapshot.json",
+    "dashboard_url": "",
+    "auto_sync_after_scan": true,
+    "auto_sync_on_inventory_change": true,
+    "keep_history": false,
+    "timeout_seconds": 30
+  }
+}

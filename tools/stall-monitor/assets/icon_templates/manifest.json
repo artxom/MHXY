@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "template_size": [
+    120,
+    120
+  ],
+  "background_rgb": [
+    181,
+    141,
+    106
+  ],
+  "categories": {
+    "低级内丹": {
+      "迅敏": {
+        "file": "neidan/迅敏.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20211106/268c54a3-0a3c-42f3-b834-2f82bb5a243c.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "狂怒": {
+        "file": "neidan/狂怒.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/4eedcf4e-d962-49b9-b134-6101fc272f85.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "阴伤": {
+        "file": "neidan/阴伤.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/4ytmXKZHOwr",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "连环": {
+        "file": "neidan/连环.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/6VRx9C8GxOc",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "勘破": {
+        "file": "neidan/勘破.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/9DErDtbGPf4",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "无畏": {
+        "file": "neidan/无畏.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/9c637c87-060a-49c8-b2be-a6b46743d4a4.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "愤恨": {
+        "file": "neidan/愤恨.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/efaa70d6-fa9a-4d21-aa16-91a658947123.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "奇袭": {
+        "file": "neidan/奇袭.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/c46e687c-6b11-4157-9d0a-d601a9a81dae.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "焦渴": {
+        "file": "neidan/焦渴.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20160608/ea952a00-362b-4451-9784-540e4fb4eb37",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "静岳": {
+        "file": "neidan/静岳.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/CZQHQz0Cd8m",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "擅咒": {
+        "file": "neidan/擅咒.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/6ee4a8c9-9bd0-4b4c-a0c8-40ffe37f6df5.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "灵光": {
+        "file": "neidan/灵光.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/5cuXkryTBcw",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "灵身": {
+        "file": "neidan/灵身.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/JNMt1dKnQHC",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "狙刺": {
+        "file": "neidan/狙刺.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/K9aZ55O6PEK",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "圣洁": {
+        "file": "neidan/圣洁.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/1BNv8Vz4i5H",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "顺势": {
+        "file": "neidan/顺势.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20211106/747e2c26-fc6d-4c20-8e10-6cd942412889.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "矫健": {
+        "file": "neidan/矫健.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20210606/8c9fc9cd-1cc0-4b8a-b713-2f07218c6913.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "御法": {
+        "file": "neidan/御法.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/KHyBlr4oOPY",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "坚甲": {
+        "file": "neidan/坚甲.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/H7cH75bHdQE",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "慧心": {
+        "file": "neidan/慧心.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/57YXGP8khPq",
+        "verified": true,
+        "note": "official my.baike.163.com tooltip crop (auto-centered blue orb)"
+      },
+      "自然": {
+        "file": "neidan/自然.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20211106/172cd124-9c1b-49cd-a0a4-5244603328d2.png",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "护佑": {
+        "file": "neidan/护佑.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/J7Kwfbyae5j",
+        "verified": true,
+        "note": "official my.163.com/baike tooltip crop (auto-centered blue orb)"
+      },
+      "了然": {
+        "file": "neidan/了然.png",
+        "source_url": "https://my.163.com/news/cwu/20211025/23106_981254.html",
+        "verified": true,
+        "note": "official my.163.com pet neidan icon crop (auto-centered blue orb; small layer badge at bottom-right)"
+      }
+    },
+    "法宝": {
+      "碧玉葫芦·精华": {
+        "file": "fabao/碧玉葫芦·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD207.tmp_383a464.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "飞剑·精华": {
+        "file": "fabao/飞剑·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD208.tmp_65cfd0e.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "风袋·精华": {
+        "file": "fabao/风袋·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20230709/a46643d2-6eed-4866-8c55-736f27d04dd1.png",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "附灵玉·精华": {
+        "file": "fabao/附灵玉·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20230709/a46643d2-6eed-4866-8c55-736f27d04dd1.png",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "九黎战鼓·精华": {
+        "file": "fabao/九黎战鼓·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20230709/a46643d2-6eed-4866-8c55-736f27d04dd1.png",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "盘龙壁·精华": {
+        "file": "fabao/盘龙壁·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/iuvlSvTYhU",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "神行飞剑·精华": {
+        "file": "fabao/神行飞剑·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/Hx3agBOOm1g",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "汇灵盏·精华": {
+        "file": "fabao/汇灵盏·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD21E.tmp_697511c.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "八阵旗·精华": {
+        "file": "fabao/八阵旗·精华.png",
+        "source_url": "https://img.166.net/reunionpub/kol_20260611_6228b0f9714f3afe208decd40c632176",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "琉璃罩·精华": {
+        "file": "fabao/琉璃罩·精华.png",
+        "source_url": "https://ok.166.net/reunionpub/1_kol_20251127_305c2c7fd12e5f5e08820fb184ac134d",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "九梵清莲·精华": {
+        "file": "fabao/九梵清莲·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20261126/feba990e-9d35-452e-8fd0-a557d1a974c9.webp",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "金甲仙衣·精华": {
+        "file": "fabao/金甲仙衣·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20230709/a46643d2-6eed-4866-8c55-736f27d04dd1.png",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "无相灵印·精华": {
+        "file": "fabao/无相灵印·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20261126/533b1e2e-52d2-485c-b83e-fcefd762c5a8.webp",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "落雨金钱·精华": {
+        "file": "fabao/落雨金钱·精华.png",
+        "source_url": "https://ok.166.net/reunionpub/1_kol_20251127_0ae51aec79f1662b86ce0edf0f47f519",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "招魂幡·精华": {
+        "file": "fabao/招魂幡·精华.png",
+        "source_url": "https://nie.res.netease.com/r/pic/20230709/a46643d2-6eed-4866-8c55-736f27d04dd1.png",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "醒神笔·精华": {
+        "file": "fabao/醒神笔·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/tsb_6f03779.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "两仪灵鼓·精华": {
+        "file": "fabao/两仪灵鼓·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/lylgx_05649b1.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "降魔斗篷·精华": {
+        "file": "fabao/降魔斗篷·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD1F6.tmp_8e654df.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "七宝玲珑灯·精华": {
+        "file": "fabao/七宝玲珑灯·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/2S8dozFcYvv",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "乾坤玄火塔·精华": {
+        "file": "fabao/乾坤玄火塔·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/K6K2s6X6HfA",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "苍白纸人·精华": {
+        "file": "fabao/苍白纸人·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD1E1.tmp_cdd36d7.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "无尘扇·精华": {
+        "file": "fabao/无尘扇·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/83G5gdMA3FU",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "无魂傀儡·精华": {
+        "file": "fabao/无魂傀儡·精华.png",
+        "source_url": "https://c.cotton.netease.com/buckets/1HPLIZ/files/2aaMfPhiJ6B",
+        "verified": true,
+        "note": "official my.163.com/baike full-color in-game icon crop"
+      },
+      "番天印·精华": {
+        "file": "fabao/番天印·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD1F3.tmp_61c9433.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "惊魂铃·精华": {
+        "file": "fabao/惊魂铃·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/jiebai_wpsD1F4.tmp_ac1f49c.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "混元伞·精华": {
+        "file": "fabao/混元伞·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/hys_e177d1a.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "捆仙绳·精华": {
+        "file": "fabao/捆仙绳·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/kxs_d20f94f.jpg",
+        "verified": true,
+        "note": "official my.res.netease.com full-color icon with white border replaced by warehouse tan"
+      },
+      "暴雨梨花·精华": {
+        "file": "fabao/暴雨梨花·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/bylh_d6e8a8a.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "通灵号·精华": {
+        "file": "fabao/通灵号·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/tlh_9266006.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "无量经·精华": {
+        "file": "fabao/无量经·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/wlj_3199ce5.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "安魂咒·精华": {
+        "file": "fabao/安魂咒·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/ahz_0053f43.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "玄武甲·精华": {
+        "file": "fabao/玄武甲·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/xwj_c43d8f0.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "朱雀盾·精华": {
+        "file": "fabao/朱雀盾·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/zqd_d945ddf.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      },
+      "清心咒·精华": {
+        "file": "fabao/清心咒·精华.png",
+        "source_url": "https://my.res.netease.com/pc/zt/20151211165740/images/pic/qxz_f1fb3ca.png",
+        "verified": true,
+        "note": "official my.res.netease.com 120x120 RGBA PNG composited on warehouse tan"
+      }
+    }
+  },
+  "warehouse_geometry": {
+    "reference_size": [
+      2000,
+      1450
+    ],
+    "aspect_ratio": 1.37931,
+    "empty_cell_rgb": [
+      181,
+      141,
+      106
+    ],
+    "warehouse_title_pill": {
+      "x": 0.198,
+      "y": 0.224138,
+      "w": 0.1735,
+      "h": 0.063448
+    },
+    "warehouse_pagination_pill": {
+      "x": 0.153,
+      "y": 0.813103,
+      "w": 0.066,
+      "h": 0.044828
+    },
+    "warehouse_grid_bbox": {
+      "x": 0.1215,
+      "y": 0.302759,
+      "w": 0.3445,
+      "h": 0.476552
+    },
+    "warehouse_grid": {
+      "rows": 5,
+      "cols": 5,
+      "x0": 0.1215,
+      "y0": 0.302759,
+      "cell_w": 0.0635,
+      "cell_h": 0.088276,
+      "pitch_x": 0.070375,
+      "pitch_y": 0.097241,
+      "gap_x": 0.006875,
+      "gap_y": 0.008966
+    },
+    "bag_grid_bbox": {
+      "x": 0.503,
+      "y": 0.305517,
+      "w": 0.345,
+      "h": 0.474483
+    },
+    "bag_grid": {
+      "rows": 5,
+      "cols": 5,
+      "x0": 0.503,
+      "y0": 0.305517,
+      "cell_w": 0.0635,
+      "cell_h": 0.088276,
+      "pitch_x": 0.0705,
+      "pitch_y": 0.097241,
+      "gap_x": 0.007,
+      "gap_y": 0.008966
+    },
+    "cell_subregions_relative": {
+      "inner_icon_box": {
+        "x": 0.047,
+        "y": 0.047,
+        "w": 0.906,
+        "h": 0.906
+      },
+      "shoujue_label_strip": {
+        "x": 0.22,
+        "y": 0.64,
+        "w": 0.72,
+        "h": 0.28
+      },
+      "neidan_blue_orb": {
+        "x": 0.087,
+        "y": 0.117,
+        "w": 0.811,
+        "h": 0.781
+      },
+      "neidan_inner_glyph": {
+        "x": 0.157,
+        "y": 0.156,
+        "w": 0.654,
+        "h": 0.68
+      },
+      "stack_quantity_badge": {
+        "x": 0.36,
+        "y": 0.62,
+        "w": 0.6,
+        "h": 0.34
+      },
+      "fabao_essence_swirl_corner": {
+        "x": 0.65,
+        "y": 0.05,
+        "w": 0.3,
+        "h": 0.3
+      }
+    }
+  }
+}

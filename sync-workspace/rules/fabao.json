@@ -1,0 +1,466 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-26",
+  "game": "梦幻西游手游",
+  "description": "梦幻西游手游核心被动/主动法宝满级(10级)效果、两仪数值、四象效果（已按2026实测藏宝阁文本校准）及各定位推荐与低成本逆转策略。",
+  "mechanics": {
+    "maxLevel": 10,
+    "advanceLevels": [5, 8, 10],
+    "sixiangMapping": {
+      "taiyang": "3阳（阳+阳+阳）",
+      "shaoyang": "2阳1阴（阳+阳+阴）",
+      "shaoyin": "1阳2阴（阳+阴+阴）",
+      "taiyin": "3阴（阴+阴+阴）"
+    },
+    "essenceCostTiers": {
+      "tier1_high": {
+        "advance5": 1,
+        "advance8": 5,
+        "advance10": 10,
+        "totalToMax": 16,
+        "examples": ["金甲仙衣", "降魔斗篷", "七宝玲珑灯", "番天印", "无魂傀儡", "苍白纸人"]
+      },
+      "tier2_standard": {
+        "advance5": 3,
+        "advance8": 10,
+        "advance10": 15,
+        "totalToMax": 28,
+        "examples": ["飞剑", "风袋", "附灵玉", "碧玉葫芦", "九黎战鼓", "汇灵盏", "盘龙壁", "乾坤玄火塔", "惊魂铃", "神行飞剑"]
+      }
+    },
+    "lowestCostReverseTip": "逆转两仪属性消耗的法宝精华数量与对应阶位进阶消耗完全相同（1阶=1或3个，2阶=5或10个，3阶=10或15个）。因此调整四象时务必优先逆转第1条两仪（5级孔），成本可节省60%~80%！"
+  },
+  "fabao": [
+    {
+      "id": "feijian",
+      "name": "飞剑",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者人物等级*60%的物理伤害",
+      "liangyi": {
+        "yang": "每条阳增加角色等级的8%-20%物理伤害结果",
+        "yin": "每条阴增加角色等级的6%-15%物理伤害"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级（额外增加角色等级*12%物理伤害）",
+        "taiyin": "增加佩戴者1%物理暴击率",
+        "shaoyin": "攻击时忽视目标2%物理防御"
+      },
+      "recommendedByRole": {
+        "physical": { "preferred": ["shaoyin", "taiyin", "shaoyang"], "reason": "PVP/打高防地煞首选少阴（2阴1阳，高面板+2%忽视）；追求暴击上限选太阴（3阴）；纯堆面板可选少阳。" }
+      },
+      "coreForRoles": ["physical"]
+    },
+    {
+      "id": "fengdai",
+      "name": "风袋",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者人物等级*40%的速度",
+      "liangyi": {
+        "yang": "每条阳提升角色等级的4%-10%速度",
+        "yin": "每条阴提升镶嵌的黑宝石1.2%-3%的速度"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级（额外增加角色等级*8%速度）",
+        "taiyin": "进入战斗临时提升角色5%速度，持续3回合",
+        "shaoyin": "增加佩戴者1%法术躲避几率"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["taiyin", "shaoyang"], "reason": "抢开局一速必选太阴（前3回合+5%速且3阴放大高段黑宝石，与实测89女儿样本一致）；长线稳定控速可选少阳。" },
+        "support": { "preferred": ["shaoyang", "taiyin", "shaoyin"], "reason": "辅助要稳定压住物理不乱敏优先少阳（全程稳定）；缺格子带防御法宝时可转太阳蹭50%基础速。" },
+        "physical": { "preferred": ["taiyin", "shaoyang", "taiyang"], "reason": "抢物理一速选太阴/少阳；不占格子带战鼓/金甲时可做太阳风袋。" }
+      },
+      "coreForRoles": ["seal", "support", "physical"]
+    },
+    {
+      "id": "jinjia",
+      "name": "金甲仙衣",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "受到物理攻击时有20%几率触发，大幅降低当次物理伤害",
+      "liangyi": {
+        "yang": "每条阳增加2%-5%伤害抵挡比例",
+        "yin": "每条阴减少自身等级的12%-30%点受到的物理伤害结果"
+      },
+      "sixiang": {
+        "taiyang": "触发金甲时额外提升抵挡比例（单人极限物理抗伤）",
+        "shaoyang": "触发法宝效果后临时提升角色10%物理防御，持续2回合",
+        "taiyin": "佩戴者的召唤灵也受金甲仙衣庇护，召唤灵触发几率为主人的1/4",
+        "shaoyin": "被物理暴击时有额外几率触发金甲仙衣"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["shaoyang", "taiyin"], "reason": "少阳触发后+10%物防持续2回合防连续点杀（实测89女儿样本同款）；保配速宠选太阴。" },
+        "support": { "preferred": ["shaoyang", "taiyin"], "reason": "辅助承压大，少阳增防最稳，注重保首发宝宝可选太阴。" },
+        "physical": { "preferred": ["shaoyang", "shaoyin"], "reason": "少阳或少阴防物理互扫点杀。" },
+        "magic": { "preferred": ["shaoyang", "taiyin"], "reason": "脆皮法系防地煞铁血/物理点杀，少阳性价比极高。" }
+      },
+      "coreForRoles": ["seal", "support", "physical", "magic"]
+    },
+    {
+      "id": "doupen",
+      "name": "降魔斗篷",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "受到法术攻击时有20%几率触发，大幅降低当次法术伤害",
+      "liangyi": {
+        "yang": "每条阳增加2%-5%法术伤害抵挡比例",
+        "yin": "每条阴减少自身等级的12%-30%点受到的法术伤害结果"
+      },
+      "sixiang": {
+        "taiyang": "触发斗篷时额外提升抵挡比例",
+        "shaoyang": "触发法宝效果后临时提升角色10%法术防御，持续2回合",
+        "taiyin": "佩戴者的召唤灵也受降魔斗篷庇护，召唤灵被保护的几率为主人的1/4",
+        "shaoyin": "被法术暴击时有额外几率触发降魔斗篷"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["taiyin", "shaoyang"], "reason": "太阴兼顾保宝宝抗玄法/群法（实测89女儿样本同款）；少阳稳提自身法防。" },
+        "support": { "preferred": ["taiyin", "shaoyang"], "reason": "五开打地煞前排玄法时，太阴斗篷能显著提高宝宝存活率。" },
+        "physical": { "preferred": ["shaoyang", "taiyin"], "reason": "物理法防普遍偏低，少阳触发后+10%法防极实用。" },
+        "magic": { "preferred": ["taiyin"], "reason": "法系本身法防高，太阴主要用来保护己方召唤灵。" }
+      },
+      "coreForRoles": ["seal", "support", "physical"]
+    },
+    {
+      "id": "fulingyu",
+      "name": "附灵玉",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者人物等级*60%的法术伤害",
+      "liangyi": {
+        "yang": "每条阳增加角色等级的8%-20%法术伤害结果",
+        "yin": "每条阴增加角色等级的6%-15%法术伤害"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级（额外增加角色等级*12%法术伤害）",
+        "taiyin": "增加人物1%法术暴击率",
+        "shaoyin": "攻击时忽视目标2%法术防御（或增加法伤结果，视版本微调）"
+      },
+      "recommendedByRole": {
+        "magic": { "preferred": ["taiyin", "shaoyin", "shaoyang"], "reason": "魔王/小雷音/须弥海首选太阴（3阴满面板+1%法暴）；龙宫多秒或打高罗汉/高法防单位可选少阴。" }
+      },
+      "coreForRoles": ["magic"]
+    },
+    {
+      "id": "biyu",
+      "name": "碧玉葫芦",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "战斗中提升佩戴者20%治疗强度",
+      "liangyi": {
+        "yang": "每条阳增加角色等级的4%-10%治疗结果",
+        "yin": "每条阴增加角色等级的4%-10%治疗强度"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级",
+        "taiyin": "增加2%治疗暴击率",
+        "shaoyin": "提高治疗目标受到的治疗效果/综合期望稳定加成"
+      },
+      "recommendedByRole": {
+        "support": { "preferred": ["taiyin", "shaoyin", "taiyang"], "reason": "化生/普陀佩戴首选太阴（3阴满治疗强度+2%爆奶）或少阴；法宝格紧张时做太阳不佩戴蹭50%。" }
+      },
+      "coreForRoles": ["support"]
+    },
+    {
+      "id": "jiuli",
+      "name": "九黎战鼓",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者出战召唤灵等级*80%的物理伤害",
+      "liangyi": {
+        "yang": "每条阳增加召唤灵等级的8%-20%物理伤害结果",
+        "yin": "每条阴增加召唤灵等级的8%-20%物理伤害"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级",
+        "taiyin": "增加召唤灵2%物理暴击率",
+        "shaoyin": "提升召唤灵2%物理伤害结果"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["taiyin", "taiyang"], "reason": "五开首发攻宠流核心！若佩戴首选太阴（3阴+2%物暴，与实测样本一致）；若不佩戴直接洗太阳白嫖50%效果，性价比极高！" }
+      },
+      "coreForRoles": ["physical", "support", "seal", "magic"]
+    },
+    {
+      "id": "huiling",
+      "name": "汇灵盏",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者出战召唤灵等级*80%的法术伤害",
+      "liangyi": {
+        "yang": "每条阳增加召唤灵等级的8%-20%法术伤害结果",
+        "yin": "每条阴增加召唤灵等级的8%-20%法术伤害"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级",
+        "taiyin": "提升召唤灵2%法术伤害结果",
+        "shaoyin": "增加召唤灵1%法术暴击率"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["taiyin", "taiyang"], "reason": "群法首发/瞬法推进流必满！佩戴选太阴（3阴+2%法伤结果，实测样本同款）；不佩戴洗太阳白嫖50%。" }
+      },
+      "coreForRoles": ["magic", "support", "seal", "physical"]
+    },
+    {
+      "id": "panlong",
+      "name": "盘龙壁",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者出战召唤灵等级*80%的物理防御与法术防御",
+      "liangyi": {
+        "yang": "每条阳增加召唤灵等级的8%-20%法术防御",
+        "yin": "每条阴增加召唤灵等级的8%-20%物理防御"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级",
+        "taiyin": "提升召唤灵2%物理和法术抗暴率",
+        "shaoyin": "降低召唤灵受到的2%物理和法术伤害结果"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["taiyang", "shaoyin"], "reason": "强烈建议全队先做太阳盘龙壁（不占用4个佩戴格直接白嫖50%宝宝双防，实测样本同款！）；主保配速/血宠的辅助可佩戴少阴。" }
+      },
+      "coreForRoles": ["seal", "support", "physical", "magic"]
+    },
+    {
+      "id": "qibao",
+      "name": "七宝玲珑灯",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "佩戴后每回合初有几率随机解除1个己方单位的负面主动法宝状态（无魂/番天印/无尘扇/捆仙绳等）",
+      "liangyi": {
+        "yang": "每条阳增加七宝玲珑灯1.2%-3%触发几率",
+        "yin": "每条阴增加解除时额外回复目标少量气血/抗性"
+      },
+      "sixiang": {
+        "taiyang": "七宝玲珑灯发挥效果后，10%几率额外解除一个己方单位的负面法宝状态",
+        "shaoyang": "解除异常状态后恢复目标等级*3点气血",
+        "taiyin": "发挥效果后，5%几率将解除的负面法宝状态转移到随机敌方人物身上",
+        "shaoyin": "解除异常状态后恢复目标等级*1点魔法"
+      },
+      "recommendedByRole": {
+        "support": { "preferred": ["taiyang"], "reason": "五开队伍中至少由1名高速/高生存辅助（二速普陀或三速化生）佩戴太阳七宝，3阳堆满触发几率最关键。" }
+      },
+      "coreForRoles": ["support"]
+    },
+    {
+      "id": "zhiren",
+      "name": "苍白纸人",
+      "category": "active",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "消耗灵力，3回合内减免约28.5%所受物理和法术伤害",
+      "liangyi": {
+        "yang": "每条阳额外降低自身1.6%-4%受到的物理伤害",
+        "yin": "每条阴额外降低自身1.6%-4%受到的法术伤害"
+      },
+      "sixiang": {
+        "taiyang": "起效回合内，每回合受到的第一次伤害额外减免10%",
+        "shaoyang": "有几率增加1回合持续时间",
+        "taiyin": "持续期间死亡时，恢复己方其他角色部分气血",
+        "shaoyin": "苍白纸人持续期间，每回合结束时若使用者气血低于30%，则回复20%最大生命值的治疗量"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["shaoyin", "taiyang"], "reason": "全门派必满10级的主动保命神宝！少阴残血回20%血在地煞抗压与PVP残局极其无解（实测样本同款）。" }
+      },
+      "coreForRoles": ["seal", "support", "physical", "magic"]
+    },
+    {
+      "id": "ta",
+      "name": "乾坤玄火塔",
+      "category": "active",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "祭起后持续4回合，每回合增加自身19点愤怒（10级满级）",
+      "liangyi": {
+        "yang": "每条阳每回合额外随机增加1-4点愤怒",
+        "yin": "每条阴提升4%-10%自身受伤带来的愤怒"
+      },
+      "sixiang": {
+        "taiyang": "起塔首回合额外增加人物10点愤怒",
+        "shaoyang": "增加乾坤玄火塔1回合持续时间（变为5回合）",
+        "taiyin": "持续期间受到减怒效果时额外保留部分愤怒",
+        "shaoyin": "持续期间死亡时保留当前20%愤怒"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["taiyang", "shaoyang"], "reason": "抢节奏快速放罗汉/晶清选太阳（首回合+10怒）；长局五开地煞持续滚怒首选少阳（多1回合总怒更高，实测样本同款）。" },
+        "support": { "preferred": ["shaoyang", "taiyang"], "reason": "辅助必满10级，少阳5回合总回怒性价比最高。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "wuhun",
+      "name": "无魂傀儡",
+      "category": "active",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "对敌方单体使用，持续2回合，目标出手时有几率混乱转为普攻",
+      "liangyi": {
+        "yang": "每条阳增加1.2%-3%目标被混乱的几率",
+        "yin": "每条阴持续回合中降低目标0.8%-2%物理和法术伤害结果"
+      },
+      "sixiang": {
+        "taiyang": "额外有5%几率令目标施法错乱",
+        "shaoyang": "增加无魂傀儡1回合持续时间（变为3回合）",
+        "taiyin": "若被七宝玲珑灯解除，立即对目标造成等级*6点伤害",
+        "shaoyin": "降低被七宝玲珑灯解除的概率10%"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["shaoyang", "taiyang"], "reason": "少阳直接+1回合持续时间（2阳高概率+3回合控场，实测样本同款），PVE控地煞主怪/PVP干扰物理极其好用。" },
+        "support": { "preferred": ["shaoyang"], "reason": "辅助空闲回合丢给敌方物理核心。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "fantianyin",
+      "name": "番天印",
+      "category": "active",
+      "maxLevel": 10,
+      "essenceTier": "tier1_high",
+      "baseEffectAt10": "有几率令敌方单体佩戴的被动法宝失效2回合（风袋与神行飞剑除外）",
+      "liangyi": {
+        "yang": "每条阳增加3.2%-8%番天印的命中几率",
+        "yin": "每条阴降低被命中的目标0.8%-2%物法防御"
+      },
+      "sixiang": {
+        "taiyang": "10%几率额外作用1个随机敌方目标",
+        "shaoyang": "增加1回合持续时间",
+        "taiyin": "未命中时有几率返还灵力",
+        "shaoyin": "降低番天印效果被七宝玲珑灯解除的概率10%"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["shaoyang", "shaoyin"], "reason": "PVP点杀前废除敌方金甲/斗篷/附灵玉，少阳拼命中+时长，少阴抗七宝并双阴降双防（实测样本同款）。" },
+        "support": { "preferred": ["shaoyang", "shaoyin"], "reason": "辅助配合点杀节奏使用。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "jinghunling",
+      "name": "惊魂铃",
+      "category": "active",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "对敌方召唤灵使用，有几率直接将其吓跑（克制神佑/血耐/配速宠）",
+      "liangyi": {
+        "yang": "每条阳提升0.4%-1%吓跑召唤灵的几率",
+        "yin": "每条阴未吓跑时附带一定法术伤害"
+      },
+      "sixiang": {
+        "taiyang": "目标召唤灵剩余气血越低，吓跑几率越高，最高提升6%",
+        "shaoyang": "若本回合目标已被惊魂铃作用过，额外提升吓跑几率5%",
+        "taiyin": "造成法伤时转化为己方召唤灵气血回复",
+        "shaoyin": "未吓跑时有几率将目标变为小猪2回合"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["taiyang", "shaoyang"], "reason": "五开/PVP集火摇跑敌方配速/血宠必备，首选太阳（3阳满概率+残血再加最高6%，实测样本同款）。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "shenxingfeijian",
+      "name": "神行飞剑",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "提升佩戴者出战召唤灵速度（五开配速宠防乱敏神器）",
+      "liangyi": {
+        "yang": "每条阳增加召唤灵法术伤害*0.4%-1%的速度",
+        "yin": "每条阴增加召唤灵物理伤害*0.4%-1%的速度"
+      },
+      "sixiang": {
+        "taiyang": "即使不佩戴，也可发挥基础效果的50%",
+        "shaoyang": "提升2级法宝等级",
+        "taiyin": "进入战斗前3回合临时提升召唤灵速度",
+        "shaoyin": "增加召唤灵闪避/抗性"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["taiyang", "taiyin"], "reason": "洗太阳可不占格子白嫖50%宠速；卡速宠极缺速度时可佩戴太阴。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "xuanwujia",
+      "name": "玄武甲",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "直接提升佩戴者面板物理防御与物理减伤（2024+常驻防御新被动法宝）",
+      "liangyi": {
+        "yang": "每条阳增加角色等级的8%-20%点物理伤害结果减免",
+        "yin": "每条阴增加角色等级的6%-15%点物理防御"
+      },
+      "sixiang": {
+        "taiyang": "降低来自非人物单位6%物理伤害结果",
+        "shaoyang": "降低来自非人物单位6%物理伤害结果（PVE地煞抗伤神效）",
+        "taiyin": "增加自身等级*0.4点物理抵抗",
+        "shaoyin": "提升物理抗暴/防御属性"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["taiyin", "shaoyang"], "reason": "PVE地煞抗铁血优先少阳，PVP综合抗伤选太阴。" },
+        "support": { "preferred": ["shaoyang", "taiyin"], "reason": "替代传统纯看脸金甲，提供稳定硬减伤。" }
+      },
+      "coreForRoles": ["seal", "support"]
+    },
+    {
+      "id": "zhuquedun",
+      "name": "朱雀盾",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "直接提升佩戴者面板法术防御与法伤减免（2024+常驻法防新被动法宝）",
+      "liangyi": {
+        "yang": "每条阳增加角色等级的8%-20%点法术伤害结果减免",
+        "yin": "每条阴增加角色等级的6%-15%点法术防御"
+      },
+      "sixiang": {
+        "taiyang": "提升法术减伤/不佩戴生效部分效果",
+        "shaoyang": "降低来自非人物单位6%法术伤害结果（PVE抗玄法神效，实测89女儿样本佩戴同款）",
+        "taiyin": "增加自身等级*0.4点法术抵抗",
+        "shaoyin": "提升法术抗暴"
+      },
+      "recommendedByRole": {
+        "seal": { "preferred": ["shaoyang", "taiyin"], "reason": "难度PVE地煞/星官首选少阳（直接减6%非人物法伤，且稳加双阳法伤结果减免）。" },
+        "support": { "preferred": ["shaoyang", "taiyin"], "reason": "极大缓解未起罗汉回合的玄法爆发压力。" }
+      },
+      "coreForRoles": ["seal", "support", "physical"]
+    },
+    {
+      "id": "liangyilinggu",
+      "name": "两仪·灵鼓",
+      "category": "passive",
+      "maxLevel": 10,
+      "essenceTier": "tier2_standard",
+      "baseEffectAt10": "联动生效汇灵盏与九黎战鼓的两仪效果（1个法宝位同时增益攻宠与法宠）",
+      "liangyi": {
+        "yang": "每条阳生效汇灵盏和九黎战鼓阳属性12%-30%",
+        "yin": "每条阴生效汇灵盏和九黎战鼓阴属性12%-30%"
+      },
+      "sixiang": {
+        "taiyang": "提升召唤灵伤害结果",
+        "shaoyang": "提升联动生效比例",
+        "taiyin": "提升召唤灵1%的物理和法术暴击概率",
+        "shaoyin": "兼顾双系召唤灵增伤"
+      },
+      "recommendedByRole": {
+        "general": { "preferred": ["taiyin"], "reason": "五开多宠物切换场景省格神器，配合3阴战鼓+3阴汇灵盏可一次性吃到攻法双增幅。" }
+      },
+      "coreForRoles": ["seal", "support", "physical", "magic"]
+    }
+  ]
+}

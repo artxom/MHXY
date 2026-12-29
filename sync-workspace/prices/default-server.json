@@ -1,0 +1,365 @@
+{
+  "profileId": "default-server",
+  "serverName": "通用标准老区参考价（可在设置中按本区商会/摆摊自由修改）",
+  "updatedAt": "2026-12-26",
+  "silverPerGold": 100,
+  "gemLevel1Silver": {
+    "太阳石": 46800,
+    "月亮石": 46800,
+    "舍利子": 46800,
+    "光芒石": 42000,
+    "黑宝石": 48000,
+    "红纹石": 45000,
+    "神秘石": 38000,
+    "翡翠石": 46800,
+    "昆仑玉": 45000
+  },
+  "cultivationSilverPerExp": 2000,
+  "fabaoEssenceSilver": 1500000,
+  "fabaoEssenceGold": 15000,
+  "referenceGoldPrices": {
+    "gem_hammer": {
+      "label": "宝石锤（9~13级宝石100%合成保底）",
+      "category": "gem_material",
+      "gold": 12000,
+      "unit": "个",
+      "notes": "按商城仙玉折算/摆摊参考约1.0万~1.5万金币，9级以上宝石合成隐性成本大头。"
+    },
+    "book_gaoshenyou": {
+      "label": "高级神佑复生",
+      "category": "pet_book",
+      "gold": 320000,
+      "unit": "本",
+      "notes": "全服硬通货，老区常在28万~38万金币波动。"
+    },
+    "book_gaobisha": {
+      "label": "高级必杀",
+      "category": "pet_book",
+      "gold": 300000,
+      "unit": "本",
+      "notes": "攻宠核心书，常在25万~35万金币。"
+    },
+    "book_gaolianji": {
+      "label": "高级连击",
+      "category": "pet_book",
+      "gold": 220000,
+      "unit": "本",
+      "notes": "攻宠核心书，常在18万~26万金币。"
+    },
+    "book_gaotouxi": {
+      "label": "高级偷袭",
+      "category": "pet_book",
+      "gold": 260000,
+      "unit": "本",
+      "notes": "物理必带增伤防反震，常在22万~30万金币。"
+    },
+    "book_gaomoxin": {
+      "label": "高级魔之心",
+      "category": "pet_book",
+      "gold": 200000,
+      "unit": "本",
+      "notes": "法宠核心书，常在16万~24万金币。"
+    },
+    "book_gaofabao": {
+      "label": "高级法术暴击",
+      "category": "pet_book",
+      "gold": 240000,
+      "unit": "本",
+      "notes": "法宠核心书，常在20万~28万金币。"
+    },
+    "book_gaofalian": {
+      "label": "高级法术连击",
+      "category": "pet_book",
+      "gold": 120000,
+      "unit": "本",
+      "notes": "法宠性价比增伤书。"
+    },
+    "book_gaoqiangzhuang": {
+      "label": "高级强壮",
+      "category": "pet_book",
+      "gold": 280000,
+      "unit": "本",
+      "notes": "血宠/耐攻/难度PVE核心生存书。"
+    },
+    "book_gaoyinshen": {
+      "label": "高级隐身",
+      "category": "pet_book",
+      "gold": 150000,
+      "unit": "本",
+      "notes": "隐攻与配速血宠常用。"
+    },
+    "book_gaoganzhi": {
+      "label": "高级感知",
+      "category": "pet_book",
+      "gold": 80000,
+      "unit": "本",
+      "notes": "功能书，五开至少2只覆盖。"
+    },
+    "book_gaoqugui": {
+      "label": "高级驱鬼",
+      "category": "pet_book",
+      "gold": 90000,
+      "unit": "本",
+      "notes": "难度PVE/PVP清鬼魂宠必备。"
+    },
+    "neidan_tengnuojin": {
+      "label": "高级内丹·腾挪劲（1级）",
+      "category": "pet_neidan",
+      "gold": 75000,
+      "unit": "颗",
+      "notes": "耐攻/血宠顶级生存内丹，满5层共需5颗。"
+    },
+    "neidan_xuanwuqu": {
+      "label": "高级内丹·玄武躯（1级）",
+      "category": "pet_neidan",
+      "gold": 55000,
+      "unit": "颗",
+      "notes": "配速血宠/龟速宠核心气血内丹。"
+    },
+    "neidan_sheshenji": {
+      "label": "高级内丹·舍身击（1级）",
+      "category": "pet_neidan",
+      "gold": 65000,
+      "unit": "颗",
+      "notes": "力攻/高伤攻宠稳定增伤内丹。"
+    },
+    "neidan_shengsijue": {
+      "label": "高级内丹·生死决（1级）",
+      "category": "pet_neidan",
+      "gold": 50000,
+      "unit": "颗",
+      "notes": "爆发攻宠/瞬击常用内丹。"
+    },
+    "neidan_cuixinlang": {
+      "label": "高级内丹·催心浪（1级）",
+      "category": "pet_neidan",
+      "gold": 70000,
+      "unit": "颗",
+      "notes": "配高级法术波动的顶级群法内丹。"
+    },
+    "neidan_shuangxingbao": {
+      "label": "高级内丹·双星爆（1级）",
+      "category": "pet_neidan",
+      "gold": 48000,
+      "unit": "颗",
+      "notes": "配高级法连的性价比法宠内丹。"
+    },
+    "essence_hot_passive": {
+      "label": "热门法宝精华（金甲/斗篷/风袋/飞剑/附灵玉/战鼓/汇灵盏）",
+      "category": "fabao_essence",
+      "gold": 18000,
+      "unit": "个",
+      "notes": "老区多在1.2万~2.5万金币区间波动。"
+    },
+    "essence_normal": {
+      "label": "常规/冷门法宝精华（盘龙壁/碧玉葫芦/惊魂铃/七宝/纸人/塔）",
+      "category": "fabao_essence",
+      "gold": 11000,
+      "unit": "个",
+      "notes": "常规精华多在0.8万~1.5万金币。"
+    },
+    "equip_69_60_big_stunt": {
+      "label": "60级常规大特技装（罗汉/晶清/玉清）",
+      "category": "equipment",
+      "bracket": 69,
+      "gold": 650000,
+      "unit": "件",
+      "notes": "精锐五开性价比过渡装，60玉清约25万~45万，60罗汉/晶清约60万~120万。"
+    },
+    "equip_69_70_simple_base": {
+      "label": "70级简易高属性基础装（无特技）",
+      "category": "equipment",
+      "bracket": 69,
+      "gold": 800000,
+      "unit": "件",
+      "notes": "70简易武器/衣服/项链看初伤与双加，常规实用款50万~150万金币。"
+    },
+    "equip_69_70_simple_stunt": {
+      "label": "70级简易+实用特技（水清/野兽/放下/破血等）",
+      "category": "equipment",
+      "bracket": 69,
+      "gold": 3500000,
+      "unit": "件",
+      "notes": "小特技70简易约200万~500万；70简易大特技(罗汉/晶清/愤怒)属高端货，常超1000万金币。"
+    },
+    "equip_69_60_angry_belt": {
+      "label": "60级愤怒腰带",
+      "category": "equipment",
+      "bracket": 69,
+      "gold": 350000,
+      "unit": "条",
+      "notes": "精锐封辅刚需，实用熔炼满款25万~50万金币。"
+    },
+    "equip_89_70_big_stunt": {
+      "label": "70级常规大特技装（勇武平民过渡罗汉/晶清/玉清）",
+      "category": "equipment",
+      "bracket": 89,
+      "gold": 900000,
+      "unit": "件",
+      "notes": "如实测89女儿样本佩戴的70级罗汉发冠与70级愤怒腰带，是勇武极高性价比方案。"
+    },
+    "equip_89_80_angry_belt": {
+      "label": "80级愤怒腰带",
+      "category": "equipment",
+      "bracket": 89,
+      "gold": 1200000,
+      "unit": "条",
+      "notes": "可打11段黑宝石，89一线/中坚封辅标配，90万~180万金币。"
+    },
+    "equip_89_80_big_stunt": {
+      "label": "80级大特技装（罗汉/晶清/玉清）",
+      "category": "equipment",
+      "bracket": 89,
+      "gold": 2600000,
+      "unit": "件",
+      "notes": "80玉清约120万~180万，80罗汉/晶清约220万~400万金币。"
+    },
+    "equip_89_90_simple_base": {
+      "label": "90级简易实用武器/衣服（可打12段）",
+      "category": "equipment",
+      "bracket": 89,
+      "gold": 3800000,
+      "unit": "件",
+      "notes": "勇武高伤/高封命中核心升级点，250万~600万金币不等。"
+    },
+    "equip_115_100_base_high": {
+      "label": "100级高属性双加基础装（非大特技）",
+      "category": "equipment",
+      "bracket": 115,
+      "gold": 1800000,
+      "unit": "件",
+      "notes": "神威主流毕业底子装，120万~300万金币。"
+    },
+    "equip_115_100_angry_belt": {
+      "label": "100级愤怒腰带",
+      "category": "equipment",
+      "bracket": 115,
+      "gold": 4500000,
+      "unit": "条",
+      "notes": "神威封辅刚需，实用款350万~600万金币。"
+    },
+    "equip_115_100_big_stunt": {
+      "label": "100级大特技装（罗汉/晶清/玉清）",
+      "category": "equipment",
+      "bracket": 115,
+      "gold": 6000000,
+      "unit": "件",
+      "notes": "100级罗汉/晶清按部位与属性约450万~1000万金币；平民可用90级大特技（180万~300万）平替。"
+    },
+    "pet_69_starter": {
+      "label": "69精锐成品8~9技能首发攻宠/群法宠（吸血鬼/忘川）",
+      "category": "pet",
+      "bracket": 69,
+      "gold": 1500000,
+      "unit": "只",
+      "notes": "红书实用成品约100万~220万金币，半红过渡约45万~80万。"
+    },
+    "pet_69_speed_support": {
+      "label": "69精锐成品配速/龟速功能血宠",
+      "category": "pet",
+      "bracket": 69,
+      "gold": 450000,
+      "unit": "只",
+      "notes": "5~7技能全红/半红实用配速性价比极高，30万~65万金币。"
+    },
+    "pet_89_starter": {
+      "label": "89勇武成品8~10技能首发攻宠/群法（芙蓉/御风/珍露/巡游）",
+      "category": "pet",
+      "bracket": 89,
+      "gold": 2500000,
+      "unit": "只",
+      "notes": "高星地煞实用耐攻/群法成品约180万~380万金币。"
+    },
+    "pet_89_speed_support": {
+      "label": "89勇武成品配速/龟速血宠（配高神+高强壮+高反震）",
+      "category": "pet",
+      "bracket": 89,
+      "gold": 750000,
+      "unit": "只",
+      "notes": "50万~110万金币即可配齐非常稳的配速或龟速拉人宠。"
+    },
+    "pet_115_starter": {
+      "label": "115神威成品9~11技能首发耐攻/群法（鬼剑/羽云/菱心/苏摩）",
+      "category": "pet",
+      "bracket": 115,
+      "gold": 4200000,
+      "unit": "只",
+      "notes": "300万~650万金币区间，特殊技能（善恶/壁垒/力劈）另算。"
+    },
+    "pet_115_speed_support": {
+      "label": "115神威成品配速/龟速血宠（雾中仙/净瓶/鬼剑等）",
+      "category": "pet",
+      "bracket": 115,
+      "gold": 1200000,
+      "unit": "只",
+      "notes": "90万~180万金币。"
+    },
+    "qiling_2pc_utility": {
+      "label": "器灵2件套（水火不侵/刀枪不入/风起雷涌/火舞苍穹/妙手回春）",
+      "category": "qiling",
+      "gold": 350000,
+      "unit": "套",
+      "notes": "五开前期最高性价比投入！20万~55万金币直接白嫖整套等级百分比面板（例如89级水火不侵2件=+89法防）。"
+    },
+    "qiling_4pc_dps": {
+      "label": "器灵4件套（风起雷涌/火舞苍穹/石破天惊/急火攻心/惊雷碎胆）",
+      "category": "qiling",
+      "gold": 2600000,
+      "unit": "套",
+      "notes": "中坚输出核心档位，热门4件套常在180万~400万金币。"
+    },
+    "qiling_4pc_def": {
+      "label": "器灵4件套（独当一面/百折不摧/妙手回春/水火不侵/刀枪不入）",
+      "category": "qiling",
+      "gold": 1600000,
+      "unit": "套",
+      "notes": "辅助/封系防御4件套比输出便宜不少，100万~240万金币。"
+    },
+    "qiling_6pc_top": {
+      "label": "器灵6件套成品（火舞/风起/石破/独当/妙手等）",
+      "category": "qiling",
+      "gold": 12000000,
+      "unit": "套",
+      "notes": "毕业级大件，防御/治疗6件约600万~1000万，顶级输出6件常达1000万~2000万+金币。"
+    },
+    "xingyin_65_usable": {
+      "label": "65级实用珍品星印（单/双有效绿字，凑万象星盘3圆1方/3方1圆）",
+      "category": "xingyin",
+      "bracket": 69,
+      "gold": 180000,
+      "unit": "枚",
+      "notes": "凑齐4枚激活门派核心星盘技能总成本约60万~100万金币，极高性价比！"
+    },
+    "xingyin_85_usable": {
+      "label": "85级实用珍品星印（双有效属性，非顶级特效）",
+      "category": "xingyin",
+      "bracket": 89,
+      "gold": 350000,
+      "unit": "枚",
+      "notes": "25万~55万/枚；带优质蓝字特效（示弱/凌强/深渊/束缚/平衡/先发）约100万~300万+。"
+    },
+    "xingyin_105_usable": {
+      "label": "105级实用珍品星印（双有效属性）",
+      "category": "xingyin",
+      "bracket": 115,
+      "gold": 650000,
+      "unit": "枚",
+      "notes": "45万~100万/枚；顶级特效三属性星印可达数百万金币。"
+    },
+    "lunhui_usable_piece": {
+      "label": "轮回令实用件（凑3+3套装+有效器灵百分比增幅）",
+      "category": "lunhui",
+      "gold": 150000,
+      "unit": "枚",
+      "notes": "⚠️ 重要：轮回令为赛年制装备（每年3月底停交易、6月底失效），平民/五开强烈建议仅花少量金币或轮回宝钱凑齐 冠+兵+元（主动）与 法+甲+风（被动）套装，临近赛年末切忌高价追极品！"
+    },
+    "lunhui_high_percent": {
+      "label": "轮回令高百分比极品件（70%+器灵增幅+优质轮回特性）",
+      "category": "lunhui",
+      "gold": 800000,
+      "unit": "枚",
+      "notes": "仅推荐赛年初期冲刺剑会/巅峰赛的玩家投入，需计入赛年折旧率。"
+    }
+  },
+  "notes": "本文件为默认标准老区参考价（2026版）。用户可在应用「设置 -> 物价表」或直接编辑 sync-workspace/prices/default-server.json 调整本区商会1级宝石银币价与摆摊金币行情，引擎会自动热加载并重算所有最低成本提升方案。"
+}

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-26",
+  "game": "梦幻西游手游",
+  "description": "梦幻西游手游9种宝石完整规则：可镶嵌部位、每级属性加成、2^(n-1)数量公式、双孔独立机制及9~13级宝石锤消耗表。",
+  "mechanics": {
+    "slotsPerEquipment": 2,
+    "slotsPerEquipmentMinEquipLevel": 60,
+    "slotsAreIndependent": true,
+    "sameTypeAllowedInBothSlots": true,
+    "asymmetricUpgradeRule": "60级及以上装备均拥有2个完全独立的宝石孔（slotIndex 1 与 2），可镶嵌同种或不同种宝石。例如某腰带双黑宝石为 9+7，将7级升8级仅需 2^7 - 2^6 = 64颗1级石（且无需宝石锤），收益同样是+8速度；而将9级升10级需256颗1级石+3个宝石锤，成本高4倍以上！低成本优化引擎必须始终逐孔对比单点属性成本。",
+    "level1GemCountFormula": "level <= 0 ? 0 : 2^(level - 1)",
+    "upgradeDeltaFormula": "level1Count(target) - level1Count(current)",
+    "hammerRequiredFromLevel": 9,
+    "cumulativeHammerFormula": "level < 9 ? 0 : (level - 8) * 2^(level - 9)",
+    "upgradeHammerDeltaFormula": "cumulativeHammers(target) - cumulativeHammers(current)",
+    "hammerNote": "8->9级单次合成需1个宝石锤保底100%成功；9->10单次2个（但凑第2颗9级还需1个，故已有9升10共需3个）；10->11需8个；11->12需20个；12->13需48个。"
+  },
+  "levelTable": [
+    { "level": 0, "totalLevel1Gems": 0, "deltaFromPrevLevel1Gems": 0, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 1, "totalLevel1Gems": 1, "deltaFromPrevLevel1Gems": 1, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 2, "totalLevel1Gems": 2, "deltaFromPrevLevel1Gems": 1, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 3, "totalLevel1Gems": 4, "deltaFromPrevLevel1Gems": 2, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 4, "totalLevel1Gems": 8, "deltaFromPrevLevel1Gems": 4, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 5, "totalLevel1Gems": 16, "deltaFromPrevLevel1Gems": 8, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 6, "totalLevel1Gems": 32, "deltaFromPrevLevel1Gems": 16, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 7, "totalLevel1Gems": 64, "deltaFromPrevLevel1Gems": 32, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 8, "totalLevel1Gems": 128, "deltaFromPrevLevel1Gems": 64, "cumulativeHammers": 0, "deltaHammersFromPrev": 0 },
+    { "level": 9, "totalLevel1Gems": 256, "deltaFromPrevLevel1Gems": 128, "cumulativeHammers": 1, "deltaHammersFromPrev": 1 },
+    { "level": 10, "totalLevel1Gems": 512, "deltaFromPrevLevel1Gems": 256, "cumulativeHammers": 4, "deltaHammersFromPrev": 3 },
+    { "level": 11, "totalLevel1Gems": 1024, "deltaFromPrevLevel1Gems": 512, "cumulativeHammers": 12, "deltaHammersFromPrev": 8 },
+    { "level": 12, "totalLevel1Gems": 2048, "deltaFromPrevLevel1Gems": 1024, "cumulativeHammers": 32, "deltaHammersFromPrev": 20 },
+    { "level": 13, "totalLevel1Gems": 4096, "deltaFromPrevLevel1Gems": 2048, "cumulativeHammers": 80, "deltaHammersFromPrev": 48 }
+  ],
+  "gems": [
+    {
+      "id": "taiyang",
+      "name": "太阳石",
+      "statName": "物理伤害",
+      "statKey": "physAtk",
+      "gainPerLevel": 8,
+      "unit": "点",
+      "validSlots": ["weapon", "helmet"],
+      "primaryRoles": ["physical"],
+      "notes": "物理输出核心宝石，武器与头盔双孔满打。"
+    },
+    {
+      "id": "yueliang",
+      "name": "月亮石",
+      "statName": "物理防御",
+      "statKey": "physDef",
+      "gainPerLevel": 12,
+      "unit": "点",
+      "validSlots": ["helmet", "armor"],
+      "primaryRoles": ["seal", "support", "magic", "physical"],
+      "notes": "性价比极高的防御宝石，封系/辅助/法系头盔必备，衣甲常与光芒/翡翠/昆仑混搭。"
+    },
+    {
+      "id": "sheli",
+      "name": "舍利子",
+      "statName": "法术伤害",
+      "statKey": "magicAtk",
+      "gainPerLevel": 6,
+      "unit": "点",
+      "validSlots": ["weapon", "necklace"],
+      "primaryRoles": ["magic"],
+      "notes": "法系输出核心宝石，武器与项链双孔满打。"
+    },
+    {
+      "id": "guangmang",
+      "name": "光芒石",
+      "statName": "气血",
+      "statKey": "hp",
+      "gainPerLevel": 40,
+      "unit": "点",
+      "validSlots": ["armor", "belt"],
+      "primaryRoles": ["magic", "support", "physical"],
+      "notes": "龟速法系腰带双光芒；物理/辅助衣甲可1月亮+1光芒或双光芒平衡血防。"
+    },
+    {
+      "id": "hei",
+      "name": "黑宝石",
+      "statName": "速度",
+      "statKey": "speed",
+      "gainPerLevel": 8,
+      "unit": "点",
+      "validSlots": ["belt", "boots"],
+      "primaryRoles": ["seal", "support", "physical"],
+      "notes": "五开速度链微调神器：封系4黑，辅助/物理通常3~4黑，拆/补1级黑宝石即可精准调节±8速防乱敏。"
+    },
+    {
+      "id": "hongwen",
+      "name": "红纹石",
+      "statName": "封印命中",
+      "statKey": "sealHit",
+      "gainPerLevel": 6,
+      "unit": "点",
+      "validSlots": ["weapon"],
+      "primaryRoles": ["seal"],
+      "notes": "封系武器专属，每级+6点封印命中（约合0.6%基础封印命中）。"
+    },
+    {
+      "id": "shenmi",
+      "name": "神秘石",
+      "statName": "抵抗封印",
+      "statKey": "sealResist",
+      "gainPerLevel": 4,
+      "unit": "点",
+      "validSlots": ["belt", "boots"],
+      "primaryRoles": ["magic"],
+      "notes": "龟速法系鞋子专属（不想加速度时打神秘石堆抗封），商会价格往往最便宜。"
+    },
+    {
+      "id": "feicui",
+      "name": "翡翠石",
+      "statName": "法术防御",
+      "statKey": "magicDef",
+      "gainPerLevel": 8,
+      "unit": "点",
+      "validSlots": ["necklace", "armor"],
+      "primaryRoles": ["seal", "support", "physical"],
+      "notes": "封系/辅助/物理项链必备双翡翠，面对高星地煞玄法或双法阵容时衣甲亦可配1颗翡翠。"
+    },
+    {
+      "id": "kunlun",
+      "name": "昆仑玉",
+      "statName": "治疗强度",
+      "statKey": "healPower",
+      "gainPerLevel": 8,
+      "unit": "点",
+      "validSlots": ["weapon", "armor"],
+      "primaryRoles": ["support"],
+      "notes": "普陀/化生/地府武器必备双昆仑；衣甲优先月亮/光芒，奶量严重不足时再考虑衣甲补1颗昆仑。"
+    }
+  ],
+  "recommendedGemsByRole": {
+    "seal": {
+      "weapon": ["红纹石", "红纹石"],
+      "helmet": ["月亮石", "月亮石"],
+      "necklace": ["翡翠石", "翡翠石"],
+      "armor": ["月亮石", "翡翠石"],
+      "belt": ["黑宝石", "黑宝石"],
+      "boots": ["黑宝石", "黑宝石"],
+      "notes": "常规4黑抢速；若防物理点杀优先衣甲双月亮，面对双法可1月亮+1翡翠（与实测89女儿村样本一致）。"
+    },
+    "support": {
+      "weapon": ["昆仑玉", "昆仑玉"],
+      "helmet": ["月亮石", "月亮石"],
+      "necklace": ["翡翠石", "翡翠石"],
+      "armor": ["月亮石", "光芒石"],
+      "belt": ["黑宝石", "黑宝石"],
+      "boots": ["黑宝石", "黑宝石"],
+      "notes": "地府/高速普陀4黑卡二速；化生若需卡三速可在腰带换1光芒石兼顾气血。"
+    },
+    "physical": {
+      "weapon": ["太阳石", "太阳石"],
+      "helmet": ["太阳石", "太阳石"],
+      "necklace": ["翡翠石", "翡翠石"],
+      "armor": ["月亮石", "光芒石"],
+      "belt": ["黑宝石", "黑宝石"],
+      "boots": ["黑宝石", "黑宝石"],
+      "notes": "敏攻/一速物理4黑；耐攻或低速面伤物理可腰带换1光芒石。"
+    },
+    "magic": {
+      "weapon": ["舍利子", "舍利子"],
+      "helmet": ["月亮石", "月亮石"],
+      "necklace": ["舍利子", "舍利子"],
+      "armor": ["月亮石", "光芒石"],
+      "belt": ["光芒石", "光芒石"],
+      "boots": ["神秘石", "神秘石"],
+      "notes": "常规龟速法系选双光芒腰带+双神秘鞋子；速推/高速守尸法系可在鞋子改打黑宝石。"
+    }
+  }
+}

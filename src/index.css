@@ -1,0 +1,279 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --app-bg: #f4f6fa;
+    --app-surface: #ffffff;
+    --app-panel: #f1f5f9;
+    --app-panel-hover: #e8eef6;
+    --app-border: #dce3ee;
+    --app-border-strong: #c6d1e1;
+    --app-text: #0f172a;
+    --app-text-secondary: #334155;
+    --app-text-muted: #64748b;
+    --app-accent: #2563eb;
+    --app-gold: #b45309;
+    --app-jade: #059669;
+    --app-crimson: #dc2626;
+    --scrollbar-track: #eef2f7;
+    --scrollbar-thumb: #cbd5e1;
+  }
+
+  .dark {
+    --app-bg: #0b0f17;
+    --app-surface: #121825;
+    --app-panel: #192233;
+    --app-panel-hover: #212c42;
+    --app-border: #253147;
+    --app-border-strong: #344462;
+    --app-text: #f1f5f9;
+    --app-text-secondary: #cbd5e1;
+    --app-text-muted: #8b9bb4;
+    --app-accent: #3b82f6;
+    --app-gold: #eab308;
+    --app-jade: #10b981;
+    --app-crimson: #ef4444;
+    --scrollbar-track: #0e1420;
+    --scrollbar-thumb: #2b3852;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    font-family:
+      'Inter',
+      'PingFang SC',
+      'Microsoft YaHei',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    font-feature-settings: 'tnum' on, 'lnum' on;
+  }
+
+  body {
+    background-color: var(--app-bg) !important;
+    color: var(--app-text) !important;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+@layer components {
+  .app-card {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    @apply rounded-xl;
+  }
+
+  .app-panel {
+    background-color: var(--app-panel);
+    border: 1px solid var(--app-border);
+    @apply rounded-lg;
+  }
+
+  .app-input {
+    background-color: var(--app-panel);
+    border: 1px solid var(--app-border);
+    color: var(--app-text);
+    @apply rounded-lg px-3 py-2 text-sm outline-none transition-colors;
+  }
+
+  .app-input:focus {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+  }
+
+  .app-input::placeholder {
+    color: var(--app-text-muted);
+  }
+
+  .app-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500 active:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .app-btn-gold {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400 active:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .app-btn-secondary {
+    background-color: var(--app-panel);
+    border: 1px solid var(--app-border);
+    color: var(--app-text);
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .app-btn-secondary:hover:not(:disabled) {
+    background-color: var(--app-panel-hover);
+    border-color: var(--app-border-strong);
+  }
+
+  .app-btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400;
+  }
+
+  .app-muted {
+    color: var(--app-text-muted);
+  }
+
+  .app-secondary {
+    color: var(--app-text-secondary);
+  }
+
+  /* Glassmorphic surfaces for StallMonitorPage over sect character backdrops */
+  .stall-glass-card {
+    background-color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    @apply rounded-xl;
+  }
+
+  .dark .stall-glass-card {
+    background-color: rgba(18, 24, 37, 0.82);
+    border: 1px solid rgba(51, 65, 85, 0.72);
+    box-shadow: 0 8px 28px -6px rgba(2, 6, 23, 0.45);
+  }
+
+  .stall-glass-panel {
+    background-color: rgba(241, 245, 249, 0.78);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    @apply rounded-lg;
+  }
+
+  .dark .stall-glass-panel {
+    background-color: rgba(25, 34, 51, 0.76);
+    border: 1px solid rgba(51, 65, 85, 0.65);
+  }
+}
+
+@keyframes stall-switch-banner-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-stall-switch-banner {
+  animation: stall-switch-banner-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Markdown content styling for Advisor chat & Knowledge preview */
+.mhxy-markdown {
+  @apply text-sm leading-relaxed break-words;
+  color: var(--app-text);
+}
+
+.mhxy-markdown h1 {
+  @apply text-lg font-bold mt-4 mb-2 pb-1;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.mhxy-markdown h2 {
+  @apply text-base font-semibold mt-4 mb-2;
+}
+
+.mhxy-markdown h3 {
+  @apply text-sm font-semibold mt-3 mb-1.5;
+}
+
+.mhxy-markdown p {
+  @apply my-2;
+}
+
+.mhxy-markdown p:first-child {
+  @apply mt-0;
+}
+
+.mhxy-markdown p:last-child {
+  @apply mb-0;
+}
+
+.mhxy-markdown ul {
+  @apply list-disc pl-5 my-2 space-y-1;
+}
+
+.mhxy-markdown ol {
+  @apply list-decimal pl-5 my-2 space-y-1;
+}
+
+.mhxy-markdown li > p {
+  @apply my-0.5;
+}
+
+.mhxy-markdown code {
+  background-color: var(--app-panel);
+  border: 1px solid var(--app-border);
+  @apply rounded px-1.5 py-0.5 text-xs font-mono;
+}
+
+.mhxy-markdown pre {
+  background-color: var(--app-panel);
+  border: 1px solid var(--app-border);
+  @apply rounded-lg p-3 my-2.5 overflow-x-auto text-xs font-mono;
+}
+
+.mhxy-markdown pre code {
+  @apply bg-transparent border-0 p-0;
+}
+
+.mhxy-markdown blockquote {
+  border-left: 3px solid var(--app-accent);
+  background-color: var(--app-panel);
+  @apply pl-3 pr-2 py-1.5 my-2.5 rounded-r-lg text-xs;
+  color: var(--app-text-secondary);
+}
+
+.mhxy-markdown table {
+  @apply w-full border-collapse my-2.5 text-xs;
+}
+
+.mhxy-markdown th,
+.mhxy-markdown td {
+  border: 1px solid var(--app-border);
+  @apply px-2.5 py-1.5 text-left;
+}
+
+.mhxy-markdown th {
+  background-color: var(--app-panel);
+  @apply font-semibold;
+}
+
+.mhxy-markdown hr {
+  border-color: var(--app-border);
+  @apply my-3;
+}
+
+.mhxy-markdown a {
+  @apply text-blue-500 underline underline-offset-2 hover:text-blue-400;
+}

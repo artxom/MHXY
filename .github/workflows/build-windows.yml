@@ -1,0 +1,58 @@
+name: Build Windows Desktop App
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          (Get-Content package-lock.json -Raw) -replace 'https://registry\.npmmirror\.com/', 'https://registry.npmjs.org/' | Set-Content package-lock.json -NoNewline
+          npm ci --registry=https://registry.npmjs.org
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest suite
+        run: npm test
+
+      - name: Ensure sync-workspace directory exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "sync-workspace")) {
+            New-Item -ItemType Directory -Path "sync-workspace" | Out-Null
+          }
+
+      - name: Build Windows installer (NSIS) and portable executable
+        run: npm run package:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mhxy-cbg-squad-analyzer-win-x64
+          path: |
+            release/**/*.exe
+            release/**/*.blockmap
+          if-no-files-found: error
+          retention-days: 30

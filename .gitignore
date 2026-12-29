@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+dist-pages/
+release/
+coverage/
+
+# Local runtime state & databases (never commit user secrets/DBs)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# macOS MHXY stall-monitor local config, compiled binary, large test screenshots & runtime artifacts
+tools/stall-monitor/config.json
+tools/stall-monitor/bin/
+tools/stall-monitor/state/
+tools/stall-monitor/logs/
+tools/stall-monitor/tests/fixtures/
+tools/stall-monitor/**/__pycache__/

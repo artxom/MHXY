@@ -1,0 +1,346 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-26",
+  "game": "梦幻西游手游",
+  "description": "梦幻西游手游核心特技愤怒消耗表（正常/愤怒腰带80%）、五开PVE难度/PVP特技缺口标准、防乱敏速度链规则与五开召唤灵池配置标准。",
+  "angerBeltMultiplier": 0.8,
+  "maxAnger": 150,
+  "stunts": [
+    {
+      "id": "luohan",
+      "name": "罗汉金钟",
+      "category": "defense",
+      "angerCostNormal": 150,
+      "angerCostAngryBelt": 120,
+      "requiresAngryBelt": true,
+      "effect": "使己方全体（含召唤灵）受到的法术伤害减半，持续3回合。",
+      "preferredHolders": ["support", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 1 },
+        "pve_hard": { "min": 2, "recommended": 2 },
+        "pvp_arena": { "min": 2, "recommended": 3 }
+      },
+      "notes": "高星地煞/星官/PVP第一刚需大特技！无愤怒腰带需满150怒极难释放，至少2名核心单位（如普陀+封系或地府）各带1个形成轮转。"
+    },
+    {
+      "id": "jingqing",
+      "name": "晶清诀",
+      "category": "cleanse",
+      "angerCostNormal": 150,
+      "angerCostAngryBelt": 120,
+      "requiresAngryBelt": true,
+      "effect": "解除己方全体异常状态，并回复每人15%气血。",
+      "preferredHolders": ["support", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 1 },
+        "pve_hard": { "min": 1, "recommended": 2 },
+        "pvp_arena": { "min": 2, "recommended": 2 }
+      },
+      "notes": "高星地煞/PVP翻盘核心，建议三速化生与一速封系至少合计有2个群体解封（晶清/玉清组合）。"
+    },
+    {
+      "id": "yuqing",
+      "name": "玉清诀",
+      "category": "cleanse",
+      "angerCostNormal": 125,
+      "angerCostAngryBelt": 100,
+      "requiresAngryBelt": true,
+      "effect": "解除己方全体异常状态（不回血，愤怒门槛更低）。",
+      "preferredHolders": ["seal", "support"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 1, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 2 }
+      },
+      "notes": "五开低成本替代晶清的性价比之王！仅100怒（带愤怒腰带）且装备价格远低于同级晶清，适合一速封或二速辅助背。"
+    },
+    {
+      "id": "cihang",
+      "name": "慈航普度",
+      "category": "revive",
+      "angerCostNormal": 150,
+      "angerCostAngryBelt": 120,
+      "requiresAngryBelt": true,
+      "effect": "复活己方全部倒地队友并完全回满气血，使用者气血魔法归1（残局绝地翻盘）。",
+      "preferredHolders": ["support", "magic", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 0, "recommended": 1 }
+      },
+      "notes": "越级杀六星/七星地煞、泡泡王及PVP绝境翻盘神器，最好给龟速或不易被控怒的三速辅助/法系备一件。"
+    },
+    {
+      "id": "shuiqing",
+      "name": "水清诀",
+      "category": "cleanse",
+      "angerCostNormal": 50,
+      "angerCostAngryBelt": 40,
+      "requiresAngryBelt": false,
+      "effect": "解除己方单体异常状态（低怒高频，保输出/保一速出手）。",
+      "preferredHolders": ["support", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 1 },
+        "pve_hard": { "min": 2, "recommended": 3 },
+        "pvp_arena": { "min": 2, "recommended": 3 }
+      },
+      "notes": "性价比最高的小特技！40怒即可保四速物理稳定出手或保队友放罗汉，二速/三速辅助必带。"
+    },
+    {
+      "id": "bingqing",
+      "name": "冰清诀",
+      "category": "cleanse",
+      "angerCostNormal": 100,
+      "angerCostAngryBelt": 80,
+      "requiresAngryBelt": false,
+      "effect": "解除己方单体异常状态并回复25%气血（且单解抗封提升）。",
+      "preferredHolders": ["support", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "救残血大唐横扫或保濒死主力出手的强效单解，价格亲民。"
+    },
+    {
+      "id": "xiaoli",
+      "name": "笑里藏刀",
+      "category": "control",
+      "angerCostNormal": 40,
+      "angerCostAngryBelt": 32,
+      "requiresAngryBelt": false,
+      "effect": "减少敌方单体70点愤怒。",
+      "preferredHolders": ["seal", "support"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 1, "recommended": 1 },
+        "pvp_arena": { "min": 2, "recommended": 3 }
+      },
+      "notes": "PVP核心必带（一速封+二速辅助至少2个），地煞中可用于控敌方铁血/玄法/长生怪的大特技。"
+    },
+    {
+      "id": "yeshou",
+      "name": "野兽之力",
+      "category": "buff",
+      "angerCostNormal": 40,
+      "angerCostAngryBelt": 32,
+      "requiresAngryBelt": false,
+      "effect": "提高己方单体物理伤害10%，持续至战斗结束。",
+      "preferredHolders": ["support", "physical"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 1 },
+        "pve_hard": { "min": 1, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "只要队里有物理系就必带1个！最推荐由辅助或物理自己（项链/鞋子位低成本）携带。"
+    },
+    {
+      "id": "fangxia",
+      "name": "放下屠刀",
+      "category": "debuff",
+      "angerCostNormal": 30,
+      "angerCostAngryBelt": 24,
+      "requiresAngryBelt": false,
+      "effect": "降低敌方单体物理伤害10%，持续至战斗结束。",
+      "preferredHolders": ["support", "seal", "magic"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 1, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 2 }
+      },
+      "notes": "全游耗怒最低的神级防御小特技！24怒削弱地煞物理主怪或PVP对面一速物理，买一件极便宜。"
+    },
+    {
+      "id": "ningzhi",
+      "name": "凝滞术",
+      "category": "debuff",
+      "angerCostNormal": 35,
+      "angerCostAngryBelt": 28,
+      "requiresAngryBelt": false,
+      "effect": "降低敌方单体10%速度，持续至战斗结束。",
+      "preferredHolders": ["seal", "support"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "PVP抢一速/物理抢速必备，配合流云诀可制造20%速度差。"
+    },
+    {
+      "id": "liuyun",
+      "name": "流云诀",
+      "category": "buff",
+      "angerCostNormal": 40,
+      "angerCostAngryBelt": 32,
+      "requiresAngryBelt": false,
+      "effect": "提高己方单体10%速度，持续至战斗结束。",
+      "preferredHolders": ["support", "seal"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "与凝滞术成对出现，用于确保我方一速封或物理拿到全场先手。"
+    },
+    {
+      "id": "poxue",
+      "name": "破血狂攻",
+      "category": "physical_attack",
+      "angerCostNormal": 80,
+      "angerCostAngryBelt": 64,
+      "requiresAngryBelt": false,
+      "effect": "对敌方单体发动2次物理攻击。",
+      "preferredHolders": ["physical"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 1 },
+        "pve_hard": { "min": 1, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "物理输出第一核心特技（狮驼防无变身回合、大唐残血输出、月宫/花果补刀点杀）。"
+    },
+    {
+      "id": "ruodian",
+      "name": "弱点击破",
+      "category": "physical_attack",
+      "angerCostNormal": 50,
+      "angerCostAngryBelt": 40,
+      "requiresAngryBelt": false,
+      "effect": "临时忽视敌方大量物理防御进行一次强力单体物理攻击。",
+      "preferredHolders": ["physical"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 1, "recommended": 1 }
+      },
+      "notes": "低怒破防神技，打高物防辅助/耐攻宠/地煞铁血极香，物理预算有限时极佳平替或副特技。"
+    },
+    {
+      "id": "suijia",
+      "name": "碎甲术",
+      "category": "debuff",
+      "angerCostNormal": 80,
+      "angerCostAngryBelt": 64,
+      "requiresAngryBelt": false,
+      "effect": "降低敌方全体5%物理防御，持续至战斗结束。",
+      "preferredHolders": ["support", "physical"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 0, "recommended": 1 }
+      },
+      "notes": "多物理/狮驼推土机五开核心增伤特技，单物理队非必需。"
+    },
+    {
+      "id": "sanshi",
+      "name": "散失咒",
+      "category": "control",
+      "angerCostNormal": 125,
+      "angerCostAngryBelt": 100,
+      "requiresAngryBelt": true,
+      "effect": "有概率驱散敌方全体的增益状态（如罗汉金钟、灵动、金刚等）。",
+      "preferredHolders": ["seal", "support", "magic"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 0 },
+        "pvp_arena": { "min": 0, "recommended": 1 }
+      },
+      "notes": "双法/多法推进队在PVP破解敌方罗汉金钟的战略特技；传统五开PVE通常无需优先购买。"
+    },
+    {
+      "id": "sihai",
+      "name": "四海升平",
+      "category": "heal",
+      "angerCostNormal": 135,
+      "angerCostAngryBelt": 108,
+      "requiresAngryBelt": true,
+      "effect": "回复己方全体25%气血（受人物等级上限约束）。",
+      "preferredHolders": ["support", "magic"],
+      "squadTargets": {
+        "pve_daily": { "min": 0, "recommended": 0 },
+        "pve_hard": { "min": 0, "recommended": 1 },
+        "pvp_arena": { "min": 0, "recommended": 1 }
+      },
+      "notes": "单奶五开阵容或面对高星地煞面伤时的强力续航大特技，通常由二速/三速辅助或法系携带。"
+    }
+  ],
+  "speedChainRules": {
+    "turnSpeedFluctuationPercent": 5,
+    "exactNoChaosRatio": 1.1053,
+    "safeGapPercent": 10,
+    "warnGapPercent": 5,
+    "explanation": "梦幻西游手游每回合实际出手速度在面板速度的 95% ~ 105% 之间随机波动。欲保证A绝对快于B永不乱敏，需满足 A * 0.95 > B * 1.05，即 A / B > 1.1053（工程安全线取 >10% 绝对稳健，5%~10%为轻度乱敏区，0%~5%为高危乱敏区，<0%为顺序倒挂）。",
+    "statusThresholds": {
+      "safe": "gapPercent >= 10",
+      "warn_5pct": "gapPercent >= 5 && gapPercent < 10",
+      "risk_10pct": "gapPercent >= 0 && gapPercent < 5",
+      "inverted": "gapPercent < 0"
+    },
+    "petSpeedRules": {
+      "speedSupportPet": {
+        "minRatioOverOwner": 1.105,
+        "recommendedAdditiveGapByBracket": {
+          "69": { "min": 60, "recommended": 100 },
+          "89": { "min": 80, "recommended": 130 },
+          "115": { "min": 100, "recommended": 160 }
+        },
+        "rule": "配速血宠速度必须高于对应人物速度的1.105倍（或按等级段高出60~160点，两者取较大值），才能保证拉起/解封/喂大金后人物当回合100%稳定出手不乱敏！"
+      },
+      "turtleRevivePet": {
+        "maxSpeedByBracket": {
+          "69": 260,
+          "89": 320,
+          "115": 380
+        },
+        "rule": "龟速拉人宠必须慢于全场最慢的敌方及己方法系输出（拉起倒地单位免遭守尸），速度越低越好（打迟钝/低速资质）。"
+      }
+    },
+    "standard5BoxSpeedOrder": [
+      { "rank": 1, "role": "seal", "label": "一速封系（女儿/方寸/盘丝）", "reason": "抢先手控敌方神封/输出、控怒" },
+      { "rank": 2, "role": "support", "label": "二速增益辅助（普陀/地府）", "reason": "先手灵动/六道/罗汉/水清，在物理前挂好增伤与防御" },
+      { "rank": 3, "role": "support", "label": "三速治疗辅助（化生/普陀）", "reason": "紧贴物理之前推血/解封/拉人，保四速物理出手" },
+      { "rank": 4, "role": "physical", "label": "四速物理输出（月宫/大唐/花果/狮驼）", "reason": "吃满辅助增益后精准点杀前排或压血线" },
+      { "rank": 5, "role": "magic", "label": "五速法系输出（魔王/龙宫/小雷音/须弥海）", "reason": "尾速面伤清场并守尸" }
+    ]
+  },
+  "petPoolTargets": {
+    "description": "5人固定队/五开整体召唤灵功能池配置建议（按全队5人总计）。",
+    "goals": {
+      "pve_daily": {
+        "starter_phys": { "label": "首发攻宠（连击/隐攻/善恶）", "min": 3, "recommended": 5 },
+        "starter_magic": { "label": "首发群法（认证群法）", "min": 2, "recommended": 5 },
+        "speed_support": { "label": "配速血宠（卡速解封喂药）", "min": 1, "recommended": 2 },
+        "turtle_revive": { "label": "龟速拉人宠（迟钝防守尸）", "min": 0, "recommended": 1 },
+        "flash_magic": { "label": "瞬法收割宠", "min": 0, "recommended": 1 },
+        "flash_phys": { "label": "瞬击点杀宠", "min": 0, "recommended": 0 },
+        "anti_ghost": { "label": "驱鬼/感知功能宠", "min": 1, "recommended": 2 }
+      },
+      "pve_hard": {
+        "starter_phys": { "label": "首发攻宠（耐攻/连击/血攻/壁垒）", "min": 4, "recommended": 5 },
+        "starter_magic": { "label": "首发/次发群法宠", "min": 2, "recommended": 3 },
+        "speed_support": { "label": "配速血宠（封系+双辅助各配1只）", "min": 3, "recommended": 4 },
+        "turtle_revive": { "label": "龟速拉人宠（防高星地煞法系守尸）", "min": 1, "recommended": 2 },
+        "flash_magic": { "label": "瞬法补刀宠", "min": 1, "recommended": 2 },
+        "flash_phys": { "label": "瞬击清前排宠", "min": 1, "recommended": 2 },
+        "anti_ghost": { "label": "驱鬼/感知功能宠（清鬼魂怪/隐身怪）", "min": 2, "recommended": 3 }
+      },
+      "pvp_arena": {
+        "starter_phys": { "label": "首发攻宠（耐攻/善恶/力劈/隐攻）", "min": 5, "recommended": 5 },
+        "starter_magic": { "label": "群法推进宠", "min": 3, "recommended": 5 },
+        "speed_support": { "label": "配速血宠（至少覆盖一速/二速/三速）", "min": 4, "recommended": 5 },
+        "turtle_revive": { "label": "龟速拉人宠（残局慈航/拉起翻盘）", "min": 2, "recommended": 3 },
+        "flash_magic": { "label": "瞬法须弥/认证群法（决胜收割）", "min": 2, "recommended": 4 },
+        "flash_phys": { "label": "瞬击点杀宠", "min": 2, "recommended": 3 },
+        "anti_ghost": { "label": "驱鬼/感知功能宠", "min": 2, "recommended": 3 }
+      }
+    },
+    "roleChecklists": {
+      "starter_phys": "核心技能：高必+高连/善恶+高偷+高神/高保命+高强壮（难度PVE强烈建议带高防御/高反震+坐骑共患/眷恋纹饰）。",
+      "starter_magic": "核心技能：认证群法+高魔心+高法暴+高法连+高神佑+高强壮（高星地煞可配高反震/高招架）。",
+      "speed_support": "核心技能：高敏捷+高神佑+高隐身/高防御+高反震+高强壮+高幸运；内丹优先玄武躯/腾挪劲/神机步；速度严格高于主人10.5%+。",
+      "turtle_revive": "核心技能：迟钝+高神佑+高强壮+高防御+高反震+高隐身（可选）；低速资质+坐骑不屈/硬化纹饰。",
+      "flash_magic": "核心技能：认证单/群法+高魔心+高法暴+高法连+高遗志+高进暴+高感知/驱鬼（专属内丹/双星爆/催心浪）。",
+      "flash_phys": "核心技能：高必+高偷+高强力+高突进+高遗志+高先发/高感知+生死决/舍身击。",
+      "anti_ghost": "核心技能：高级驱鬼（对鬼魂目标伤害翻倍且击飞不复活）或高级感知（破隐身），日常地煞/星官/PVP必有至少2只覆盖。"
+    }
+  }
+}
