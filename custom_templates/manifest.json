@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-29T13:36:27+08:00",
+  "templates": [
+    {
+      "id": "tpl_mac_001_12591",
+      "category": "法宝",
+      "item_name": "八阵旗·精华",
+      "file": "fabao/tpl_mac_001_12591.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_002_13047",
+      "category": "法宝",
+      "item_name": "无相灵印·精华",
+      "file": "fabao/tpl_mac_002_13047.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_003_11838",
+      "category": "法宝",
+      "item_name": "琉璃罩·精华",
+      "file": "fabao/tpl_mac_003_11838.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_004_11606",
+      "category": "法宝",
+      "item_name": "九梵清莲·精华",
+      "file": "fabao/tpl_mac_004_11606.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_005_12230",
+      "category": "法宝",
+      "item_name": "招魂幡·精华",
+      "file": "fabao/tpl_mac_005_12230.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_006_12096",
+      "category": "法宝",
+      "item_name": "落雨金钱·精华",
+      "file": "fabao/tpl_mac_006_12096.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    },
+    {
+      "id": "tpl_mac_007_10743",
+      "category": "法宝",
+      "item_name": "飞剑·精华",
+      "file": "fabao/tpl_mac_007_10743.png",
+      "created_at": "2026-12-29T13:36:27+08:00"
+    }
+  ]
+}
