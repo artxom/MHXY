@@ -9,6 +9,7 @@ import { CharactersPage } from '@/pages/CharactersPage';
 import { AdvisorPage } from '@/pages/AdvisorPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { StallMonitorPage } from '@/pages/StallMonitorPage';
+import { CbgGoldPage } from '@/pages/CbgGoldPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 
 function AppShell() {
@@ -28,6 +29,8 @@ function AppShell() {
         return <WorkspacePage />;
       case 'stall-monitor':
         return <StallMonitorPage />;
+      case 'cbg-gold':
+        return <CbgGoldPage />;
       case 'settings':
         return <SettingsPage />;
     }

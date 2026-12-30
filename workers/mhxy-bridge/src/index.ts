@@ -22,6 +22,8 @@ import { isVlmConfigured, runVlmRecognize, type VlmRecognizeRequest } from './vl
 
 const WORKER_VERSION = '1.0.0';
 const MAX_CONFLICT_RETRIES = 3;
+const DEFAULT_CBG_GOLD_BRANCH = 'cbg-gold-data';
+const DEFAULT_CBG_GOLD_PATH = 'cbg-gold.json';
 
 // ============================================================================
 // CORS & Security Helpers
@@ -431,6 +433,62 @@ async function handleGetInventory(request: Request, env: WorkerEnv): Promise<Res
   });
 }
 
+function resolveCbgGoldBranch(env: WorkerEnv): string {
+  return (env.CBG_GOLD_BRANCH ?? DEFAULT_CBG_GOLD_BRANCH).trim() || DEFAULT_CBG_GOLD_BRANCH;
+}
+
+function resolveCbgGoldPath(env: WorkerEnv): string {
+  return (env.CBG_GOLD_PATH ?? DEFAULT_CBG_GOLD_PATH).trim() || DEFAULT_CBG_GOLD_PATH;
+}
+
+async function handleGetCbgGold(request: Request, env: WorkerEnv): Promise<Response> {
+  const branch = resolveCbgGoldBranch(env);
+  const filePath = resolveCbgGoldPath(env);
+  const fetchedAt = nowIso();
+
+  const rec = await getGitHubTextFile(env, branch, filePath);
+  if (!rec) {
+    return jsonResponse(request, env, {
+      ok: true,
+      initialized: false,
+      snapshot: null,
+      sha: null,
+      fetchedAt,
+    });
+  }
+
+  let snapshot: unknown;
+  try {
+    snapshot = JSON.parse(rec.text);
+  } catch {
+    return jsonResponse(request, env, {
+      ok: true,
+      initialized: false,
+      snapshot: null,
+      sha: rec.sha || null,
+      fetchedAt,
+    });
+  }
+
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+    return jsonResponse(request, env, {
+      ok: true,
+      initialized: false,
+      snapshot: null,
+      sha: rec.sha || null,
+      fetchedAt,
+    });
+  }
+
+  return jsonResponse(request, env, {
+    ok: true,
+    initialized: true,
+    snapshot,
+    sha: rec.sha || null,
+    fetchedAt,
+  });
+}
+
 async function handleMutateInventory(request: Request, env: WorkerEnv): Promise<Response> {
   const body = (await request.json().catch(() => null)) as InventoryMutationBody | null;
   if (!body || typeof body !== 'object') {
@@ -662,6 +720,7 @@ export default {
           repo: env.GITHUB_REPO,
           liveDataBranch: env.LIVE_DATA_BRANCH,
           inventoryBranch: env.INVENTORY_BRANCH,
+          cbgGoldBranch: resolveCbgGoldBranch(env),
           tokenConfigured: Boolean(env.GITHUB_TOKEN?.trim()),
           passcodeConfigured: Boolean(env.WRITE_PASSCODE?.trim()),
           vlmConfigured: isVlmConfigured(env),
@@ -675,6 +734,10 @@ export default {
 
       if (request.method === 'GET' && pathname === '/api/inventory') {
         return await handleGetInventory(request, env);
+      }
+
+      if (request.method === 'GET' && pathname === '/api/cbg-gold') {
+        return await handleGetCbgGold(request, env);
       }
 
       if (request.method === 'GET' && pathname === '/api/templates') {

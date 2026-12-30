@@ -36,7 +36,8 @@ import {
   type CloudInventoryMutation,
 } from './bridgeClient';
 import { BridgeSettingsSheet } from './BridgeSettingsSheet';
-import { createDemoSnapshot } from './demoSnapshot';
+import { CbgGoldTab } from './CbgGoldTab';
+import { createDemoCbgGoldSnapshot, createDemoSnapshot } from './demoSnapshot';
 import {
   formatRelativeTime,
   type HolderSummary,
@@ -49,10 +50,13 @@ import { SellableMatchesCard } from './SellableMatchesCard';
 import {
   buildRawSnapshotUrl,
   buildRepoUrl,
+  fetchCbgGoldSnapshot,
   fetchLiveSnapshot,
+  resolveCbgGoldCoords,
   resolveSnapshotCoords,
 } from './snapshotClient';
 import type {
+  CbgGoldSnapshot,
   PublicInventoryAccount,
   PublicScanItem,
   PublicSellableMatch,
@@ -64,7 +68,7 @@ import { WalletHeroCard } from './WalletHeroCard';
 import { WalletPassDeck } from './WalletPassDeck';
 import { WebUploadSheet } from './WebUploadSheet';
 
-type DashboardTab = 'vacancies' | 'inventory' | 'market';
+type DashboardTab = 'vacancies' | 'inventory' | 'market' | 'cbg-gold';
 
 interface ToastBanner {
   id: number;
@@ -98,8 +102,19 @@ function readInitialDemoFlag(): boolean {
   return val === '1' || val === 'true';
 }
 
+function readTabFromHash(): DashboardTab | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (raw === 'cbg-gold') return 'cbg-gold';
+  if (raw === 'vacancies') return 'vacancies';
+  if (raw === 'inventory') return 'inventory';
+  if (raw === 'market') return 'market';
+  return null;
+}
+
 export function DashboardApp() {
   const coords = useMemo(() => resolveSnapshotCoords(), []);
+  const cbgGoldCoords = useMemo(() => resolveCbgGoldCoords(coords), [coords]);
   const [demoMode, setDemoMode] = useState<boolean>(() => readInitialDemoFlag());
   const [theme, setTheme] = useState<'dark' | 'light'>(() => readInitialTheme());
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(() =>
@@ -109,6 +124,19 @@ export function DashboardApp() {
   const [loading, setLoading] = useState(() => !readInitialDemoFlag());
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // CBG Gold Account Monitor snapshot state
+  const [cbgGoldSnapshot, setCbgGoldSnapshot] = useState<CbgGoldSnapshot | null>(() =>
+    readInitialDemoFlag() ? createDemoCbgGoldSnapshot() : null,
+  );
+  const [cbgGoldInitialized, setCbgGoldInitialized] = useState<boolean>(() =>
+    readInitialDemoFlag(),
+  );
+  const [cbgGoldChannel, setCbgGoldChannel] = useState<SnapshotFetchChannel | null>(null);
+  const [cbgGoldLoading, setCbgGoldLoading] = useState(() => !readInitialDemoFlag());
+  const [cbgGoldRefreshing, setCbgGoldRefreshing] = useState(false);
+  const [cbgGoldError, setCbgGoldError] = useState<string | null>(null);
+
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -128,14 +156,18 @@ export function DashboardApp() {
   const [busyActionKey, setBusyActionKey] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastBanner | null>(null);
 
-  // Navigation & interactive state
-  const [activeTab, setActiveTab] = useState<DashboardTab>('vacancies');
+  // Navigation & interactive state (respect #cbg-gold / hash deep-link)
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    () => readTabFromHash() ?? 'vacancies',
+  );
   const [vacOnlySellable, setVacOnlySellable] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<'all' | SquadSlotNumber>('all');
   const [selectedItem, setSelectedItem] = useState<SelectedItemDetail | null>(null);
 
   const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
   const hasLoadedRef = useRef<boolean>(readInitialDemoFlag());
+  const hasLoadedCbgGoldRef = useRef<boolean>(readInitialDemoFlag());
+  const didInitialHashScrollRef = useRef<boolean>(false);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback(
@@ -252,19 +284,100 @@ export function DashboardApp() {
     [bridgeUrl, coords, demoMode],
   );
 
+  const loadCbgGoldSnapshot = useCallback(
+    async (opts?: { manual?: boolean }) => {
+      if (demoMode) {
+        setCbgGoldSnapshot(createDemoCbgGoldSnapshot());
+        setCbgGoldInitialized(true);
+        setCbgGoldChannel(null);
+        setCbgGoldError(null);
+        setCbgGoldLoading(false);
+        setCbgGoldRefreshing(false);
+        setNowMs(Date.now());
+        return;
+      }
+
+      if (opts?.manual) {
+        setCbgGoldRefreshing(true);
+      } else if (!hasLoadedCbgGoldRef.current) {
+        setCbgGoldLoading(true);
+      }
+
+      try {
+        const res = await fetchCbgGoldSnapshot({
+          coords: cbgGoldCoords,
+          bypassEtag: Boolean(opts?.manual),
+          bridgeUrl,
+        });
+        hasLoadedCbgGoldRef.current = true;
+        setCbgGoldInitialized(res.initialized);
+        setCbgGoldSnapshot(res.snapshot);
+        setCbgGoldChannel(res.channel);
+        setCbgGoldError(null);
+      } catch (err) {
+        setCbgGoldError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setCbgGoldLoading(false);
+        setCbgGoldRefreshing(false);
+        setNowMs(Date.now());
+      }
+    },
+    [bridgeUrl, cbgGoldCoords, demoMode],
+  );
+
+  const handleRefreshAll = useCallback(async () => {
+    await Promise.all([
+      loadSnapshot({ manual: true }),
+      loadCbgGoldSnapshot({ manual: true }),
+    ]);
+  }, [loadSnapshot, loadCbgGoldSnapshot]);
+
   useEffect(() => {
     void loadSnapshot();
   }, [loadSnapshot]);
+
+  useEffect(() => {
+    void loadCbgGoldSnapshot();
+  }, [loadCbgGoldSnapshot]);
 
   useEffect(() => {
     if (!autoRefresh || demoMode) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         void loadSnapshot();
+        void loadCbgGoldSnapshot();
       }
     }, AUTO_REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [autoRefresh, demoMode, loadSnapshot]);
+  }, [autoRefresh, demoMode, loadSnapshot, loadCbgGoldSnapshot]);
+
+  // Listen for URL hash changes (e.g. Bark notification link #cbg-gold)
+  useEffect(() => {
+    const onHashChange = () => {
+      const target = readTabFromHash();
+      if (target) {
+        setActiveTab(target);
+        if (target === 'cbg-gold') {
+          window.setTimeout(() => {
+            tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // One-time deep-link scroll when landing directly on #cbg-gold
+  useEffect(() => {
+    if (didInitialHashScrollRef.current) return;
+    if (readTabFromHash() !== 'cbg-gold') return;
+    if (!snapshot && loading) return;
+    didInitialHashScrollRef.current = true;
+    window.setTimeout(() => {
+      tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, [snapshot, loading]);
 
   // Global Windows Ctrl+V image paste -> opens upload sheet directly and starts parsing!
   useEffect(() => {
@@ -532,33 +645,46 @@ export function DashboardApp() {
     tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
+  const selectTab = useCallback((nextTab: DashboardTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (nextTab === 'cbg-gold') {
+        url.hash = '#cbg-gold';
+      } else if (url.hash.toLowerCase() === '#cbg-gold') {
+        url.hash = '';
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
+
   const handleJumpSlot = useCallback(
     (slot: SquadSlotNumber) => {
       setSelectedSlot(slot);
-      setActiveTab('inventory');
+      selectTab('inventory');
       scrollToTabs();
     },
-    [scrollToTabs],
+    [scrollToTabs, selectTab],
   );
 
   const handleJumpVacancies = useCallback(
     (onlySellable: boolean) => {
       setVacOnlySellable(onlySellable);
-      setActiveTab('vacancies');
+      selectTab('vacancies');
       scrollToTabs();
     },
-    [scrollToTabs],
+    [scrollToTabs, selectTab],
   );
 
   const handleJumpInventory = useCallback(() => {
-    setActiveTab('inventory');
+    selectTab('inventory');
     scrollToTabs();
-  }, [scrollToTabs]);
+  }, [scrollToTabs, selectTab]);
 
   const handleJumpMarket = useCallback(() => {
-    setActiveTab('market');
+    selectTab('market');
     scrollToTabs();
-  }, [scrollToTabs]);
+  }, [scrollToTabs, selectTab]);
 
   const handleOpenUpload = useCallback(
     (slot?: SquadSlotNumber) => {
@@ -571,9 +697,13 @@ export function DashboardApp() {
 
   const exitDemoMode = useCallback(() => {
     hasLoadedRef.current = false;
+    hasLoadedCbgGoldRef.current = false;
     setDemoMode(false);
     setSnapshot(null);
+    setCbgGoldSnapshot(null);
+    setCbgGoldInitialized(false);
     setLoading(true);
+    setCbgGoldLoading(true);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('demo');
@@ -581,29 +711,39 @@ export function DashboardApp() {
     }
   }, []);
 
+  const cbgGoldQualifiedCount = cbgGoldSnapshot?.scan.qualified_count ?? 0;
+
   const tabs: Array<{
     id: DashboardTab;
     label: string;
     mobileLabel: string;
-    count: number;
+    count: number | null;
+    highlightCount?: boolean;
   }> = [
     {
       id: 'vacancies',
       label: '摆摊空位',
-      mobileLabel: '摆摊空位',
+      mobileLabel: '空位',
       count: vacancies.length,
     },
     {
       id: 'inventory',
       label: '五开卡包（库存）',
-      mobileLabel: '五开卡包',
+      mobileLabel: '卡包',
       count: snapshot?.inventory.total_items ?? 0,
     },
     {
       id: 'market',
       label: '已扫品类',
-      mobileLabel: '已扫品类',
+      mobileLabel: '行情',
       count: allResults.length,
+    },
+    {
+      id: 'cbg-gold',
+      label: '金币号',
+      mobileLabel: '金币号',
+      count: cbgGoldQualifiedCount > 0 ? cbgGoldQualifiedCount : null,
+      highlightCount: cbgGoldQualifiedCount > 0,
     },
   ];
 
@@ -732,12 +872,12 @@ export function DashboardApp() {
 
             <button
               type="button"
-              disabled={refreshing || loading}
-              onClick={() => void loadSnapshot({ manual: true })}
+              disabled={refreshing || cbgGoldRefreshing || (loading && cbgGoldLoading)}
+              onClick={() => void handleRefreshAll()}
               aria-label="立即刷新数据"
               className="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:w-auto sm:px-3 rounded-full bg-[#007AFF] dark:bg-[#0A84FF] text-[12px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
             >
-              {refreshing || loading ? (
+              {refreshing || cbgGoldRefreshing || loading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -860,106 +1000,128 @@ export function DashboardApp() {
               onJumpVacancies={() => handleJumpVacancies(false)}
               onJumpInventory={handleJumpInventory}
             />
+          </>
+        )}
 
-            {/* 3. Authentic iOS Segmented Control Navigation */}
-            <div ref={tabsAnchorRef} className="scroll-mt-20 space-y-4">
-              <nav aria-label="视图切换" className="apple-segmented">
-                <div className="relative grid grid-cols-3">
-                  {/* Sliding Elevated Thumb */}
-                  <div
-                    aria-hidden="true"
-                    className="apple-segmented-thumb pointer-events-none absolute inset-y-0 left-0 w-1/3 transition-transform duration-200 ease-out"
-                    style={{
-                      transform: `translateX(${activeTabIndex * 100}%)`,
-                    }}
-                  />
+        {/* 3. Authentic iOS Segmented Control Navigation (always accessible for #cbg-gold too) */}
+        {(snapshot || activeTab === 'cbg-gold') && (
+          <div ref={tabsAnchorRef} className="scroll-mt-20 space-y-4">
+            <nav aria-label="视图切换" className="apple-segmented">
+              <div className="relative grid grid-cols-4">
+                {/* Sliding Elevated Thumb */}
+                <div
+                  aria-hidden="true"
+                  className="apple-segmented-thumb pointer-events-none absolute inset-y-0 left-0 w-1/4 transition-transform duration-200 ease-out"
+                  style={{
+                    transform: `translateX(${activeTabIndex * 100}%)`,
+                  }}
+                />
 
-                  {tabs.map((tab) => {
-                    const active = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`relative z-10 h-10 px-2 flex items-center justify-center gap-1.5 text-[13px] sm:text-[13.5px] font-semibold transition-colors ${
-                          active
-                            ? 'text-[var(--apple-label)]'
-                            : 'text-[var(--apple-label-secondary)] hover:text-[var(--apple-label)]'
-                        }`}
-                      >
-                        <span className="sm:hidden truncate">{tab.mobileLabel}</span>
-                        <span className="hidden sm:inline truncate">{tab.label}</span>
+                {tabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => selectTab(tab.id)}
+                      className={`relative z-10 h-10 px-1 sm:px-2 flex items-center justify-center gap-1 sm:gap-1.5 text-[12px] sm:text-[13.5px] font-semibold transition-colors ${
+                        active
+                          ? 'text-[var(--apple-label)]'
+                          : 'text-[var(--apple-label-secondary)] hover:text-[var(--apple-label)]'
+                      }`}
+                    >
+                      <span className="sm:hidden truncate">{tab.mobileLabel}</span>
+                      <span className="hidden sm:inline truncate">{tab.label}</span>
+                      {tab.count !== null && (
                         <span
-                          className={`apple-tabular rounded-full px-1.5 py-[1px] text-[11px] font-semibold transition-colors ${
-                            active
-                              ? 'bg-black/[0.07] dark:bg-white/[0.12] text-[var(--apple-label)]'
-                              : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--apple-label-tertiary)]'
+                          className={`apple-tabular rounded-full px-1.5 py-[1px] text-[10.5px] sm:text-[11px] font-semibold transition-colors shrink-0 ${
+                            tab.highlightCount
+                              ? 'bg-[#34C759]/[0.16] dark:bg-[#30D158]/[0.22] text-[#157A34] dark:text-[#30D158]'
+                              : active
+                                ? 'bg-black/[0.07] dark:bg-white/[0.12] text-[var(--apple-label)]'
+                                : 'bg-black/[0.04] dark:bg-white/[0.06] text-[var(--apple-label-tertiary)]'
                           }`}
                         >
                           {tab.count}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </nav>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
 
-              {/* Active View */}
-              {activeTab === 'vacancies' && (
-                <VacanciesList
-                  vacancies={vacancies}
-                  sellableLookup={sellableLookup}
-                  holdersByItem={holdersByItem}
-                  onlySellable={vacOnlySellable}
-                  onChangeOnlySellable={setVacOnlySellable}
-                  onSelectItem={setSelectedItem}
-                />
-              )}
+            {/* Active View */}
+            {activeTab === 'vacancies' && snapshot && (
+              <VacanciesList
+                vacancies={vacancies}
+                sellableLookup={sellableLookup}
+                holdersByItem={holdersByItem}
+                onlySellable={vacOnlySellable}
+                onChangeOnlySellable={setVacOnlySellable}
+                onSelectItem={setSelectedItem}
+              />
+            )}
 
-              {activeTab === 'inventory' && (
-                <WalletPassDeck
-                  inventory={snapshot.inventory}
-                  accountsList={accountsList}
-                  activeAccountCount={activeAccountCount}
-                  selectedSlot={selectedSlot}
-                  onSelectSlot={setSelectedSlot}
-                  marketLookup={marketLookup}
-                  onSelectItem={setSelectedItem}
-                  unlocked={unlocked}
-                  busyActionKey={busyActionKey}
-                  onOpenUpload={(slot) => handleOpenUpload(slot)}
-                  onAdjustItem={handleAdjustItem}
-                  onDeleteItem={handleDeleteItem}
-                  onManualAddItem={handleManualAddItem}
-                  onClearSlot={handleClearSlot}
-                />
-              )}
+            {activeTab === 'inventory' && snapshot && (
+              <WalletPassDeck
+                inventory={snapshot.inventory}
+                accountsList={accountsList}
+                activeAccountCount={activeAccountCount}
+                selectedSlot={selectedSlot}
+                onSelectSlot={setSelectedSlot}
+                marketLookup={marketLookup}
+                onSelectItem={setSelectedItem}
+                unlocked={unlocked}
+                busyActionKey={busyActionKey}
+                onOpenUpload={(slot) => handleOpenUpload(slot)}
+                onAdjustItem={handleAdjustItem}
+                onDeleteItem={handleDeleteItem}
+                onManualAddItem={handleManualAddItem}
+                onClearSlot={handleClearSlot}
+              />
+            )}
 
-              {activeTab === 'market' && (
-                <MarketExplorer
-                  allResults={allResults}
-                  skippedItems={snapshot.scan.skipped_items}
-                  holdersByItem={holdersByItem}
-                  onSelectItem={setSelectedItem}
-                />
-              )}
-            </div>
-          </>
+            {activeTab === 'market' && snapshot && (
+              <MarketExplorer
+                allResults={allResults}
+                skippedItems={snapshot.scan.skipped_items}
+                holdersByItem={holdersByItem}
+                onSelectItem={setSelectedItem}
+              />
+            )}
+
+            {activeTab === 'cbg-gold' && (
+              <CbgGoldTab
+                snapshot={cbgGoldSnapshot}
+                initialized={cbgGoldInitialized}
+                loading={cbgGoldLoading}
+                error={cbgGoldError}
+                channel={cbgGoldChannel}
+                nowMs={nowMs}
+                demoMode={demoMode}
+                refreshing={cbgGoldRefreshing}
+                onRefresh={() => void loadCbgGoldSnapshot({ manual: true })}
+              />
+            )}
+          </div>
         )}
 
         {/* Minimalist Apple Footer */}
         <footer className="pt-4 border-t border-[var(--apple-separator)] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--apple-label-tertiary)]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="apple-tabular">
-              {coords.owner}/{coords.repo}@{coords.branch}
+              {activeTab === 'cbg-gold'
+                ? `${cbgGoldCoords.owner}/${cbgGoldCoords.repo}@${cbgGoldCoords.branch}`
+                : `${coords.owner}/${coords.repo}@${coords.branch}`}
             </span>
-            {channel && (
+            {(activeTab === 'cbg-gold' ? cbgGoldChannel : channel) && (
               <span className="rounded-full bg-black/[0.05] dark:bg-white/[0.07] px-2 py-0.5 text-[10.5px] font-medium text-[var(--apple-label-secondary)]">
-                {channel === 'bridge_worker'
+                {(activeTab === 'cbg-gold' ? cbgGoldChannel : channel) === 'bridge_worker'
                   ? 'Cloudflare Worker 实时桥梁'
-                  : channel === 'github_api'
+                  : (activeTab === 'cbg-gold' ? cbgGoldChannel : channel) === 'github_api'
                     ? 'GitHub API 实时通道'
                     : 'Raw CDN 备用通道'}
               </span>
@@ -968,7 +1130,9 @@ export function DashboardApp() {
 
           <div className="flex items-center gap-4">
             <a
-              href={buildRawSnapshotUrl(coords)}
+              href={buildRawSnapshotUrl(
+                activeTab === 'cbg-gold' ? cbgGoldCoords : coords,
+              )}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[var(--apple-label-secondary)] hover:text-[#007AFF] dark:hover:text-[#0A84FF] transition-colors"

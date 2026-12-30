@@ -5,6 +5,8 @@ export interface WorkerEnv {
   LIVE_SNAPSHOT_PATH: string;
   INVENTORY_BRANCH: string;
   INVENTORY_PATH: string;
+  CBG_GOLD_BRANCH?: string;
+  CBG_GOLD_PATH?: string;
   TEMPLATES_DIR: string;
   ALLOWED_ORIGINS?: string;
   GITHUB_TOKEN?: string;

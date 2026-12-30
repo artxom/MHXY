@@ -19,8 +19,20 @@ import type {
   CharacterSnapshot,
   ParsedCbgUrl,
 } from '../../../src/shared/types';
-import { CbgBrowserManager, resolveElectronRuntime, resolveSafeBrowserUrl } from './browser';
-import { decodeEquipDescToSnapshot, isCharacterSnapshot } from './decoder';
+import {
+  CbgBrowserManager,
+  resolveElectronRuntime,
+  resolveSafeBrowserUrl,
+} from './browser';
+import {
+  CBG_BOUND_TRADE_OFFSET_SEC,
+  CBG_ITEM_ID_BAOSHICHUI,
+  CBG_ITEM_ID_SHENDOUDOU,
+  classifyItemTradeState,
+  decodeEquipDescToSnapshot,
+  extractItemTradeBreakdown,
+  isCharacterSnapshot,
+} from './decoder';
 import { CbgDictionaryManager, extractJsonObjectFromJs } from './dictionary';
 import { OFFLINE_FALLBACK_DICT } from './offline-fallback';
 import type { CreateCbgServiceOptions } from './types';
@@ -62,7 +74,12 @@ export function loadBundledSampleFixture(fixturesDir?: string): {
   return { rawJson, snapshot, rawPath, snapshotPath };
 }
 
-export function createCbgService(options?: CreateCbgServiceOptions): CbgServiceContract {
+export interface CbgServiceInternalContract extends CbgServiceContract {
+  getBrowserManager(): CbgBrowserManager;
+  getDictionaryManager(): CbgDictionaryManager;
+}
+
+export function createCbgService(options?: CreateCbgServiceOptions): CbgServiceInternalContract {
   const fetchFn = options?.fetchFn ?? globalThis.fetch;
   const dictManager = new CbgDictionaryManager({
     cacheDir: resolveDefaultCacheDir(options?.cacheDir),
@@ -171,9 +188,16 @@ export function createCbgService(options?: CreateCbgServiceOptions): CbgServiceC
     dictManager,
     directDescFetcher: fetchEquipDescRaw,
     electronRuntime: options?.electronRuntime,
+    fetchFn,
   });
 
   return {
+    getBrowserManager(): CbgBrowserManager {
+      return browserManager;
+    },
+    getDictionaryManager(): CbgDictionaryManager {
+      return dictManager;
+    },
     cbg: {
       async parseUrl(url: string): Promise<ParsedCbgUrl> {
         return parseCbgUrl(url);
@@ -328,8 +352,14 @@ export {
   parseCbgUrl,
   resolveSafeBrowserUrl,
   decodeEquipDescToSnapshot,
+  classifyItemTradeState,
+  extractItemTradeBreakdown,
+  CBG_ITEM_ID_SHENDOUDOU,
+  CBG_ITEM_ID_BAOSHICHUI,
+  CBG_BOUND_TRADE_OFFSET_SEC,
   isCharacterSnapshot,
   extractJsonObjectFromJs,
+  CbgBrowserManager,
   CbgDictionaryManager,
   OFFLINE_FALLBACK_DICT,
 };

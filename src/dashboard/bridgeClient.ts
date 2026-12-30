@@ -23,6 +23,7 @@ import type {
 } from '@shared/types';
 import type { CloudCustomTemplateRef } from './parser/templateMatcher';
 import type {
+  CbgGoldSnapshot,
   PublicInventoryState,
   PublicSellableHolder,
   PublicSellableMatch,
@@ -138,6 +139,7 @@ export interface BridgeHealthResponse {
   repo: string;
   liveDataBranch: string;
   inventoryBranch: string;
+  cbgGoldBranch?: string;
   tokenConfigured: boolean;
   passcodeConfigured: boolean;
   vlmConfigured: boolean;
@@ -162,6 +164,20 @@ export async function fetchBridgeBootstrap(baseUrl: string): Promise<BridgeBoots
   const url = `${normalizeBridgeBaseUrl(baseUrl)}/api/bootstrap`;
   const resp = await fetch(url, { cache: 'no-store' });
   return parseJsonOrThrow<BridgeBootstrapResponse>(resp);
+}
+
+export interface BridgeCbgGoldResponse {
+  ok: true;
+  initialized: boolean;
+  snapshot: CbgGoldSnapshot | null;
+  sha?: string | null;
+  fetchedAt: string;
+}
+
+export async function fetchBridgeCbgGold(baseUrl: string): Promise<BridgeCbgGoldResponse> {
+  const url = `${normalizeBridgeBaseUrl(baseUrl)}/api/cbg-gold`;
+  const resp = await fetch(url, { cache: 'no-store' });
+  return parseJsonOrThrow<BridgeCbgGoldResponse>(resp);
 }
 
 export async function fetchCloudTemplates(

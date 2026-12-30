@@ -10,11 +10,16 @@ import {
 import type {
   AppSettings,
   CbgBrowserEvent,
+  CbgGoldEvent,
   ChatStreamEvent,
   StallMonitorEvent,
   WorkspaceFileStatus,
 } from '../src/shared/types';
-import { createCbgService } from './services/cbg';
+import { createCbgService, type CbgServiceInternalContract } from './services/cbg';
+import {
+  createCbgGoldService,
+  type CbgGoldServiceContract,
+} from './services/cbg-gold';
 import { createEngineService } from './services/engine';
 import { createLlmService } from './services/llm';
 import {
@@ -36,6 +41,7 @@ export interface MainEventEmitter {
   emitCbgBrowserEvent(event: CbgBrowserEvent): void;
   emitWorkspaceChanged(status: WorkspaceFileStatus): void;
   emitStallMonitorEvent?(event: StallMonitorEvent): void;
+  emitCbgGoldEvent?(event: CbgGoldEvent): void;
 }
 
 export interface StorageServiceContract {
@@ -65,10 +71,11 @@ export interface LlmServiceContract {
 
 export interface ServiceRegistry {
   storage?: StorageInternalApi;
-  cbg?: CbgServiceContract;
+  cbg?: CbgServiceInternalContract;
   engine?: EngineServiceContract;
   llm?: LlmServiceContract;
   stallMonitor?: StallMonitorServiceContract;
+  cbgGold?: CbgGoldServiceContract;
 }
 
 // ============================================================================
@@ -156,6 +163,9 @@ export const mainEvents: MainEventEmitter = {
   emitStallMonitorEvent(event) {
     sendToMainWindow(IPC_EVENTS.STALL_MONITOR_EVENT, event);
   },
+  emitCbgGoldEvent(event) {
+    sendToMainWindow(IPC_EVENTS.CBG_GOLD_EVENT, event);
+  },
 };
 
 // ============================================================================
@@ -184,6 +194,7 @@ function registerIpcHandlers(): void {
         engine: Boolean(services.engine),
         llm: Boolean(services.llm),
         stallMonitor: Boolean(services.stallMonitor),
+        cbgGold: Boolean(services.cbgGold),
       },
     };
   });
@@ -518,6 +529,58 @@ function registerIpcHandlers(): void {
       'stall-monitor',
     ).stallMonitor.syncGitHub(options),
   );
+
+  // --- CBG Gold Account Monitor (藏宝阁金币号监控) ---
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_GET_STATUS, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.getStatus(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_GET_CONFIG, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.getConfig(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_SAVE_CONFIG, (_e, patch) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.saveConfig(patch),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_GET_LATEST, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.getLatest(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_LIST_SERVERS, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.listServers(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_OPEN_LOGIN_WINDOW, (_e, serverId) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.openLoginWindow(serverId),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_SYNC_SESSION, (_e, options) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.syncSession(options),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_GET_SESSION_STATUS, (_e, options) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.getSessionStatus(options),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_SCAN_NOW, (_e, options) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.scanNow(options),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_STOP_SCAN, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.stopScan(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_REEVALUATE, (_e, options) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.reevaluate(options),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_SYNC_CLOUD, (_e, options) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.syncCloud(options),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_GET_LAUNCHD_STATUS, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.getLaunchdStatus(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_INSTALL_LAUNCHD, (_e, intervalSeconds) =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.installLaunchd(
+      intervalSeconds,
+    ),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_UNINSTALL_LAUNCHD, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.uninstallLaunchd(),
+  );
+  ipcMain.handle(IPC_CHANNELS.CBG_GOLD_CLEAR_LOGS, () =>
+    requireService(services.cbgGold, 'cbg-gold').cbgGold.clearLogs(),
+  );
 }
 
 // ============================================================================
@@ -543,12 +606,20 @@ async function initializeServices(): Promise<void> {
     appPath: app.getAppPath(),
     resourcesPath: process.resourcesPath,
   });
+  const cbgGold = createCbgGoldService({
+    events: mainEvents,
+    appPath: app.getAppPath(),
+    resourcesPath: process.resourcesPath,
+    browserManager: cbg.getBrowserManager(),
+    dictManager: cbg.getDictionaryManager(),
+  });
 
   services.storage = storage;
   services.cbg = cbg;
   services.engine = engine;
   services.llm = llm;
   services.stallMonitor = stallMonitor;
+  services.cbgGold = cbgGold;
 }
 
 // ============================================================================
@@ -657,6 +728,7 @@ if (!gotSingleInstanceLock) {
           Promise.resolve(services.llm?.dispose()),
           Promise.resolve(services.cbg?.dispose()),
           Promise.resolve(services.stallMonitor?.dispose()),
+          Promise.resolve(services.cbgGold?.dispose()),
         ]),
         3000,
       );

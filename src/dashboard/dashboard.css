@@ -437,3 +437,13 @@ body.apple-dashboard-body,
 .app-muted {
   color: var(--apple-label-secondary);
 }
+
+/* CBG Gold Monitor: Subtle inset simulator well */
+.cbg-sim-well {
+  background-color: rgba(118, 118, 128, 0.08);
+  border: 0.5px solid var(--apple-card-border);
+}
+
+.dark .cbg-sim-well {
+  background-color: rgba(255, 255, 255, 0.045);
+}

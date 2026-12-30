@@ -8,6 +8,9 @@ import type {
   AppSettings,
   CbgBrowserEvent,
   CbgBrowserState,
+  CbgGoldEvent,
+  CbgGoldRuntimeStatus,
+  CbgGoldSnapshot,
   CharacterRecord,
   CharacterSnapshot,
   SquadRecord,
@@ -25,6 +28,7 @@ export type NavPageId =
   | 'advisor'
   | 'workspace'
   | 'stall-monitor'
+  | 'cbg-gold'
   | 'settings';
 
 export type ToastLevel = 'success' | 'error' | 'info' | 'warning';
@@ -65,6 +69,11 @@ interface AppContextValue {
   refreshStallMonitor: () => Promise<void>;
   setStallMonitorStatusLocal: (status: StallMonitorRuntimeStatus) => void;
   setStallMonitorLatestLocal: (latest: StallMonitorLatestResult) => void;
+  cbgGoldStatus: CbgGoldRuntimeStatus | null;
+  cbgGoldLatest: CbgGoldSnapshot | null;
+  refreshCbgGold: () => Promise<void>;
+  setCbgGoldStatusLocal: (status: CbgGoldRuntimeStatus) => void;
+  setCbgGoldLatestLocal: (latest: CbgGoldSnapshot) => void;
   lastExtractedSnapshot: CharacterSnapshot | null;
   clearLastExtractedSnapshot: () => void;
 
@@ -137,6 +146,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cbgBrowserState, setCbgBrowserState] = useState<CbgBrowserState | null>(null);
   const [stallMonitorStatus, setStallMonitorStatus] = useState<StallMonitorRuntimeStatus | null>(null);
   const [stallMonitorLatest, setStallMonitorLatest] = useState<StallMonitorLatestResult | null>(null);
+  const [cbgGoldStatus, setCbgGoldStatus] = useState<CbgGoldRuntimeStatus | null>(null);
+  const [cbgGoldLatest, setCbgGoldLatest] = useState<CbgGoldSnapshot | null>(null);
   const [lastExtractedSnapshot, setLastExtractedSnapshot] = useState<CharacterSnapshot | null>(null);
 
   const [createSquadModalOpen, setCreateSquadModalOpen] = useState(false);
@@ -243,6 +254,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (latestRes.status === 'fulfilled') setStallMonitorLatest(latestRes.value);
   }, []);
 
+  const refreshCbgGold = useCallback(async (): Promise<void> => {
+    const api = getMhxyApi();
+    if (!api?.cbgGold) return;
+    const [statusRes, latestRes] = await Promise.allSettled([
+      api.cbgGold.getStatus(),
+      api.cbgGold.getLatest(),
+    ]);
+    if (statusRes.status === 'fulfilled') setCbgGoldStatus(statusRes.value);
+    if (latestRes.status === 'fulfilled') setCbgGoldLatest(latestRes.value);
+  }, []);
+
   const refreshAll = useCallback(async () => {
     const api = getMhxyApi();
     if (!api) {
@@ -259,6 +281,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         browserRes,
         stallStatusRes,
         stallLatestRes,
+        cbgGoldStatusRes,
+        cbgGoldLatestRes,
       ] = await Promise.allSettled([
         api.app.getInfo(),
         api.settings.get(),
@@ -268,6 +292,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         api.cbg.getBrowserState(),
         api.stallMonitor ? api.stallMonitor.getStatus() : Promise.resolve(null),
         api.stallMonitor ? api.stallMonitor.getLatest() : Promise.resolve(null),
+        api.cbgGold ? api.cbgGold.getStatus() : Promise.resolve(null),
+        api.cbgGold ? api.cbgGold.getLatest() : Promise.resolve(null),
       ]);
 
       if (infoRes.status === 'fulfilled') setAppInfo(infoRes.value);
@@ -303,6 +329,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       if (stallLatestRes.status === 'fulfilled' && stallLatestRes.value) {
         setStallMonitorLatest(stallLatestRes.value);
+      }
+      if (cbgGoldStatusRes.status === 'fulfilled' && cbgGoldStatusRes.value) {
+        setCbgGoldStatus(cbgGoldStatusRes.value);
+      }
+      if (cbgGoldLatestRes.status === 'fulfilled' && cbgGoldLatestRes.value) {
+        setCbgGoldLatest(cbgGoldLatestRes.value);
       }
     } catch (err) {
       notify('error', '初始化本地数据失败', formatError(err));
@@ -402,10 +434,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
+    const unsubCbgGold = api.cbgGold?.onEvent((event: CbgGoldEvent) => {
+      if (event.type === 'status') {
+        setCbgGoldStatus(event.status);
+      } else if (event.type === 'log') {
+        setCbgGoldStatus((prev) => {
+          if (!prev) return prev;
+          if (prev.recentLogs.some((entry) => entry.id === event.entry.id)) {
+            return prev;
+          }
+          const nextLogs = [...prev.recentLogs, event.entry];
+          return {
+            ...prev,
+            recentLogs: nextLogs.length > 200 ? nextLogs.slice(-200) : nextLogs,
+          };
+        });
+      } else if (event.type === 'session_updated') {
+        setCbgGoldStatus(event.status);
+      } else if (event.type === 'snapshot_updated') {
+        setCbgGoldStatus(event.status);
+        setCbgGoldLatest(event.snapshot);
+      } else if (event.type === 'scan_finished') {
+        setCbgGoldStatus(event.status);
+        setCbgGoldLatest(event.snapshot);
+        if (event.snapshot.scan.status === 'ok') {
+          notify(
+            event.snapshot.scan.qualified_count > 0 ? 'success' : 'info',
+            `金币号扫描完成：共 ${event.snapshot.listings.length} 个（达标 ${event.snapshot.scan.qualified_count}）`,
+            `新增 ${event.snapshot.scan.new_count} · 降价 ${event.snapshot.scan.price_drop_count} · 耗时 ${event.snapshot.scan.duration_seconds.toFixed(1)}s`,
+          );
+        } else if (
+          event.snapshot.scan.status === 'session_expired' ||
+          event.snapshot.scan.status === 'captcha_required' ||
+          event.snapshot.scan.status === 'session_missing'
+        ) {
+          notify(
+            'warning',
+            '藏宝阁登录会话需要更新',
+            event.snapshot.scan.error_message || '请前往「金币号监控」刷新登录并同步 Cookie',
+          );
+        }
+      }
+    });
+
     return () => {
       unsubWorkspace();
       unsubCbg();
       unsubStallMonitor?.();
+      unsubCbgGold?.();
     };
   }, [notify]);
 
@@ -538,6 +614,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       refreshStallMonitor,
       setStallMonitorStatusLocal: setStallMonitorStatus,
       setStallMonitorLatestLocal: setStallMonitorLatest,
+      cbgGoldStatus,
+      cbgGoldLatest,
+      refreshCbgGold,
+      setCbgGoldStatusLocal: setCbgGoldStatus,
+      setCbgGoldLatestLocal: setCbgGoldLatest,
       lastExtractedSnapshot,
       clearLastExtractedSnapshot,
       createSquadModalOpen,
@@ -577,6 +658,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       stallMonitorStatus,
       stallMonitorLatest,
       refreshStallMonitor,
+      cbgGoldStatus,
+      cbgGoldLatest,
+      refreshCbgGold,
       lastExtractedSnapshot,
       clearLastExtractedSnapshot,
       createSquadModalOpen,

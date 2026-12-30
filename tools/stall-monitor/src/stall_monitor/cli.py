@@ -16,6 +16,13 @@ from typing import Any, Sequence
 
 from . import __version__
 from .catalog import resolve_target_items, total_canonical_items
+from .cbg_gold_launchd import (
+    install_cbg_gold_launchd,
+    status_cbg_gold_launchd,
+    uninstall_cbg_gold_launchd,
+)
+from .cbg_gold_runner import get_cbg_gold_status, reevaluate_cbg_gold, run_cbg_gold_scan
+from .cbg_gold_sync import sync_cbg_gold_to_github
 from .config import MonitorConfig, load_config
 from .detector import StallDetector
 from .github_sync import (
@@ -460,6 +467,131 @@ def _cmd_inventory(args: argparse.Namespace, config: MonitorConfig) -> int:
     return 0
 
 
+def _cmd_cbg_gold(args: argparse.Namespace, config: MonitorConfig) -> int:
+    action = args.cbg_gold_action
+    as_json = bool(getattr(args, "json", False))
+
+    try:
+        if action == "scan":
+            is_scheduled = bool(getattr(args, "scheduled", False))
+            force_scan = bool(getattr(args, "force", False)) or not is_scheduled
+            outcome = run_cbg_gold_scan(
+                config,
+                dry_run=bool(args.dry_run),
+                no_notify=bool(args.no_notify),
+                no_sync=bool(args.no_sync),
+                force=force_scan,
+                sync_source="scheduled" if is_scheduled else "manual",
+            )
+            if as_json:
+                print(json.dumps(outcome, ensure_ascii=False, indent=2))
+            else:
+                st = outcome.get("status")
+                if st == "dry_run":
+                    srv = outcome.get("server") or {}
+                    sess = outcome.get("session_status") or {}
+                    print(
+                        f"[DRY-RUN] 区服 {srv.get('area_name')}·{srv.get('server_name')} "
+                        f"(server_id={srv.get('server_id')}) | 会话={sess.get('status')} | "
+                        f"计划通道={len(outcome.get('planned_channels') or [])}"
+                    )
+                elif st == "skipped_quiet_hours":
+                    print("当前处于静默时段，已跳过本轮藏宝阁金币号扫描（可加 --force 强制执行）。")
+                elif outcome.get("ok"):
+                    snap = outcome.get("snapshot") or {}
+                    scan_info = snap.get("scan") or {}
+                    listings = snap.get("listings") or []
+                    print(
+                        f"藏宝阁金币号扫描完成：保留 {len(listings)} 条，"
+                        f"达标 {scan_info.get('qualified_count', 0)} 条，"
+                        f"新增 {scan_info.get('new_count', 0)} 条，"
+                        f"降价 {scan_info.get('price_drop_count', 0)} 条。"
+                    )
+                else:
+                    print(
+                        f"[{st}:{outcome.get('error_code')}] {outcome.get('error_message')}",
+                        file=sys.stderr,
+                    )
+            return 0 if outcome.get("ok") else 1
+
+        if action == "status":
+            info = get_cbg_gold_status(config)
+            if as_json:
+                print(json.dumps(info, ensure_ascii=False, indent=2))
+            else:
+                cfg_d = info.get("config") or {}
+                srv = cfg_d.get("server") or {}
+                sess = info.get("session_status") or {}
+                ld = info.get("launchd") or {}
+                print(f"=== CBG Gold Monitor Status ===")
+                print(f"区服     : {srv.get('area_name')}·{srv.get('server_name')} (server_id={srv.get('server_id')})")
+                print(f"登录态   : {sess.get('status')} (cookies={sess.get('cookie_count', 0)})")
+                print(f"本地快照 : {info.get('listing_count', 0)} 条 (generated_at={info.get('latest_generated_at') or '-'})")
+                print(f"后台任务 : loaded={ld.get('loaded')} interval={ld.get('interval_seconds') or '-'}s")
+            return 0
+
+        if action == "sync":
+            res = sync_cbg_gold_to_github(
+                config,
+                source=args.source,
+                dry_run=bool(args.dry_run),
+            )
+            if as_json:
+                print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+            else:
+                if res.ok:
+                    prefix = "[DRY-RUN] " if res.dry_run else ""
+                    print(
+                        f"{prefix}CBG 金币号同步成功: {res.branch} ({res.commit_sha or 'dry-run'}) · "
+                        f"{res.payload_bytes} bytes · {res.listing_count} 条 ({res.qualified_count} 达标)"
+                    )
+                else:
+                    print(f"[ERROR] CBG 金币号同步失败: {res.error}", file=sys.stderr)
+            return 0 if res.ok else 1
+
+        if action == "reevaluate":
+            res_dict = reevaluate_cbg_gold(config, no_sync=bool(args.no_sync))
+            if as_json:
+                print(json.dumps(res_dict, ensure_ascii=False, indent=2))
+            else:
+                if not res_dict.get("initialized"):
+                    print(res_dict.get("message") or "尚未有本地扫描快照。")
+                else:
+                    snap = res_dict.get("snapshot") or {}
+                    print(
+                        f"本地重算完成：{len(snap.get('listings') or [])} 条，"
+                        f"达标 {(snap.get('scan') or {}).get('qualified_count', 0)} 条。"
+                    )
+            return 0 if res_dict.get("ok") else 1
+
+        if action == "install-launchd":
+            info = install_cbg_gold_launchd(
+                config,
+                interval_seconds=args.interval,
+                run_at_load=bool(getattr(args, "run_at_load", False)),
+            )
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+            return 0
+
+        if action == "uninstall-launchd":
+            info = uninstall_cbg_gold_launchd()
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+            return 0
+
+        if action == "launchd-status":
+            info = status_cbg_gold_launchd()
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+            return 0
+
+        raise ValueError(f"Unknown cbg-gold action: {action}")
+    except Exception as exc:
+        if as_json:
+            print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        else:
+            print(f"[ERROR] cbg-gold {action}: {exc}", file=sys.stderr)
+        return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="stall-monitor",
@@ -617,6 +749,54 @@ def build_parser() -> argparse.ArgumentParser:
     p_inv_learn.add_argument("--image", required=True, help="单元格裁剪图片路径（PNG/JPG）")
     p_inv_learn.add_argument("--json", action="store_true", help="以 JSON 格式输出（默认即为 JSON）")
 
+    # cbg-gold
+    p_cbg = sub.add_parser("cbg-gold", help="藏宝阁金币号/道具号定时扫描、估值重算、脱敏同步与后台任务管理")
+    p_cbg.add_argument("--config", dest="group_config", default=None, help="主配置文件路径")
+    cbg_sub = p_cbg.add_subparsers(dest="cbg_gold_action", required=True)
+
+    p_cbg_scan = cbg_sub.add_parser("scan", help="执行一次藏宝阁金币号/道具号三通道扫描")
+    p_cbg_scan.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_scan.add_argument("--dry-run", action="store_true", help="仅检查配置与会话状态，不发起任何网络请求")
+    p_cbg_scan.add_argument("--no-notify", action="store_true", help="跳过发送多渠道通知")
+    p_cbg_scan.add_argument("--no-sync", action="store_true", help="跳过扫描完成后的 GitHub 同步")
+    p_cbg_scan.add_argument("--scheduled", action="store_true", help="标记为后台定时扫描（启用静默时段跳过）")
+    p_cbg_scan.add_argument("--force", action="store_true", help="忽略静默时段强制扫描")
+    p_cbg_scan.add_argument("--json", action="store_true", help="以 JSON 格式输出扫描结果")
+
+    p_cbg_status = cbg_sub.add_parser("status", help="查看金币号监控配置、脱敏登录态、快照与后台任务状态")
+    p_cbg_status.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_status.add_argument("--json", action="store_true", help="以 JSON 格式输出状态")
+
+    p_cbg_sync = cbg_sub.add_parser("sync", help="将脱敏后的金币号快照同步到 GitHub cbg-gold-data 分支")
+    p_cbg_sync.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_sync.add_argument("--dry-run", action="store_true", help="仅校验脱敏快照与体积，不执行 git push")
+    p_cbg_sync.add_argument(
+        "--source",
+        default="manual",
+        choices=["manual", "scheduled", "config_change"],
+        help="同步触发来源标记（默认 manual）",
+    )
+    p_cbg_sync.add_argument("--json", action="store_true", help="以 JSON 格式输出同步结果")
+
+    p_cbg_reeval = cbg_sub.add_parser("reevaluate", help="按最新基准价与阈值重算本地快照（不请求藏宝阁）")
+    p_cbg_reeval.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_reeval.add_argument("--no-sync", action="store_true", help="跳过重算后的 GitHub 同步")
+    p_cbg_reeval.add_argument("--json", action="store_true", help="以 JSON 格式输出重算结果")
+
+    p_cbg_inst = cbg_sub.add_parser("install-launchd", help="安装独立 macOS LaunchAgent (com.mhxy.cbg-gold-monitor)")
+    p_cbg_inst.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_inst.add_argument("--interval", type=int, default=None, help="StartInterval 秒数（默认读取配置或 1800）")
+    p_cbg_inst.add_argument("--run-at-load", action="store_true", help="安装/登录时立即触发一次")
+    p_cbg_inst.add_argument("--json", action="store_true", help="以 JSON 格式输出")
+
+    p_cbg_uninst = cbg_sub.add_parser("uninstall-launchd", help="卸载独立 macOS LaunchAgent (com.mhxy.cbg-gold-monitor)")
+    p_cbg_uninst.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_uninst.add_argument("--json", action="store_true", help="以 JSON 格式输出")
+
+    p_cbg_lstat = cbg_sub.add_parser("launchd-status", help="查看 com.mhxy.cbg-gold-monitor 后台任务状态")
+    p_cbg_lstat.add_argument("--config", dest="sub_config", default=None, help="主配置文件路径")
+    p_cbg_lstat.add_argument("--json", action="store_true", help="以 JSON 格式输出")
+
     return parser
 
 
@@ -625,7 +805,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     _setup_logging(args.verbose)
 
-    cfg_path = getattr(args, "sub_config", None) or args.config
+    cfg_path = getattr(args, "sub_config", None) or getattr(args, "group_config", None) or args.config
     try:
         config = load_config(cfg_path)
     except Exception as exc:
@@ -676,6 +856,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0 if res.ok else 1
     if args.command == "inventory":
         return _cmd_inventory(args, config)
+    if args.command == "cbg-gold":
+        return _cmd_cbg_gold(args, config)
 
     parser.print_help()
     return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

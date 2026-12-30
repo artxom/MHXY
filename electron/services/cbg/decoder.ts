@@ -8,6 +8,7 @@
 
 import crypto from 'node:crypto';
 import type {
+  CharacterGoldAssetsSummary,
   CharacterSnapshot,
   CultivationStats,
   EquipmentItem,
@@ -17,6 +18,8 @@ import type {
   FabaoOrb,
   GemSlot,
   InventoryHighlight,
+  ItemTradeBreakdownEntry,
+  ItemTradeState,
   LevelBracket,
   LunhuiItem,
   MeridiansSummary,
@@ -51,7 +54,234 @@ export interface DecodeEquipDescOptions {
   sharePriceFen?: number;
   detailEnvelope?: CbgDetailEnvelope;
   capturedAt?: string;
+  /** Override current Unix timestamp (seconds) for deterministic bound/temp-locked evaluation */
+  nowSec?: number;
   extraWarnings?: string[];
+}
+
+export const CBG_ITEM_ID_SHENDOUDOU = 34022;
+export const CBG_ITEM_ID_BAOSHICHUI = 35012;
+/** NetEase chunk_79.js permanent-bind cutoff: iTrade > now + 720 days (62,208,000s) */
+export const CBG_BOUND_TRADE_OFFSET_SEC = 62_208_000;
+
+function isTruthyFlag(val: unknown): boolean {
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'number') return Number.isFinite(val) && val !== 0;
+  if (typeof val === 'string') {
+    const cleaned = val.trim().toLowerCase();
+    if (!cleaned || cleaned === '0' || cleaned === 'false' || cleaned === 'no') {
+      return false;
+    }
+    const asNum = Number(cleaned);
+    if (Number.isFinite(asNum)) return asNum !== 0;
+    return true;
+  }
+  return Boolean(val);
+}
+
+function resolveRawItemAmount(
+  item: Record<string, unknown>,
+  ex: Record<string, unknown>,
+): number {
+  const raw =
+    item.iAmount !== undefined && item.iAmount !== null
+      ? item.iAmount
+      : ex.iAmount !== undefined && ex.iAmount !== null
+        ? ex.iAmount
+        : 1;
+  return Math.max(0, toNum(raw, 0));
+}
+
+/**
+ * Exact NetEase `chunk_79.js` bound / temp-locked classification for bag/warehouse items.
+ * - `bound`: `iBind || iSystemBind || iAllowAuctionMask === 1 || iCbgShowBound === 1 || (iTrade > nowSec + 62_208_000)`
+ * - `temp_locked`: `!bound && iTrade > nowSec`
+ * - `tradable`: otherwise
+ */
+export function classifyItemTradeState(
+  exinfo: Record<string, unknown>,
+  nowSec: number = Math.floor(Date.now() / 1000),
+): { state: ItemTradeState; unlockTs: number | null } {
+  const iAllowAuctionMask = toNum(exinfo.iAllowAuctionMask, 0);
+  const iTrade = toNum(exinfo.iTrade, 0);
+
+  const isBound = Boolean(
+    isTruthyFlag(exinfo.iBind) ||
+      isTruthyFlag(exinfo.iSystemBind) ||
+      iAllowAuctionMask === 1 ||
+      isTruthyFlag(exinfo.iCbgShowBound) ||
+      (iTrade > 0 && iTrade > nowSec + CBG_BOUND_TRADE_OFFSET_SEC),
+  );
+
+  if (isBound) {
+    return { state: 'bound', unlockTs: null };
+  }
+
+  if (iTrade > 0 && iTrade > nowSec) {
+    return { state: 'temp_locked', unlockTs: iTrade };
+  }
+
+  return { state: 'tradable', unlockTs: null };
+}
+
+function resolveInventoryItemName(
+  iTypeStr: string,
+  ex: Record<string, unknown>,
+  dict: CbgDictionaries,
+): { name: string; category?: string } {
+  const cfg = dict.infoitem[iTypeStr] ?? dict.infopetequipitem[iTypeStr];
+  let name = cfg?.cName ?? `物品#${iTypeStr}`;
+  const itemLv = toNum(ex.iLevel, 0);
+  if (name.startsWith('制造书') && itemLv > 0) {
+    name = `${itemLv}级${name}`;
+  } else if ((name.includes('百炼精铁') || name.includes('洗炼石')) && itemLv > 0) {
+    name = `${itemLv}级${name}`;
+  } else if (name.includes('修复石') && cfg?.ymsg) {
+    name = `${cfg.ymsg}级${name}`;
+  }
+  return {
+    name,
+    ...(cfg?.ytype ? { category: cfg.ytype } : {}),
+  };
+}
+
+/**
+ * Aggregates bag (`item_list`) + warehouse (`ware_item_list`) items by `iType` & trade state
+ * (`tradable` / `tempLocked` / `bound`), tracks `timebag_item_list` separately, and strictly
+ * excludes `recycle_item_list`.
+ */
+export function extractItemTradeBreakdown(
+  itemEquip: Record<string, unknown>,
+  dict: CbgDictionaries,
+  nowSec: number = Math.floor(Date.now() / 1000),
+): {
+  itemTradeBreakdown: ItemTradeBreakdownEntry[];
+  goldAssets: CharacterGoldAssetsSummary;
+} {
+  const byKey = new Map<string, ItemTradeBreakdownEntry>();
+
+  const goldAssets: CharacterGoldAssetsSummary = {
+    shendoudouTradable: 0,
+    shendoudouTempLocked: 0,
+    shendoudouBound: 0,
+    shendoudouTimebag: 0,
+    baoshichuiTradable: 0,
+    baoshichuiTempLocked: 0,
+    baoshichuiBound: 0,
+    baoshichuiTimebag: 0,
+    earliestUnlockTs: null,
+  };
+
+  const getOrCreate = (
+    iTypeNum: number,
+    name: string,
+    category?: string,
+  ): ItemTradeBreakdownEntry => {
+    const mapKey = `${iTypeNum}:${name}`;
+    let entry = byKey.get(mapKey);
+    if (!entry) {
+      entry = {
+        iType: iTypeNum,
+        name,
+        ...(category ? { category } : {}),
+        total: 0,
+        tradable: 0,
+        tempLocked: 0,
+        bound: 0,
+        timebag: 0,
+        earliestUnlockTs: null,
+      };
+      byKey.set(mapKey, entry);
+    }
+    return entry;
+  };
+
+  const bagAndWare = [
+    ...asArray(itemEquip.item_list),
+    ...asArray(itemEquip.ware_item_list),
+  ];
+
+  for (const rawItem of bagAndWare) {
+    const it = asRecord(rawItem);
+    const iTypeStr = toStr(it.iType);
+    const iTypeNum = toNum(it.iType, 0);
+    const ex = asRecord(it.exinfo);
+    const amount = resolveRawItemAmount(it, ex);
+    if (amount <= 0) continue;
+
+    const { name, category } = resolveInventoryItemName(iTypeStr, ex, dict);
+    const entry = getOrCreate(iTypeNum, name, category);
+    const { state, unlockTs } = classifyItemTradeState(ex, nowSec);
+
+    entry.total += amount;
+    if (state === 'bound') {
+      entry.bound += amount;
+    } else if (state === 'temp_locked') {
+      entry.tempLocked += amount;
+      if (
+        unlockTs !== null &&
+        (entry.earliestUnlockTs === null || unlockTs < entry.earliestUnlockTs)
+      ) {
+        entry.earliestUnlockTs = unlockTs;
+      }
+    } else {
+      entry.tradable += amount;
+    }
+
+    if (iTypeNum === CBG_ITEM_ID_SHENDOUDOU) {
+      if (state === 'bound') goldAssets.shendoudouBound += amount;
+      else if (state === 'temp_locked') {
+        goldAssets.shendoudouTempLocked += amount;
+        if (
+          unlockTs !== null &&
+          (goldAssets.earliestUnlockTs === null || unlockTs < goldAssets.earliestUnlockTs)
+        ) {
+          goldAssets.earliestUnlockTs = unlockTs;
+        }
+      } else {
+        goldAssets.shendoudouTradable += amount;
+      }
+    } else if (iTypeNum === CBG_ITEM_ID_BAOSHICHUI) {
+      if (state === 'bound') goldAssets.baoshichuiBound += amount;
+      else if (state === 'temp_locked') {
+        goldAssets.baoshichuiTempLocked += amount;
+        if (
+          unlockTs !== null &&
+          (goldAssets.earliestUnlockTs === null || unlockTs < goldAssets.earliestUnlockTs)
+        ) {
+          goldAssets.earliestUnlockTs = unlockTs;
+        }
+      } else {
+        goldAssets.baoshichuiTradable += amount;
+      }
+    }
+  }
+
+  // Track timebag_item_list separately (excluded from tradable counts, never includes recycle_item_list)
+  for (const rawItem of asArray(itemEquip.timebag_item_list)) {
+    const it = asRecord(rawItem);
+    const iTypeStr = toStr(it.iType);
+    const iTypeNum = toNum(it.iType, 0);
+    const ex = asRecord(it.exinfo);
+    const amount = resolveRawItemAmount(it, ex);
+    if (amount <= 0) continue;
+
+    const { name, category } = resolveInventoryItemName(iTypeStr, ex, dict);
+    const entry = getOrCreate(iTypeNum, name, category);
+    entry.timebag += amount;
+
+    if (iTypeNum === CBG_ITEM_ID_SHENDOUDOU) {
+      goldAssets.shendoudouTimebag += amount;
+    } else if (iTypeNum === CBG_ITEM_ID_BAOSHICHUI) {
+      goldAssets.baoshichuiTimebag += amount;
+    }
+  }
+
+  const itemTradeBreakdown = [...byKey.values()].sort(
+    (a, b) => b.total + b.timebag - (a.total + a.timebag),
+  );
+
+  return { itemTradeBreakdown, goldAssets };
 }
 
 // ============================================================================
@@ -1357,25 +1587,26 @@ export function decodeEquipDescToSnapshot(
     const it = asRecord(rawItem);
     const iType = toStr(it.iType);
     const ex = asRecord(it.exinfo);
-    const cfg = dict.infoitem[iType] ?? dict.infopetequipitem[iType];
-    let name = cfg?.cName ?? `物品#${iType}`;
-    const itemLv = toNum(ex.iLevel, 0);
-    if (name.startsWith('制造书') && itemLv > 0) {
-      name = `${itemLv}级${name}`;
-    } else if ((name.includes('百炼精铁') || name.includes('洗炼石')) && itemLv > 0) {
-      name = `${itemLv}级${name}`;
-    } else if (name.includes('修复石') && cfg?.ymsg) {
-      name = `${cfg.ymsg}级${name}`;
-    }
+    const { name, category } = resolveInventoryItemName(iType, ex, dict);
     const existing = invCounts.get(name) ?? {
       name,
       count: 0,
-      ...(cfg?.ytype ? { category: cfg.ytype } : {}),
+      ...(category ? { category } : {}),
     };
     existing.count += toNum(it.iAmount, 1);
     invCounts.set(name, existing);
   }
   const inventoryHighlights = [...invCounts.values()].sort((a, bItem) => bItem.count - a.count);
+
+  const effectiveNowSec =
+    options.nowSec !== undefined && Number.isFinite(options.nowSec)
+      ? Math.floor(options.nowSec)
+      : Math.floor(Date.now() / 1000);
+  const { itemTradeBreakdown, goldAssets } = extractItemTradeBreakdown(
+    itemEquip,
+    dict,
+    effectiveNowSec,
+  );
 
   // Highlight tags (merge envelope highlights + deterministic highlights)
   const envelopeHighlights: string[] = Array.isArray(envelope?.highlights)
@@ -1510,6 +1741,8 @@ export function decodeEquipDescToSnapshot(
     potentials,
     mounts,
     inventoryHighlights,
+    itemTradeBreakdown,
+    goldAssets,
     rawPayloadHash,
     completenessWarnings: warnings,
   };

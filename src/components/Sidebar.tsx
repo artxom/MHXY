@@ -1,5 +1,6 @@
 import {
   Bot,
+  Coins,
   Database,
   Download,
   Moon,
@@ -30,6 +31,7 @@ const NAV_ITEMS: NavItemConfig[] = [
   { id: 'advisor', label: 'AI 策略顾问', sublabel: '工具调用 / 长期记忆账本', icon: Bot },
   { id: 'workspace', label: '物价与知识库', sublabel: '同步目录 / CJK 检索', icon: Database },
   { id: 'stall-monitor', label: '摆摊空位监控', sublabel: '本服巡检 / Bark 推送', icon: Radar },
+  { id: 'cbg-gold', label: '金币号监控', sublabel: '藏宝阁比价 / 道具免解锁', icon: Coins },
   { id: 'settings', label: '模型与设置', sublabel: '双槽位 LLM / 诊断', icon: Settings },
 ];
 
@@ -46,6 +48,8 @@ export function Sidebar() {
     workspaceStatus,
     cbgBrowserState,
     stallMonitorStatus,
+    cbgGoldStatus,
+    cbgGoldLatest,
     theme,
     toggleTheme,
     isElectron,
@@ -204,6 +208,25 @@ export function Sidebar() {
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     巡
+                  </span>
+                )}
+              {item.id === 'cbg-gold' && cbgGoldStatus?.scanning && (
+                <span
+                  title="正在扫描藏宝阁金币号..."
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 shrink-0"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  扫
+                </span>
+              )}
+              {item.id === 'cbg-gold' &&
+                !cbgGoldStatus?.scanning &&
+                (cbgGoldLatest?.scan.qualified_count ?? 0) > 0 && (
+                  <span
+                    title={`当前 ${cbgGoldLatest?.scan.qualified_count} 个达标金币号`}
+                    className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 shrink-0 tabular-nums"
+                  >
+                    {cbgGoldLatest?.scan.qualified_count}
                   </span>
                 )}
             </button>

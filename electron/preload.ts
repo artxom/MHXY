@@ -7,6 +7,7 @@ import {
 } from '../src/shared/ipc';
 import type {
   CbgBrowserEvent,
+  CbgGoldEvent,
   ChatStreamEvent,
   StallMonitorEvent,
   WorkspaceFileStatus,
@@ -200,6 +201,37 @@ const mhxyApi: MhxyApi = {
       ipcRenderer.invoke(IPC_CHANNELS.STALL_MONITOR_SYNC_GITHUB, options),
     onEvent: (listener) =>
       subscribe<StallMonitorEvent>(IPC_EVENTS.STALL_MONITOR_EVENT, listener),
+  },
+
+  cbgGold: {
+    getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_GET_STATUS),
+    getConfig: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_GET_CONFIG),
+    saveConfig: (patch) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_SAVE_CONFIG, patch),
+    getLatest: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_GET_LATEST),
+    listServers: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_LIST_SERVERS),
+    openLoginWindow: (serverId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_OPEN_LOGIN_WINDOW, serverId),
+    syncSession: (options) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_SYNC_SESSION, options),
+    getSessionStatus: (options) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_GET_SESSION_STATUS, options),
+    scanNow: (options) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_SCAN_NOW, options),
+    stopScan: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_STOP_SCAN),
+    reevaluate: (options) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_REEVALUATE, options),
+    syncCloud: (options) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_SYNC_CLOUD, options),
+    getLaunchdStatus: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_GET_LAUNCHD_STATUS),
+    installLaunchd: (intervalSeconds) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_INSTALL_LAUNCHD, intervalSeconds),
+    uninstallLaunchd: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_UNINSTALL_LAUNCHD),
+    clearLogs: () => ipcRenderer.invoke(IPC_CHANNELS.CBG_GOLD_CLEAR_LOGS),
+    onEvent: (listener) =>
+      subscribe<CbgGoldEvent>(IPC_EVENTS.CBG_GOLD_EVENT, listener),
   },
 };
 

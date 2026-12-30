@@ -395,6 +395,32 @@ export interface InventoryHighlight {
   estimatedGold?: number;
 }
 
+export type ItemTradeState = 'tradable' | 'temp_locked' | 'bound';
+
+export interface ItemTradeBreakdownEntry {
+  iType: number;
+  name: string;
+  category?: string;
+  total: number;
+  tradable: number;
+  tempLocked: number;
+  bound: number;
+  timebag: number;
+  earliestUnlockTs: number | null;
+}
+
+export interface CharacterGoldAssetsSummary {
+  shendoudouTradable: number;
+  shendoudouTempLocked: number;
+  shendoudouBound: number;
+  shendoudouTimebag: number;
+  baoshichuiTradable: number;
+  baoshichuiTempLocked: number;
+  baoshichuiBound: number;
+  baoshichuiTimebag: number;
+  earliestUnlockTs: number | null;
+}
+
 export type SnapshotSourceType =
   | 'cbg_direct'
   | 'cbg_browser'
@@ -422,6 +448,8 @@ export interface CharacterSnapshot {
   potentials: PotentialsSummary;
   mounts?: MountItem[];
   inventoryHighlights?: InventoryHighlight[];
+  itemTradeBreakdown?: ItemTradeBreakdownEntry[];
+  goldAssets?: CharacterGoldAssetsSummary;
   rawPayloadHash?: string;
   completenessWarnings?: string[];
 }
@@ -1315,3 +1343,304 @@ export type StallMonitorEvent =
       type: 'github_sync_status';
       githubSync: StallMonitorGitHubSyncStatus;
     };
+
+// ============================================================================
+// 9. CBG Gold Account Monitor (藏宝阁金币号监控 — Canonical Contract v1)
+// ============================================================================
+
+export type CbgGoldSessionStatusValue =
+  | 'valid'
+  | 'missing'
+  | 'expired'
+  | 'captcha_required'
+  | 'unknown';
+
+export interface CbgGoldSessionStatus {
+  status: CbgGoldSessionStatusValue;
+  checked_at: string | null;
+  session_updated_at: string | null;
+  cookie_count: number;
+  last_error_code: string;
+  last_error_msg: string;
+}
+
+export interface CbgGoldServerConfig {
+  server_id: number;
+  area_name: string;
+  server_name: string;
+}
+
+export interface CbgGoldFiltersConfig {
+  min_gold_wan: number;
+  max_gold_wan: number;
+  min_shendoudou: number;
+  min_baoshichui: number;
+  include_fair_show: boolean;
+  include_draw_period: boolean;
+  max_pages_per_channel: number;
+}
+
+export interface CbgGoldBenchmarkPriceEntry {
+  gold: number;
+  source: 'manual' | 'auto' | string;
+  auto_gold: number | null;
+  updated_at: string | null;
+}
+
+export interface CbgGoldBenchmarkPricesConfig {
+  shendoudou: CbgGoldBenchmarkPriceEntry;
+  baoshichui: CbgGoldBenchmarkPriceEntry;
+  tax_rate: number;
+}
+
+export interface CbgGoldAlertsConfig {
+  enabled: boolean;
+  item_ratio_threshold: number;
+  gold_ratio_threshold: number;
+  price_drop_min_pct: number;
+  price_drop_min_rmb: number;
+  cooldown_minutes: number;
+  session_alert_cooldown_minutes: number;
+  notify_fair_show: boolean;
+}
+
+export interface CbgGoldScheduleConfig {
+  interval_seconds: number;
+  quiet_hours_enabled: boolean;
+  quiet_start_hour: number;
+  quiet_end_hour: number;
+  request_delay_min_sec: number;
+  request_delay_max_sec: number;
+}
+
+export interface CbgGoldGitHubSyncConfig {
+  enabled: boolean;
+  branch: string;
+  snapshot_path: string;
+}
+
+export interface CbgGoldConfig {
+  version: number;
+  enabled: boolean;
+  server: CbgGoldServerConfig;
+  filters: CbgGoldFiltersConfig;
+  benchmark_prices: CbgGoldBenchmarkPricesConfig;
+  alerts: CbgGoldAlertsConfig;
+  schedule: CbgGoldScheduleConfig;
+  github_sync: CbgGoldGitHubSyncConfig;
+}
+
+export interface CbgGoldConfigPatch {
+  enabled?: boolean;
+  server?: Partial<CbgGoldServerConfig>;
+  filters?: Partial<CbgGoldFiltersConfig>;
+  benchmark_prices?: {
+    shendoudou?: Partial<CbgGoldBenchmarkPriceEntry>;
+    baoshichui?: Partial<CbgGoldBenchmarkPriceEntry>;
+    tax_rate?: number;
+  };
+  alerts?: Partial<CbgGoldAlertsConfig>;
+  schedule?: Partial<CbgGoldScheduleConfig>;
+  github_sync?: Partial<CbgGoldGitHubSyncConfig>;
+}
+
+export type CbgGoldCategory = 'item' | 'gold' | 'hybrid';
+export type CbgGoldCategoryLabel = '道具号' | '金币号' | '混合号';
+export type CbgGoldChannel = 'shendoudou' | 'baoshichui' | 'gold';
+export type CbgGoldListingStage = 'onsale' | 'fair_show' | 'draw';
+export type CbgGoldListingStageLabel = '在售' | '公示期' | '抽签中';
+
+export interface CbgGoldListingAssets {
+  raw_gold: number;
+  silver: number;
+  xianyu: number;
+  shendoudou_tradable: number;
+  shendoudou_temp_locked: number;
+  shendoudou_bound: number;
+  shendoudou_timebag: number;
+  baoshichui_tradable: number;
+  baoshichui_temp_locked: number;
+  baoshichui_bound: number;
+  baoshichui_timebag: number;
+  earliest_unlock_ts: number | null;
+}
+
+export interface CbgGoldListingValuation {
+  shendoudou_gold_after_tax: number;
+  baoshichui_gold_after_tax: number;
+  item_gold_after_tax: number;
+  total_effective_gold: number;
+  unfrozen_raw_gold: number;
+  frozen_gold: number;
+  immediately_usable_gold: number;
+  total_ratio: number;
+  usable_ratio: number;
+  meets_threshold: boolean;
+  applied_threshold: number;
+}
+
+export interface CbgGoldListingRisks {
+  trade_credit_desc: string;
+  ban_biding: boolean;
+  ban_biding_expire: number | null;
+  loan_break: boolean;
+  has_warning: boolean;
+  warnings: string[];
+}
+
+export interface CbgGoldListingTracking {
+  is_new: boolean;
+  is_price_drop: boolean;
+  first_seen_at: string;
+  previous_price_rmb: number | null;
+  price_delta_rmb: number;
+  min_seen_price_rmb: number;
+}
+
+export interface CbgGoldListing {
+  game_ordersn: string;
+  eid: string;
+  server_id: number;
+  server_name: string;
+  area_name: string;
+  role_name: string;
+  level: number;
+  school_id: number;
+  school_name: string;
+  price_fen: number;
+  price_rmb: number;
+  category: CbgGoldCategory;
+  category_label: CbgGoldCategoryLabel;
+  matched_channels: CbgGoldChannel[];
+  status_code: number;
+  listing_stage: CbgGoldListingStage;
+  listing_stage_label: CbgGoldListingStageLabel;
+  pass_fair_show: boolean;
+  fair_show_end_time: string | null;
+  is_draw_period: boolean;
+  allow_bargain: boolean;
+  collect_num: number;
+  create_time: string | null;
+  cbg_url: string;
+  assets: CbgGoldListingAssets;
+  valuation: CbgGoldListingValuation;
+  risks: CbgGoldListingRisks;
+  tracking: CbgGoldListingTracking;
+}
+
+export type CbgGoldScanStatus =
+  | 'ok'
+  | 'session_expired'
+  | 'captcha_required'
+  | 'session_missing'
+  | 'error'
+  | 'never_run';
+
+export interface CbgGoldScanMeta {
+  status: CbgGoldScanStatus;
+  error_code: string;
+  error_message: string;
+  session_status: CbgGoldSessionStatusValue;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_seconds: number;
+  channel_counts: {
+    shendoudou: number;
+    baoshichui: number;
+    gold: number;
+  };
+  raw_unique_count: number;
+  filtered_out_count: number;
+  qualified_count: number;
+  new_count: number;
+  price_drop_count: number;
+  desc_cache_hits: number;
+  desc_fetched: number;
+}
+
+export interface CbgGoldSnapshot {
+  schema_version: number;
+  generated_at: string | null;
+  sync_source: string;
+  dashboard_url: string;
+  server: CbgGoldServerConfig;
+  benchmark_prices: CbgGoldBenchmarkPricesConfig;
+  filters: {
+    min_gold_wan: number;
+    max_gold_wan: number;
+    min_shendoudou: number;
+    min_baoshichui: number;
+  };
+  alert_thresholds: {
+    item_ratio_threshold: number;
+    gold_ratio_threshold: number;
+  };
+  scan: CbgGoldScanMeta;
+  listings: CbgGoldListing[];
+}
+
+export interface CbgGoldSyncStatus {
+  ok: boolean | null;
+  synced_at: string | null;
+  source: string | null;
+  branch: string;
+  snapshot_path: string;
+  dashboard_url: string;
+  commit_sha: string | null;
+  payload_bytes: number | null;
+  listing_count?: number;
+  qualified_count?: number;
+  error: string | null;
+}
+
+export interface CbgGoldLaunchdStatus {
+  supported: boolean;
+  label: string;
+  plist_path?: string;
+  installed: boolean;
+  loaded: boolean;
+  interval_seconds?: number | null;
+  stdout_log?: string;
+  stderr_log?: string;
+  error?: string;
+}
+
+export interface CbgGoldLogEntry {
+  id: string;
+  timestamp: string;
+  level: 'info' | 'warn' | 'error' | 'success';
+  message: string;
+}
+
+export interface CbgGoldServerDirectoryEntry {
+  serverId: number;
+  areaName: string;
+  serverName: string;
+  fullLabel: string;
+}
+
+export interface CbgGoldSaveConfigResult {
+  config: CbgGoldConfig;
+  snapshot: CbgGoldSnapshot;
+  reevaluated: boolean;
+  reevaluateError?: string;
+}
+
+export interface CbgGoldRuntimeStatus {
+  platform: string;
+  launchdSupported: boolean;
+  scanning: boolean;
+  syncing: boolean;
+  session: CbgGoldSessionStatus;
+  launchd: CbgGoldLaunchdStatus;
+  syncState: CbgGoldSyncStatus;
+  lastError: string | null;
+  recentLogs: CbgGoldLogEntry[];
+}
+
+export type CbgGoldEvent =
+  | { type: 'status'; status: CbgGoldRuntimeStatus }
+  | { type: 'log'; entry: CbgGoldLogEntry }
+  | { type: 'session_updated'; session: CbgGoldSessionStatus; status: CbgGoldRuntimeStatus }
+  | { type: 'snapshot_updated'; snapshot: CbgGoldSnapshot; status: CbgGoldRuntimeStatus }
+  | { type: 'scan_finished'; snapshot: CbgGoldSnapshot; status: CbgGoldRuntimeStatus };

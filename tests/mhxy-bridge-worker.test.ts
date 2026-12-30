@@ -45,6 +45,7 @@ describe('Cloudflare Worker mhxy-bridge', () => {
     expect(body.ok).toBe(true);
     expect(body.vlmConfigured).toBe(true);
     expect(body.inventoryBranch).toBe('inventory-data');
+    expect(body.cbgGoldBranch).toBe('cbg-gold-data');
   });
 
   it('enforces passcode verification on /api/auth/verify', async () => {
@@ -247,6 +248,90 @@ describe('Cloudflare Worker mhxy-bridge', () => {
       cellId: 'c3',
       itemName: null,
       isNonTarget: true,
+    });
+  });
+
+  it('serves GET /api/cbg-gold cleanly for 404 uninitialized, 200 initialized, and malformed JSON (never 500)', async () => {
+    const env = createEnv({
+      CBG_GOLD_BRANCH: 'cbg-gold-data',
+      CBG_GOLD_PATH: 'cbg-gold.json',
+    });
+
+    // 1. 404 branch/file missing -> HTTP 200 { ok: true, initialized: false, snapshot: null }
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 }),
+    );
+    const missingResp = await worker.fetch(
+      new Request('https://mhxy-api.example.com/api/cbg-gold'),
+      env,
+    );
+    expect(missingResp.status).toBe(200);
+    const missingBody = (await missingResp.json()) as Record<string, unknown>;
+    expect(missingBody).toMatchObject({
+      ok: true,
+      initialized: false,
+      snapshot: null,
+      sha: null,
+    });
+    expect(typeof missingBody.fetchedAt).toBe('string');
+
+    // 2. 200 valid snapshot JSON -> HTTP 200 { ok: true, initialized: true, snapshot, sha }
+    const sampleSnapshot = {
+      schema_version: 1,
+      server: { server_id: 213, area_name: '四区', server_name: '胭脂雪' },
+      scan: { status: 'ok', qualified_count: 1 },
+      listings: [],
+    };
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      expect(url).toContain('/contents/cbg-gold.json?ref=cbg-gold-data');
+      return new Response(
+        JSON.stringify({
+          sha: 'cbg-sha-001',
+          encoding: 'base64',
+          content: utf8ToBase64(JSON.stringify(sampleSnapshot)),
+        }),
+        { status: 200 },
+      );
+    });
+    const okResp = await worker.fetch(
+      new Request('https://mhxy-api.example.com/api/cbg-gold'),
+      env,
+    );
+    expect(okResp.status).toBe(200);
+    const okBody = (await okResp.json()) as {
+      ok: boolean;
+      initialized: boolean;
+      sha: string;
+      snapshot: { server: { server_id: number } };
+    };
+    expect(okBody.ok).toBe(true);
+    expect(okBody.initialized).toBe(true);
+    expect(okBody.sha).toBe('cbg-sha-001');
+    expect(okBody.snapshot.server.server_id).toBe(213);
+
+    // 3. Malformed JSON in branch -> HTTP 200 { ok: true, initialized: false, snapshot: null } (never 500)
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          sha: 'cbg-sha-bad',
+          encoding: 'base64',
+          content: utf8ToBase64('{not-valid-json'),
+        }),
+        { status: 200 },
+      ),
+    );
+    const badJsonResp = await worker.fetch(
+      new Request('https://mhxy-api.example.com/api/cbg-gold'),
+      env,
+    );
+    expect(badJsonResp.status).toBe(200);
+    const badJsonBody = (await badJsonResp.json()) as Record<string, unknown>;
+    expect(badJsonBody).toMatchObject({
+      ok: true,
+      initialized: false,
+      snapshot: null,
+      sha: 'cbg-sha-bad',
     });
   });
 });

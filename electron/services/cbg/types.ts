@@ -173,9 +173,28 @@ export interface ElectronCbgBrowserWindow {
   on(event: 'closed', listener: () => void): void;
 }
 
+export interface ElectronCbgCookie {
+  name: string;
+  value: string;
+  domain?: string;
+  path?: string;
+  expirationDate?: number;
+  httpOnly?: boolean;
+  secure?: boolean;
+}
+
+export interface ElectronCbgSession {
+  cookies: {
+    get(filter: Record<string, unknown>): Promise<ElectronCbgCookie[]>;
+  };
+}
+
 export interface ElectronCbgRuntime {
   app?: {
     getPath(name: string): string;
+  };
+  session?: {
+    fromPartition(partition: string): ElectronCbgSession;
   };
   BrowserWindow: new (options: Record<string, unknown>) => ElectronCbgBrowserWindow;
 }

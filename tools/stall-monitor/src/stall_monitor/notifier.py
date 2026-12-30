@@ -476,6 +476,7 @@ def _send_bark(
     *,
     timeout: int,
     default_url: str = "",
+    override_url: str = "",
 ) -> ChannelDeliveryResult:
     push_url = str(cfg.get("push_url", "") or "").strip()
     server_url = str(cfg.get("server_url", "https://api.day.app") or "https://api.day.app").strip().rstrip("/")
@@ -533,8 +534,10 @@ def _send_bark(
 
     explicit_bark_url = str(cfg.get("url", "") or "").strip()
     attach_dashboard = cfg.get("attach_dashboard_url", True)
-    resolved_bark_url = explicit_bark_url or (
-        default_url.strip() if attach_dashboard and default_url else ""
+    resolved_bark_url = (
+        override_url.strip()
+        or explicit_bark_url
+        or (default_url.strip() if attach_dashboard and default_url else "")
     )
     if resolved_bark_url:
         payload["url"] = resolved_bark_url
@@ -794,6 +797,7 @@ class MultiChannelNotifier:
         *,
         event: str,
         extra_data: Mapping[str, Any] | None,
+        bark_url: str | None = None,
     ) -> ChannelDeliveryResult:
         ch_cfg: Mapping[str, Any] = getattr(self.cfg, channel)
         timeout = self.cfg.timeout_seconds
@@ -808,6 +812,7 @@ class MultiChannelNotifier:
                     body,
                     timeout=timeout,
                     default_url=self.default_bark_url,
+                    override_url=(bark_url or ""),
                 )
             if channel == "pushplus":
                 return _send_pushplus(ch_cfg, title, body, timeout=timeout)
@@ -852,6 +857,7 @@ class MultiChannelNotifier:
         event: str = "vacancy_alert",
         extra_data: Mapping[str, Any] | None = None,
         only_channels: Iterable[str] | None = None,
+        bark_url: str | None = None,
     ) -> list[ChannelDeliveryResult]:
         """Deliver alert concurrently across enabled (or explicitly chosen) channels."""
         if only_channels is not None:
@@ -865,7 +871,13 @@ class MultiChannelNotifier:
         if len(targets) == 1:
             return [
                 self._dispatch_single(
-                    targets[0], title, subtitle, body, event=event, extra_data=extra_data
+                    targets[0],
+                    title,
+                    subtitle,
+                    body,
+                    event=event,
+                    extra_data=extra_data,
+                    bark_url=bark_url,
                 )
             ]
 
@@ -880,6 +892,7 @@ class MultiChannelNotifier:
                     body,
                     event=event,
                     extra_data=extra_data,
+                    bark_url=bark_url,
                 ): ch
                 for ch in targets
             }
@@ -938,3 +951,267 @@ def build_notifier(config: MonitorConfig, *, helper: Any | None = None) -> Multi
         alert_store=AlertCooldownStore(config.alert_state_path),
         default_bark_url=default_bark_url,
     )
+
+
+# ---------------------------------------------------------------------------
+# CBG Gold-Account Alert Formatting & Dispatch Helpers
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class FormattedCbgGoldAlert:
+    title: str
+    subtitle: str
+    body: str
+    bark_url: str
+    listing_count: int
+    should_send: bool
+    event: str = "cbg_gold_alert"
+
+
+def _fmt_gold_wan(gold: int) -> str:
+    if abs(gold) >= 10_000:
+        return f"{gold / 10_000:.1f}万"
+    return f"{gold:,}"
+
+
+def _fmt_rmb(rmb: float) -> str:
+    return f"{int(rmb):,}" if float(rmb).is_integer() else f"{rmb:,.2f}"
+
+
+def _build_cbg_gold_hash_url(dashboard_url: str) -> str:
+    cleaned = str(dashboard_url or "").strip()
+    if not cleaned:
+        return ""
+    parts = urllib.parse.urlsplit(cleaned)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, "cbg-gold"))
+
+
+def format_cbg_gold_listings_alert(
+    triggered_entries: Sequence[Mapping[str, Any]],
+    *,
+    server_label: str = "",
+    benchmark_prices: Mapping[str, Any] | None = None,
+    dashboard_url: str = "",
+    scanned_at: datetime | None = None,
+) -> FormattedCbgGoldAlert:
+    """Format qualifying/price-drop CBG gold-account listings for multi-channel dispatch.
+
+    Each element in `triggered_entries` may be either a `CbgGoldListing` dict or
+    `{"listing": CbgGoldListing, "reason": "new"|"crossed_threshold"|"price_drop"}`.
+    Bark URL rule:
+      - 1 listing  -> `listing["cbg_url"]`
+      - 2+ listings -> `{dashboard_url}#cbg-gold` (falls back to top listing `cbg_url` if no dashboard_url)
+    """
+    entries: list[tuple[Mapping[str, Any], str]] = []
+    for raw in triggered_entries:
+        if not isinstance(raw, Mapping):
+            continue
+        if isinstance(raw.get("listing"), Mapping):
+            entries.append((raw["listing"], str(raw.get("reason") or "new")))
+        else:
+            tr = raw.get("tracking") if isinstance(raw.get("tracking"), Mapping) else {}
+            reason = "price_drop" if tr.get("is_price_drop") else "new"
+            entries.append((raw, reason))
+
+    if not entries:
+        return FormattedCbgGoldAlert(
+            title="",
+            subtitle="",
+            body="",
+            bark_url="",
+            listing_count=0,
+            should_send=False,
+        )
+
+    now_str = (scanned_at or datetime.now()).strftime("%m-%d %H:%M")
+    srv_tag = f"[{server_label}] " if server_label else ""
+
+    def _reason_tag(listing: Mapping[str, Any], reason: str) -> str:
+        tr = listing.get("tracking") if isinstance(listing.get("tracking"), Mapping) else {}
+        delta = float(tr.get("price_delta_rmb") or 0.0)
+        if reason in ("price_drop", "crossed_threshold") and delta < 0:
+            return f"降价-¥{_fmt_rmb(abs(delta))}"
+        if tr.get("is_new") or reason == "new":
+            return "新上架"
+        return "达标"
+
+    def _asset_summary(listing: Mapping[str, Any]) -> str:
+        assets = listing.get("assets") if isinstance(listing.get("assets"), Mapping) else {}
+        parts: list[str] = []
+        sdd = int(assets.get("shendoudou_tradable") or 0)
+        bsc = int(assets.get("baoshichui_tradable") or 0)
+        raw_gold = int(assets.get("raw_gold") or 0)
+        if sdd > 0:
+            parts.append(f"神兜兜×{sdd}")
+        if bsc > 0:
+            parts.append(f"宝石锤×{bsc}")
+        if raw_gold > 0:
+            parts.append(f"金币{_fmt_gold_wan(raw_gold)}")
+        return " + ".join(parts) or "无明细"
+
+    if len(entries) == 1:
+        item, reason = entries[0]
+        val = item.get("valuation") if isinstance(item.get("valuation"), Mapping) else {}
+        risks = item.get("risks") if isinstance(item.get("risks"), Mapping) else {}
+        cat_label = str(item.get("category_label") or "金币号")
+        stage_label = str(item.get("listing_stage_label") or "在售")
+        price_rmb = float(item.get("price_rmb") or 0.0)
+        total_ratio = float(val.get("total_ratio") or 0.0)
+        usable_ratio = float(val.get("usable_ratio") or 0.0)
+        frozen_gold = int(val.get("frozen_gold") or 0)
+        total_eff = int(val.get("total_effective_gold") or 0)
+        tag = _reason_tag(item, reason)
+
+        title = f"藏宝阁{cat_label}达标：{total_ratio:.1f}金/元（¥{_fmt_rmb(price_rmb)}）"
+        subtitle = f"{srv_tag}{tag} · {stage_label} · {now_str}"
+        lines = [
+            f"[{tag}] {cat_label} | {item.get('level', 0)}级 {item.get('school_name', '')} · {item.get('role_name', '')}",
+            f"售价：¥{_fmt_rmb(price_rmb)} | 状态：{stage_label}"
+            + (" · 可还价" if item.get("allow_bargain") else ""),
+            f"综合比例：{total_ratio:.1f} 金/元（免解锁 {usable_ratio:.1f} 金/元）",
+            f"资产：{_asset_summary(item)}（税后折算 {_fmt_gold_wan(total_eff)}）",
+        ]
+        if frozen_gold > 0:
+            lines.append(f"预计成交冻结：{_fmt_gold_wan(frozen_gold)} 金币")
+        if risks.get("has_warning") and risks.get("warnings"):
+            lines.append("⚠️ 风险：" + "；".join(str(w) for w in risks["warnings"]))
+        if item.get("cbg_url"):
+            lines.append(f"直达：{item['cbg_url']}")
+
+        bark_url = str(item.get("cbg_url") or "")
+        return FormattedCbgGoldAlert(
+            title=title,
+            subtitle=subtitle,
+            body="\n".join(lines),
+            bark_url=bark_url,
+            listing_count=1,
+            should_send=True,
+            event="cbg_gold_alert",
+        )
+
+    top_item = entries[0][0]
+    top_ratio = float((top_item.get("valuation") or {}).get("total_ratio") or 0.0)
+    title = f"藏宝阁发现 {len(entries)} 个达标金币/道具号（最高 {top_ratio:.1f}金/元）"
+    subtitle = f"{srv_tag}本轮命中 {len(entries)} 条 · {now_str}"
+
+    lines = [f"{srv_tag}本轮发现 {len(entries)} 个达标高性价比账号（{now_str}）："]
+    if isinstance(benchmark_prices, Mapping):
+        sdd_p = (benchmark_prices.get("shendoudou") or {}).get("gold")
+        bsc_p = (benchmark_prices.get("baoshichui") or {}).get("gold")
+        if sdd_p and bsc_p:
+            try:
+                tax_rate_val = float(benchmark_prices.get("tax_rate", 0.09))
+            except (TypeError, ValueError):
+                tax_rate_val = 0.09
+            tax_pct = round(tax_rate_val * 100.0, 2)
+            tax_pct_str = str(int(tax_pct)) if tax_pct.is_integer() else f"{tax_pct:g}"
+            lines.append(f"基准价：神兜兜 {int(sdd_p):,} / 宝石锤 {int(bsc_p):,}（扣{tax_pct_str}%税）")
+    lines.append("")
+
+    for idx, (item, reason) in enumerate(entries[:8], start=1):
+        val = item.get("valuation") if isinstance(item.get("valuation"), Mapping) else {}
+        cat_label = str(item.get("category_label") or "金币号")
+        stage_label = str(item.get("listing_stage_label") or "在售")
+        price_rmb = float(item.get("price_rmb") or 0.0)
+        total_ratio = float(val.get("total_ratio") or 0.0)
+        usable_ratio = float(val.get("usable_ratio") or 0.0)
+        tag = _reason_tag(item, reason)
+        lines.append(
+            f"{idx}. [{tag}][{cat_label}|{stage_label}] ¥{_fmt_rmb(price_rmb)} · "
+            f"{total_ratio:.1f}金/元(免锁{usable_ratio:.1f}) · {_asset_summary(item)}"
+        )
+    if len(entries) > 8:
+        lines.append(f"…其余 {len(entries) - 8} 个账号请打开看板查看。")
+
+    dash_hash_url = _build_cbg_gold_hash_url(dashboard_url)
+    bark_url = dash_hash_url or str(top_item.get("cbg_url") or "")
+    if dash_hash_url:
+        lines.append(f"\n在线看板：{dash_hash_url}")
+
+    return FormattedCbgGoldAlert(
+        title=title,
+        subtitle=subtitle,
+        body="\n".join(lines),
+        bark_url=bark_url,
+        listing_count=len(entries),
+        should_send=True,
+        event="cbg_gold_alert",
+    )
+
+
+def format_cbg_gold_session_alert(
+    error_code: str,
+    message: str,
+    *,
+    server_label: str = "",
+    dashboard_url: str = "",
+    now: datetime | None = None,
+) -> FormattedCbgGoldAlert:
+    """Format an actionable alert when CBG login expires or triggers CAPTCHA."""
+    now_str = (now or datetime.now()).strftime("%m-%d %H:%M")
+    srv_tag = f"[{server_label}] " if server_label else ""
+
+    if error_code == "CAPTCHA_AUTH":
+        title = "藏宝阁金币号监控：触发验证码，需手动验证"
+        action_hint = "请打开 Mac 桌面端「金币号监控」点击「登录 / 刷新藏宝阁」完成验证并同步 Cookie。"
+    elif error_code == "SESSION_MISSING":
+        title = "藏宝阁金币号监控：尚未同步登录态"
+        action_hint = "请打开 Mac 桌面端「金币号监控」点击「登录 / 刷新藏宝阁」登录一次并同步 Cookie。"
+    else:
+        title = "藏宝阁金币号监控：登录态已过期，请刷新"
+        action_hint = "请打开 Mac 桌面端「金币号监控」重新登录藏宝阁并同步 Cookie。"
+
+    subtitle = f"{srv_tag}{error_code} · {now_str}"
+    body = f"[{now_str}] {srv_tag}藏宝阁金币号扫描已安全中止（不尝试绕过验证）：\n原因：{error_code} - {message}\n处理：{action_hint}"
+    bark_url = _build_cbg_gold_hash_url(dashboard_url)
+    return FormattedCbgGoldAlert(
+        title=title,
+        subtitle=subtitle,
+        body=body,
+        bark_url=bark_url,
+        listing_count=0,
+        should_send=True,
+        event="cbg_gold_session_alert",
+    )
+
+
+def dispatch_cbg_gold_session_alert(
+    notifier: MultiChannelNotifier,
+    error_code: str,
+    message: str,
+    *,
+    cooldown_minutes: int = 360,
+    server_label: str = "",
+    dashboard_url: str = "",
+    now: float | None = None,
+) -> tuple[bool, list[ChannelDeliveryResult]]:
+    """Dispatch CBG session-expired / CAPTCHA alert with independent cooldown deduplication."""
+    cooldown_key = f"cbg_gold_session:{error_code}"
+    if notifier.alert_store is not None:
+        if not notifier.alert_store.should_send(
+            cooldown_key,
+            cooldown_minutes=cooldown_minutes,
+            now=now,
+        ):
+            return False, []
+
+    dt = datetime.fromtimestamp(now) if now is not None else datetime.now()
+    formatted = format_cbg_gold_session_alert(
+        error_code,
+        message,
+        server_label=server_label,
+        dashboard_url=dashboard_url,
+        now=dt,
+    )
+    results = notifier.send(
+        formatted.title,
+        formatted.body,
+        subtitle=formatted.subtitle,
+        event=formatted.event,
+        extra_data={"error_code": error_code, "message": message, "server": server_label},
+        bark_url=formatted.bark_url or None,
+    )
+    if notifier.alert_store is not None and (not results or any(r.ok for r in results)):
+        notifier.alert_store.record_sent(cooldown_key, message, now=now)
+    return True, results

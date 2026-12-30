@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { recalculateCbgGoldValuation } from '@/dashboard/CbgGoldTab';
 import {
   resolveEffectivePageTotal,
   sortMarketItems,
 } from '@/dashboard/MarketExplorer';
 import { applyUpdatedInventoryToSnapshot } from '@/dashboard/bridgeClient';
-import { createDemoSnapshot } from '@/dashboard/demoSnapshot';
+import {
+  createDemoCbgGoldSnapshot,
+  createDemoSnapshot,
+} from '@/dashboard/demoSnapshot';
+import { fetchCbgGoldSnapshot } from '@/dashboard/snapshotClient';
 import {
   analyzeCellPixelStats,
   detectAdaptiveGridLayout,
@@ -405,5 +410,173 @@ describe('applyUpdatedInventoryToSnapshot', () => {
     const updated = applyUpdatedInventoryToSnapshot(snap, clearedInv);
     expect(updated.sellable_matches).toHaveLength(0);
     expect(updated.inventory.total_items).toBe(0);
+  });
+});
+
+// ============================================================================
+// 5. CBG Gold Local Price Simulator Valuation & 3-Tier Snapshot Fallback Tests
+// ============================================================================
+
+describe('recalculateCbgGoldValuation (parity with cbg_gold_valuation.py)', () => {
+  it('computes exact after-tax gold, frozen gold, ratios, and threshold matching contract #8', () => {
+    const demo = createDemoCbgGoldSnapshot();
+
+    // Item listing (69级, ¥3100, raw_gold=680k, 112 tradable 神兜兜, temp_locked/bound ignored)
+    const itemVal = recalculateCbgGoldValuation(
+      demo.listings[0],
+      37_000,
+      27_000,
+      0.09,
+      demo.alert_thresholds,
+    );
+    expect(itemVal.shendoudou_gold_after_tax).toBe(3_771_040);
+    expect(itemVal.item_gold_after_tax).toBe(3_771_040);
+    expect(itemVal.total_effective_gold).toBe(4_451_040);
+    expect(itemVal.frozen_gold).toBe(0);
+    expect(itemVal.unfrozen_raw_gold).toBe(680_000);
+    expect(itemVal.immediately_usable_gold).toBe(4_451_040);
+    expect(itemVal.total_ratio).toBe(1435.8);
+    expect(itemVal.usable_ratio).toBe(1435.8);
+    expect(itemVal.applied_threshold).toBe(1200);
+    expect(itemVal.meets_threshold).toBe(true);
+
+    // Gold listing with frozen gold (69级, ¥6200, raw_gold=8.4M -> cap=69^2*100+6200*1000=6,676,100)
+    const goldVal = recalculateCbgGoldValuation(
+      demo.listings[2],
+      37_000,
+      27_000,
+      0.09,
+      demo.alert_thresholds,
+    );
+    expect(goldVal.frozen_gold).toBe(1_723_900);
+    expect(goldVal.unfrozen_raw_gold).toBe(6_676_100);
+    expect(goldVal.immediately_usable_gold).toBe(6_676_100);
+    expect(goldVal.total_ratio).toBe(1354.8);
+    expect(goldVal.usable_ratio).toBe(1076.8);
+    expect(goldVal.applied_threshold).toBe(1400);
+    expect(goldVal.meets_threshold).toBe(false);
+  });
+
+  it('avoids float drift on non-0.09 tax rates, preserves negative raw_gold, and enforces price_rmb > 0', () => {
+    const demo = createDemoCbgGoldSnapshot();
+
+    // Non-0.09 tax rate: 100 * (1 - 0.07) must equal 93, not 92 from IEEE-754 0.9299999999999999
+    const taxListing = structuredClone(demo.listings[0]);
+    taxListing.assets.shendoudou_tradable = 1;
+    taxListing.assets.baoshichui_tradable = 0;
+    taxListing.assets.raw_gold = 0;
+    const taxVal = recalculateCbgGoldValuation(taxListing, 100, 0, 0.07, {
+      item_ratio_threshold: 0,
+      gold_ratio_threshold: 0,
+    });
+    expect(taxVal.shendoudou_gold_after_tax).toBe(93);
+    expect(taxVal.item_gold_after_tax).toBe(93);
+
+    // Negative raw_gold preserved in total_effective_gold & immediately_usable_gold; frozen/unfrozen clamped >= 0
+    const negListing = structuredClone(demo.listings[2]);
+    negListing.assets.raw_gold = -50_000;
+    negListing.assets.shendoudou_tradable = 0;
+    negListing.assets.baoshichui_tradable = 0;
+    negListing.price_rmb = 1000;
+    const negVal = recalculateCbgGoldValuation(negListing, 37_000, 27_000, 0.09, {
+      item_ratio_threshold: 1200,
+      gold_ratio_threshold: 1400,
+    });
+    expect(negVal.frozen_gold).toBe(0);
+    expect(negVal.unfrozen_raw_gold).toBe(0);
+    expect(negVal.total_effective_gold).toBe(-50_000);
+    expect(negVal.immediately_usable_gold).toBe(-50_000);
+    expect(negVal.total_ratio).toBe(-50);
+    expect(negVal.usable_ratio).toBe(-50);
+    expect(negVal.meets_threshold).toBe(false);
+
+    // Zero price_rmb must never meet threshold even if threshold is 0
+    const zeroPriceListing = structuredClone(demo.listings[0]);
+    zeroPriceListing.price_rmb = 0;
+    const zeroVal = recalculateCbgGoldValuation(zeroPriceListing, 37_000, 27_000, 0.09, {
+      item_ratio_threshold: 0,
+      gold_ratio_threshold: 0,
+    });
+    expect(zeroVal.total_ratio).toBe(0);
+    expect(zeroVal.usable_ratio).toBe(0);
+    expect(zeroVal.meets_threshold).toBe(false);
+  });
+});
+
+describe('fetchCbgGoldSnapshot 3-tier resilient fallback', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const testCoords = {
+    owner: 'artxom',
+    repo: 'MHXY',
+    branch: 'cbg-gold-data',
+    path: 'cbg-gold.json',
+  };
+
+  it('uses Cloudflare Worker /api/cbg-gold first and handles initialized:false gracefully', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          initialized: false,
+          snapshot: null,
+          sha: null,
+          fetchedAt: '2026-12-29T12:00:00Z',
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const res = await fetchCbgGoldSnapshot({
+      coords: testCoords,
+      bridgeUrl: 'https://mhxy-api.example.com',
+    });
+    expect(res.initialized).toBe(false);
+    expect(res.snapshot).toBeNull();
+    expect(res.channel).toBe('bridge_worker');
+  });
+
+  it('falls back Worker -> GitHub Contents API -> raw.githubusercontent.com and handles 404 as uninitialized', async () => {
+    const demo = createDemoCbgGoldSnapshot();
+    const calls: string[] = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      calls.push(url);
+      if (url.includes('/api/cbg-gold')) {
+        return new Response('worker error', { status: 502 });
+      }
+      if (url.includes('api.github.com')) {
+        return new Response('rate limit', { status: 403 });
+      }
+      if (url.includes('raw.githubusercontent.com')) {
+        return new Response(JSON.stringify(demo), { status: 200 });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const okRes = await fetchCbgGoldSnapshot({
+      coords: testCoords,
+      bridgeUrl: 'https://mhxy-api.example.com',
+      bypassEtag: true,
+    });
+    expect(okRes.initialized).toBe(true);
+    expect(okRes.channel).toBe('github_raw');
+    expect(okRes.snapshot?.server.server_id).toBe(213);
+    expect(calls).toHaveLength(3);
+
+    // 404 on GitHub API returns uninitialized cleanly without throwing
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 }),
+    );
+    const missingRes = await fetchCbgGoldSnapshot({
+      coords: testCoords,
+      bypassEtag: true,
+    });
+    expect(missingRes.initialized).toBe(false);
+    expect(missingRes.snapshot).toBeNull();
+    expect(missingRes.channel).toBe('github_api');
   });
 });

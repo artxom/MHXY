@@ -12,6 +12,16 @@ import type {
   CandidateCompareReport,
   CbgBrowserEvent,
   CbgBrowserState,
+  CbgGoldConfig,
+  CbgGoldConfigPatch,
+  CbgGoldEvent,
+  CbgGoldLaunchdStatus,
+  CbgGoldRuntimeStatus,
+  CbgGoldSaveConfigResult,
+  CbgGoldServerDirectoryEntry,
+  CbgGoldSessionStatus,
+  CbgGoldSnapshot,
+  CbgGoldSyncStatus,
   CbgImportResult,
   CharacterPreCheckReport,
   CharacterRecord,
@@ -162,6 +172,24 @@ export const IPC_CHANNELS = {
   STALL_MONITOR_LEARN_INVENTORY_TEMPLATE:
     'stall-monitor:learn-inventory-template',
   STALL_MONITOR_SYNC_GITHUB: 'stall-monitor:sync-github',
+
+  // CBG Gold Account Monitor (藏宝阁金币号监控)
+  CBG_GOLD_GET_STATUS: 'cbg-gold:get-status',
+  CBG_GOLD_GET_CONFIG: 'cbg-gold:get-config',
+  CBG_GOLD_SAVE_CONFIG: 'cbg-gold:save-config',
+  CBG_GOLD_GET_LATEST: 'cbg-gold:get-latest',
+  CBG_GOLD_LIST_SERVERS: 'cbg-gold:list-servers',
+  CBG_GOLD_OPEN_LOGIN_WINDOW: 'cbg-gold:open-login-window',
+  CBG_GOLD_SYNC_SESSION: 'cbg-gold:sync-session',
+  CBG_GOLD_GET_SESSION_STATUS: 'cbg-gold:get-session-status',
+  CBG_GOLD_SCAN_NOW: 'cbg-gold:scan-now',
+  CBG_GOLD_STOP_SCAN: 'cbg-gold:stop-scan',
+  CBG_GOLD_REEVALUATE: 'cbg-gold:reevaluate',
+  CBG_GOLD_SYNC_CLOUD: 'cbg-gold:sync-cloud',
+  CBG_GOLD_GET_LAUNCHD_STATUS: 'cbg-gold:get-launchd-status',
+  CBG_GOLD_INSTALL_LAUNCHD: 'cbg-gold:install-launchd',
+  CBG_GOLD_UNINSTALL_LAUNCHD: 'cbg-gold:uninstall-launchd',
+  CBG_GOLD_CLEAR_LOGS: 'cbg-gold:clear-logs',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
@@ -175,6 +203,7 @@ export const IPC_EVENTS = {
   CBG_BROWSER_EVENT: 'cbg:browser-event',
   WORKSPACE_CHANGED: 'workspace:changed',
   STALL_MONITOR_EVENT: 'stall-monitor:event',
+  CBG_GOLD_EVENT: 'cbg-gold:event',
 } as const;
 
 export type IpcEventChannel = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS];
@@ -198,6 +227,7 @@ export interface AppInfoResponse {
     engine: boolean;
     llm: boolean;
     stallMonitor?: boolean;
+    cbgGold?: boolean;
   };
 }
 
@@ -440,5 +470,32 @@ export interface MhxyApi {
       source?: 'manual' | 'scan_once' | 'inventory_update';
     }): Promise<StallMonitorGitHubSyncStatus>;
     onEvent(listener: (event: StallMonitorEvent) => void): UnsubscribeFn;
+  };
+
+  cbgGold: {
+    getStatus(): Promise<CbgGoldRuntimeStatus>;
+    getConfig(): Promise<CbgGoldConfig>;
+    saveConfig(patch: CbgGoldConfigPatch): Promise<CbgGoldSaveConfigResult>;
+    getLatest(): Promise<CbgGoldSnapshot>;
+    listServers(): Promise<CbgGoldServerDirectoryEntry[]>;
+    openLoginWindow(serverId?: number): Promise<CbgBrowserState>;
+    syncSession(options?: { probe?: boolean }): Promise<CbgGoldSessionStatus>;
+    getSessionStatus(options?: { probe?: boolean }): Promise<CbgGoldSessionStatus>;
+    scanNow(options?: {
+      noNotify?: boolean;
+      noSync?: boolean;
+      dryRun?: boolean;
+    }): Promise<CbgGoldSnapshot>;
+    stopScan(): Promise<CbgGoldRuntimeStatus>;
+    reevaluate(options?: { noSync?: boolean }): Promise<CbgGoldSnapshot>;
+    syncCloud(options?: {
+      dryRun?: boolean;
+      source?: 'manual' | 'scheduled' | 'config_change';
+    }): Promise<CbgGoldSyncStatus>;
+    getLaunchdStatus(): Promise<CbgGoldLaunchdStatus>;
+    installLaunchd(intervalSeconds?: number): Promise<CbgGoldLaunchdStatus>;
+    uninstallLaunchd(): Promise<CbgGoldLaunchdStatus>;
+    clearLogs(): Promise<CbgGoldRuntimeStatus>;
+    onEvent(listener: (event: CbgGoldEvent) => void): UnsubscribeFn;
   };
 }

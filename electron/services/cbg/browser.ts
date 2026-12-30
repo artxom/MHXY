@@ -10,10 +10,14 @@
  * - NEVER bypasses CAPTCHA, login walls, or anti-bot checks.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import type { MainEventEmitter } from '../../main';
 import type {
   CbgBrowserEvent,
   CbgBrowserState,
+  CbgGoldSessionStatus,
+  CbgGoldSessionStatusValue,
   CbgImportResult,
 } from '../../../src/shared/types';
 import { decodeEquipDescToSnapshot } from './decoder';
@@ -21,13 +25,142 @@ import type { CbgDictionaryManager } from './dictionary';
 import type {
   CbgDetailEnvelope,
   ElectronCbgBrowserWindow,
+  ElectronCbgCookie,
   ElectronCbgRuntime,
 } from './types';
 import { parseCbgUrl } from './url-parser';
 
-const DEFAULT_CBG_HOME_URL = 'https://my.cbg.163.com/cgi/mweb/';
-const CBG_MOBILE_UA =
+export const DEFAULT_CBG_HOME_URL = 'https://my.cbg.163.com/cgi/mweb/';
+export const CBG_PARTITION = 'persist:cbg';
+export const CBG_MOBILE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const CBG_SESSION_PROBE_ENDPOINT = 'https://my.cbg.163.com/cgi/api/query';
+const SESSION_PROBE_TIMEOUT_MS = 10_000;
+
+export interface ExportedCbgSessionCookie {
+  name: string;
+  value: string;
+  domain: string;
+  path: string;
+  expires?: number;
+  httpOnly?: boolean;
+  secure?: boolean;
+}
+
+export interface ExportedCbgSessionFile {
+  version: number;
+  updated_at: string;
+  source: 'electron_persist_cbg';
+  user_agent: string;
+  cookie_header: string;
+  cookies: ExportedCbgSessionCookie[];
+  verified_at: string | null;
+  status: CbgGoldSessionStatusValue;
+}
+
+export interface OpenLoginSessionWindowOptions {
+  sessionFilePath?: string;
+  statusFilePath?: string;
+  onSessionExported?: (status: CbgGoldSessionStatus) => void;
+}
+
+export interface ProbeSessionStatusOptions {
+  sessionFilePath?: string;
+  statusFilePath?: string;
+  serverId?: number;
+  liveProbe?: boolean;
+  fetchFn?: typeof fetch;
+}
+
+function isNetEaseCbgCookieDomain(rawDomain?: string): boolean {
+  const cleaned = (rawDomain ?? '').trim().toLowerCase().replace(/^\./, '');
+  if (!cleaned) return false;
+  return cleaned === '163.com' || cleaned.endsWith('.163.com');
+}
+
+function cookieDomainPriority(rawDomain?: string): number {
+  const cleaned = (rawDomain ?? '').trim().toLowerCase().replace(/^\./, '');
+  if (cleaned === 'my.cbg.163.com') return 3;
+  if (cleaned === 'cbg.163.com' || cleaned.endsWith('.cbg.163.com')) return 2;
+  if (cleaned === '163.com') return 1;
+  return 0;
+}
+
+function writeJsonAtomicWithMode(
+  targetPath: string,
+  payload: unknown,
+  mode?: number,
+): void {
+  const dir = path.dirname(targetPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
+  const serialized = `${JSON.stringify(payload, null, 2)}\n`;
+  fs.writeFileSync(tmpPath, serialized, {
+    encoding: 'utf8',
+    ...(mode !== undefined ? { mode } : {}),
+  });
+  if (mode !== undefined) {
+    try {
+      fs.chmodSync(tmpPath, mode);
+    } catch {
+      // Ignore chmod issues on filesystems without POSIX modes
+    }
+  }
+  fs.renameSync(tmpPath, targetPath);
+  if (mode !== undefined) {
+    try {
+      fs.chmodSync(targetPath, mode);
+    } catch {
+      // Ignore chmod issues on filesystems without POSIX modes
+    }
+  }
+}
+
+function readJsonFileSafe<T>(filePath: string): T | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+function buildCookieHeader(cookies: ExportedCbgSessionCookie[]): string {
+  const byName = new Map<string, { value: string; priority: number }>();
+  for (const c of cookies) {
+    if (!c.name) continue;
+    const prio = cookieDomainPriority(c.domain);
+    const prev = byName.get(c.name);
+    if (!prev || prio >= prev.priority) {
+      byName.set(c.name, { value: c.value, priority: prio });
+    }
+  }
+  return Array.from(byName.entries())
+    .map(([name, entry]) => `${name}=${entry.value}`)
+    .join('; ');
+}
+
+function mapElectronCookiesToExport(
+  rawCookies: ElectronCbgCookie[],
+): ExportedCbgSessionCookie[] {
+  const filtered: ExportedCbgSessionCookie[] = [];
+  for (const c of rawCookies) {
+    if (!c || !c.name || !isNetEaseCbgCookieDomain(c.domain)) continue;
+    filtered.push({
+      name: c.name,
+      value: c.value ?? '',
+      domain: c.domain ?? '.163.com',
+      path: c.path ?? '/',
+      ...(typeof c.expirationDate === 'number' && Number.isFinite(c.expirationDate)
+        ? { expires: Math.floor(c.expirationDate) }
+        : {}),
+      ...(typeof c.httpOnly === 'boolean' ? { httpOnly: c.httpOnly } : {}),
+      ...(typeof c.secure === 'boolean' ? { secure: c.secure } : {}),
+    });
+  }
+  return filtered;
+}
 
 const SCHEME_PREFIX_RE = /^([a-zA-Z][a-zA-Z0-9+.-]*):/;
 
@@ -158,6 +291,7 @@ export class CbgBrowserManager {
     ordersn: string,
   ) => Promise<{ ok: boolean; rawJson?: string; error?: string }>;
   private readonly runtimeOverride?: ElectronCbgRuntime | null;
+  private readonly fetchFn: typeof fetch;
 
   private win: ElectronCbgBrowserWindow | null = null;
   private state: CbgBrowserState = {
@@ -171,6 +305,8 @@ export class CbgBrowserManager {
   private capturedDetail: CbgDetailEnvelope | null = null;
   private capturedEquipDescRaw: string | null = null;
   private capturedOrdersn: string | null = null;
+  private sessionSyncBinding: OpenLoginSessionWindowOptions | null = null;
+  private sessionSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(options: {
     events?: Pick<MainEventEmitter, 'emitCbgBrowserEvent'>;
@@ -180,11 +316,13 @@ export class CbgBrowserManager {
       ordersn: string,
     ) => Promise<{ ok: boolean; rawJson?: string; error?: string }>;
     electronRuntime?: ElectronCbgRuntime | null;
+    fetchFn?: typeof fetch;
   }) {
     this.events = options.events;
     this.dictManager = options.dictManager;
     this.directDescFetcher = options.directDescFetcher;
     this.runtimeOverride = options.electronRuntime;
+    this.fetchFn = options.fetchFn ?? globalThis.fetch;
   }
 
   private getRuntime(): ElectronCbgRuntime | null {
@@ -239,6 +377,35 @@ export class CbgBrowserManager {
     };
 
     this.emit(hasCapturedDesc ? 'ready_to_extract' : 'navigated');
+    this.schedulePassiveSessionExport(url);
+  }
+
+  private schedulePassiveSessionExport(url: string): void {
+    const binding = this.sessionSyncBinding;
+    if (!binding?.sessionFilePath) return;
+    if (!/^https?:\/\/my\.cbg\.163\.com\//i.test(url)) return;
+    if (this.sessionSyncTimer) {
+      clearTimeout(this.sessionSyncTimer);
+    }
+    this.sessionSyncTimer = setTimeout(() => {
+      this.sessionSyncTimer = null;
+      void this.flushBoundSessionExport();
+    }, 800);
+    this.sessionSyncTimer.unref?.();
+  }
+
+  private async flushBoundSessionExport(): Promise<void> {
+    const binding = this.sessionSyncBinding;
+    if (!binding?.sessionFilePath) return;
+    try {
+      const status = await this.exportSessionToFile(
+        binding.sessionFilePath,
+        binding.statusFilePath,
+      );
+      binding.onSessionExported?.(status);
+    } catch {
+      // Non-fatal: manual "Sync Cookie" button remains available
+    }
   }
 
   private attachNetworkCapture(win: ElectronCbgBrowserWindow): void {
@@ -446,6 +613,13 @@ export class CbgBrowserManager {
         statusText: '内置藏宝阁浏览器已关闭',
       };
       this.emit('closed');
+      if (this.sessionSyncTimer) {
+        clearTimeout(this.sessionSyncTimer);
+        this.sessionSyncTimer = null;
+      }
+      if (this.sessionSyncBinding?.sessionFilePath) {
+        void this.flushBoundSessionExport();
+      }
     });
 
     this.state = {
@@ -460,6 +634,337 @@ export class CbgBrowserManager {
     await win.loadURL(targetUrl, { userAgent: CBG_MOBILE_UA });
     this.updateNavigation(win.webContents.getURL() || targetUrl);
     return this.getState();
+  }
+
+  /**
+   * Opens the visible `persist:cbg` BrowserWindow directly to the CBG server listing page
+   * so the user can manually log in or complete any CAPTCHA verification.
+   * NEVER attempts to auto-solve or bypass login walls or CAPTCHAs.
+   */
+  async openLoginSessionWindow(
+    serverId?: number,
+    options?: OpenLoginSessionWindowOptions,
+  ): Promise<CbgBrowserState> {
+    if (options) {
+      this.sessionSyncBinding = { ...options };
+    }
+    const targetUrl =
+      typeof serverId === 'number' && Number.isFinite(serverId) && serverId > 0
+        ? `https://my.cbg.163.com/cgi/mweb/pl?search_type=role&serverid=${Math.floor(serverId)}`
+        : DEFAULT_CBG_HOME_URL;
+    return this.openBrowser(targetUrl);
+  }
+
+  /**
+   * Exports cookies from Electron's `persist:cbg` session (filtered to `*.163.com`)
+   * to `targetPath` (`cbg_session.json`) with strict `0o600` permissions, and writes
+   * a redacted `cbg_session_status.json` (zero cookie values) beside it.
+   */
+  async exportSessionToFile(
+    targetPath: string,
+    statusTargetPath?: string,
+  ): Promise<CbgGoldSessionStatus> {
+    const runtime = this.getRuntime();
+    const resolvedStatusPath =
+      statusTargetPath ?? path.join(path.dirname(targetPath), 'cbg_session_status.json');
+    const nowIso = new Date().toISOString();
+
+    if (!runtime?.session?.fromPartition) {
+      const fallbackStatus: CbgGoldSessionStatus = {
+        status: 'unknown',
+        checked_at: nowIso,
+        session_updated_at: null,
+        cookie_count: 0,
+        last_error_code: 'no_electron_session',
+        last_error_msg: '当前运行环境无法访问 Electron persist:cbg 会话 Cookie',
+      };
+      return fallbackStatus;
+    }
+
+    const partitionSession = runtime.session.fromPartition(CBG_PARTITION);
+    const rawCookies = await partitionSession.cookies.get({});
+    const exportedCookies = mapElectronCookiesToExport(rawCookies);
+    const cookieHeader = buildCookieHeader(exportedCookies);
+
+    // Preserve previous verification status if cookies didn't vanish or change
+    // (including when Python cbg_gold_client updated cbg_session_status.json to "valid"
+    // without rewriting cbg_session.json).
+    const existingSession = readJsonFileSafe<Partial<ExportedCbgSessionFile>>(targetPath);
+    const existingStatus = readJsonFileSafe<Partial<CbgGoldSessionStatus>>(resolvedStatusPath);
+    const cookieHeaderChanged =
+      !existingSession || existingSession.cookie_header !== cookieHeader;
+
+    let sessionStatus: CbgGoldSessionStatusValue;
+    let verifiedAt: string | null = null;
+    let checkedAt: string = nowIso;
+    if (exportedCookies.length === 0 || !cookieHeader) {
+      sessionStatus = 'missing';
+    } else if (
+      !cookieHeaderChanged &&
+      (existingSession?.status === 'valid' || existingStatus?.status === 'valid')
+    ) {
+      sessionStatus = 'valid';
+      verifiedAt = existingSession?.verified_at ?? existingStatus?.checked_at ?? null;
+      checkedAt = existingStatus?.checked_at ?? existingSession?.verified_at ?? nowIso;
+    } else {
+      sessionStatus = 'unknown';
+    }
+
+    const sessionPayload: ExportedCbgSessionFile = {
+      version: 1,
+      updated_at: nowIso,
+      source: 'electron_persist_cbg',
+      user_agent: CBG_MOBILE_UA,
+      cookie_header: cookieHeader,
+      cookies: exportedCookies,
+      verified_at: verifiedAt,
+      status: sessionStatus,
+    };
+
+    writeJsonAtomicWithMode(targetPath, sessionPayload, 0o600);
+
+    const statusPayload: CbgGoldSessionStatus = {
+      status: sessionStatus,
+      checked_at: checkedAt,
+      session_updated_at: nowIso,
+      cookie_count: exportedCookies.length,
+      last_error_code: sessionStatus === 'missing' ? 'session_missing' : '',
+      last_error_msg:
+        sessionStatus === 'missing'
+          ? '未检测到藏宝阁登录 Cookie，请在内置浏览器登录藏宝阁后再同步'
+          : '',
+    };
+
+    writeJsonAtomicWithMode(resolvedStatusPath, statusPayload);
+    return statusPayload;
+  }
+
+  /**
+   * Checks CBG session health:
+   *  - `liveProbe: false` (default): reads redacted `cbg_session_status.json` (zero network traffic).
+   *  - `liveProbe: true`: performs a single polite GET to `/cgi/api/query` using current cookies,
+   *    stops immediately on `SESSION_TIMEOUT` or `CAPTCHA_AUTH` (never bypasses CAPTCHA!),
+   *    and persists redacted status to `cbg_session_status.json`.
+   */
+  async probeSessionStatus(
+    options?: ProbeSessionStatusOptions,
+  ): Promise<CbgGoldSessionStatus> {
+    const sessionFilePath = options?.sessionFilePath;
+    const statusFilePath =
+      options?.statusFilePath ??
+      (sessionFilePath
+        ? path.join(path.dirname(sessionFilePath), 'cbg_session_status.json')
+        : undefined);
+
+    const cachedStatus = statusFilePath
+      ? readJsonFileSafe<Partial<CbgGoldSessionStatus>>(statusFilePath)
+      : null;
+
+    const cachedSession = sessionFilePath
+      ? readJsonFileSafe<Partial<ExportedCbgSessionFile>>(sessionFilePath)
+      : null;
+
+    if (!options?.liveProbe) {
+      if (cachedStatus && typeof cachedStatus.status === 'string') {
+        return {
+          status: cachedStatus.status as CbgGoldSessionStatusValue,
+          checked_at: cachedStatus.checked_at ?? null,
+          session_updated_at:
+            cachedStatus.session_updated_at ?? cachedSession?.updated_at ?? null,
+          cookie_count:
+            typeof cachedStatus.cookie_count === 'number'
+              ? cachedStatus.cookie_count
+              : Array.isArray(cachedSession?.cookies)
+                ? cachedSession.cookies.length
+                : 0,
+          last_error_code: cachedStatus.last_error_code ?? '',
+          last_error_msg: cachedStatus.last_error_msg ?? '',
+        };
+      }
+      if (cachedSession && Array.isArray(cachedSession.cookies) && cachedSession.cookies.length > 0) {
+        return {
+          status: cachedSession.status ?? 'unknown',
+          checked_at: cachedSession.verified_at ?? null,
+          session_updated_at: cachedSession.updated_at ?? null,
+          cookie_count: cachedSession.cookies.length,
+          last_error_code: '',
+          last_error_msg: '',
+        };
+      }
+      return {
+        status: 'missing',
+        checked_at: null,
+        session_updated_at: null,
+        cookie_count: 0,
+        last_error_code: 'session_missing',
+        last_error_msg: '尚未同步藏宝阁登录会话，请先登录藏宝阁并同步 Cookie',
+      };
+    }
+
+    // Live polite single-request probe (never retries or solves CAPTCHA)
+    const nowIso = new Date().toISOString();
+    let cookieHeader = cachedSession?.cookie_header ?? '';
+    let cookieCount = Array.isArray(cachedSession?.cookies)
+      ? cachedSession.cookies.length
+      : 0;
+    let userAgent = cachedSession?.user_agent || CBG_MOBILE_UA;
+    let sessionUpdatedAt = cachedSession?.updated_at ?? null;
+
+    const runtime = this.getRuntime();
+    if (!cookieHeader && runtime?.session?.fromPartition) {
+      try {
+        const rawCookies = await runtime.session.fromPartition(CBG_PARTITION).cookies.get({});
+        const mapped = mapElectronCookiesToExport(rawCookies);
+        cookieHeader = buildCookieHeader(mapped);
+        cookieCount = mapped.length;
+      } catch {
+        // ignore and proceed with empty header
+      }
+    }
+
+    const persistRedacted = (next: CbgGoldSessionStatus): CbgGoldSessionStatus => {
+      if (statusFilePath) {
+        try {
+          writeJsonAtomicWithMode(statusFilePath, next);
+        } catch {
+          // non-fatal
+        }
+      }
+      if (sessionFilePath && cachedSession && typeof cachedSession.cookie_header === 'string') {
+        try {
+          writeJsonAtomicWithMode(
+            sessionFilePath,
+            {
+              ...cachedSession,
+              status: next.status,
+              verified_at: next.status === 'valid' ? nowIso : cachedSession.verified_at ?? null,
+            },
+            0o600,
+          );
+        } catch {
+          // non-fatal
+        }
+      }
+      return next;
+    };
+
+    if (!cookieHeader || cookieCount === 0) {
+      return persistRedacted({
+        status: 'missing',
+        checked_at: nowIso,
+        session_updated_at: sessionUpdatedAt,
+        cookie_count: 0,
+        last_error_code: 'session_missing',
+        last_error_msg: '未检测到藏宝阁 Cookie，请先点击「登录 / 刷新藏宝阁」完成登录',
+      });
+    }
+
+    const serverId =
+      typeof options.serverId === 'number' && Number.isFinite(options.serverId) && options.serverId > 0
+        ? Math.floor(options.serverId)
+        : 213;
+    const probeUrl = `${CBG_SESSION_PROBE_ENDPOINT}?search_type=role&client_type=h5&page=1&count=1&serverid=${serverId}`;
+    const fetcher = options.fetchFn ?? this.fetchFn;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SESSION_PROBE_TIMEOUT_MS);
+
+    try {
+      const resp = await fetcher(probeUrl, {
+        method: 'GET',
+        headers: {
+          Cookie: cookieHeader,
+          'User-Agent': userAgent,
+          Referer: `https://my.cbg.163.com/cgi/mweb/pl?search_type=role&serverid=${serverId}`,
+          Accept: 'application/json, text/plain, */*',
+        },
+        signal: controller.signal,
+      });
+
+      const robotBlock = resp.headers.get('cbg-robot-block');
+      const text = await resp.text();
+      let body: Record<string, unknown> | null = null;
+      try {
+        const parsed = JSON.parse(text) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          body = parsed as Record<string, unknown>;
+        }
+      } catch {
+        body = null;
+      }
+
+      const statusNum = typeof body?.status === 'number' ? body.status : undefined;
+      const statusCode = typeof body?.status_code === 'string' ? body.status_code : '';
+      const msg = typeof body?.msg === 'string' ? body.msg : '';
+
+      if (robotBlock === '1' || statusNum === 3 || statusCode === 'CAPTCHA_AUTH') {
+        return persistRedacted({
+          status: 'captcha_required',
+          checked_at: nowIso,
+          session_updated_at: sessionUpdatedAt,
+          cookie_count: cookieCount,
+          last_error_code: statusCode || 'CAPTCHA_AUTH',
+          last_error_msg:
+            msg || '藏宝阁触发人机验证，请打开内置浏览器手动完成验证后再同步 Cookie',
+        });
+      }
+
+      if (statusNum === 2 || statusCode === 'SESSION_TIMEOUT') {
+        return persistRedacted({
+          status: 'expired',
+          checked_at: nowIso,
+          session_updated_at: sessionUpdatedAt,
+          cookie_count: cookieCount,
+          last_error_code: statusCode || 'SESSION_TIMEOUT',
+          last_error_msg: msg || '藏宝阁登录会话已过期，请重新登录并同步 Cookie',
+        });
+      }
+
+      if (resp.status === 401 || resp.status === 403) {
+        return persistRedacted({
+          status: 'expired',
+          checked_at: nowIso,
+          session_updated_at: sessionUpdatedAt,
+          cookie_count: cookieCount,
+          last_error_code: statusCode || `HTTP_${resp.status}`,
+          last_error_msg:
+            msg || `藏宝阁拒绝访问 (HTTP ${resp.status})，请重新登录并同步 Cookie`,
+        });
+      }
+
+      if (resp.ok && statusNum === 1) {
+        return persistRedacted({
+          status: 'valid',
+          checked_at: nowIso,
+          session_updated_at: sessionUpdatedAt,
+          cookie_count: cookieCount,
+          last_error_code: '',
+          last_error_msg: '',
+        });
+      }
+
+      return persistRedacted({
+        status: 'unknown',
+        checked_at: nowIso,
+        session_updated_at: sessionUpdatedAt,
+        cookie_count: cookieCount,
+        last_error_code: statusCode || `http_${resp.status}`,
+        last_error_msg: msg || `会话校验返回非常规状态 (HTTP ${resp.status})`,
+      });
+    } catch (err) {
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      return persistRedacted({
+        status: 'unknown',
+        checked_at: nowIso,
+        session_updated_at: sessionUpdatedAt,
+        cookie_count: cookieCount,
+        last_error_code: isAbort ? 'probe_timeout' : 'probe_error',
+        last_error_msg: isAbort
+          ? '校验藏宝阁会话超时（10s），请检查网络后重试'
+          : `校验藏宝阁会话失败：${err instanceof Error ? err.message : String(err)}`,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async closeBrowser(): Promise<void> {
