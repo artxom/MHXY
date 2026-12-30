@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T03:00:51.371Z",
-  "total_items": 171,
+  "updated_at": "2026-12-30T03:01:34.925Z",
+  "total_items": 170,
   "accounts": {
     "1": {
       "slot": 1,
@@ -138,9 +138,9 @@
       "character_name": "龙太子",
       "short_label": "4速花果",
       "display_name": "四速（物理）· 花果山 龙太子",
-      "updated_at": "2026-12-30T03:00:51.371Z",
-      "total_count": 34,
-      "distinct_item_count": 23,
+      "updated_at": "2026-12-30T03:01:34.925Z",
+      "total_count": 33,
+      "distinct_item_count": 22,
       "items": {
         "低级兽诀": {
           "连击": 1,
@@ -160,7 +160,6 @@
           "阴伤": 2,
           "连环": 2,
           "无畏": 1,
-          "矫健": 1,
           "御法": 1,
           "自然": 3,
           "焦渴": 1,
