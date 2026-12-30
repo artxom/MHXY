@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T14:54:30.737Z",
+  "updated_at": "2026-12-30T14:54:36.566Z",
   "templates": [
     {
       "id": "tpl_mac_001_12591",
@@ -57,6 +57,13 @@
       "item_name": "连击",
       "file": "shoujue/tpl_1798642469490_3326d586.png",
       "created_at": "2026-12-30T14:54:30.737Z"
+    },
+    {
+      "id": "tpl_1798642475496_4ab883c6",
+      "category": "低级兽诀",
+      "item_name": "法术波动",
+      "file": "shoujue/tpl_1798642475496_4ab883c6.png",
+      "created_at": "2026-12-30T14:54:36.566Z"
     }
   ]
 }
