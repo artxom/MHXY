@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-31T03:51:10.749Z",
-  "total_items": 185,
+  "updated_at": "2026-12-31T03:53:53.046Z",
+  "total_items": 184,
   "accounts": {
     "1": {
       "slot": 1,
@@ -53,8 +53,8 @@
       "character_name": "喵千岁",
       "short_label": "2速地府",
       "display_name": "二速（辅助）· 地府 喵千岁",
-      "updated_at": "2026-12-30T03:11:15.010Z",
-      "total_count": 21,
+      "updated_at": "2026-12-31T03:53:53.046Z",
+      "total_count": 20,
       "distinct_item_count": 11,
       "items": {
         "低级兽诀": {},
@@ -66,7 +66,7 @@
           "玄武甲·精华": 1,
           "苍白纸人·精华": 1,
           "乾坤玄火塔·精华": 2,
-          "番天印·精华": 2,
+          "番天印·精华": 1,
           "惊魂铃·精华": 2,
           "通灵号·精华": 2,
           "招魂幡·精华": 2,
