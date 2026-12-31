@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-31T03:51:01.369Z",
-  "total_items": 189,
+  "updated_at": "2026-12-31T03:51:03.705Z",
+  "total_items": 188,
   "accounts": {
     "1": {
       "slot": 1,
@@ -175,8 +175,8 @@
       "character_name": "巨魔王",
       "short_label": "5速魔王",
       "display_name": "五速（法系）· 魔王 巨魔王",
-      "updated_at": "2026-12-31T03:51:01.369Z",
-      "total_count": 62,
+      "updated_at": "2026-12-31T03:51:03.705Z",
+      "total_count": 61,
       "distinct_item_count": 43,
       "items": {
         "低级兽诀": {
@@ -200,7 +200,7 @@
           "连环": 2,
           "愤恨": 2,
           "擅咒": 2,
-          "狙刺": 4,
+          "狙刺": 3,
           "顺势": 1
         },
         "法宝": {
